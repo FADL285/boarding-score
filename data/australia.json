@@ -1,0 +1,495 @@
+{
+  "maxAge": {
+    "value": 44,
+    "sources": [
+      "au_regs"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-23"
+  },
+  "minEnglish": {
+    "value": "competent",
+    "sources": [
+      "au_regs"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-23"
+  },
+  "invitationDays": {
+    "value": 60,
+    "sources": [
+      "au_notice"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-23"
+  },
+  "ielts": {
+    "competent": 6,
+    "proficient": 7,
+    "superior": 8,
+    "sources": [
+      "au_english"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-23"
+  },
+  "versions": [
+    {
+      "id": "au-current",
+      "from": "2026-12-16",
+      "until": "2027-06-30",
+      "sources": [
+        "au_regs"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-23",
+      "passMark": {
+        "value": 65,
+        "sources": [
+          "au_pass_mark"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-23"
+      },
+      "age": [
+        {
+          "item": "6D11",
+          "min": 18,
+          "max": 24,
+          "points": 25
+        },
+        {
+          "item": "6D12",
+          "min": 25,
+          "max": 32,
+          "points": 30
+        },
+        {
+          "item": "6D13",
+          "min": 33,
+          "max": 39,
+          "points": 25
+        },
+        {
+          "item": "6D14",
+          "min": 40,
+          "max": 44,
+          "points": 15
+        }
+      ],
+      "english": [
+        {
+          "item": "6D21",
+          "level": "superior",
+          "points": 20
+        },
+        {
+          "item": "6D22",
+          "level": "proficient",
+          "points": 10
+        }
+      ],
+      "work": {
+        "kind": "place",
+        "overseas": [
+          {
+            "item": "6D31",
+            "months": 36,
+            "points": 5
+          },
+          {
+            "item": "6D32",
+            "months": 60,
+            "points": 10
+          },
+          {
+            "item": "6D33",
+            "months": 96,
+            "points": 15
+          }
+        ],
+        "australian": [
+          {
+            "item": "6D41",
+            "months": 12,
+            "points": 5
+          },
+          {
+            "item": "6D42",
+            "months": 36,
+            "points": 10
+          },
+          {
+            "item": "6D43",
+            "months": 60,
+            "points": 15
+          },
+          {
+            "item": "6D44",
+            "months": 96,
+            "points": 20
+          }
+        ],
+        "cap": {
+          "item": "6D51",
+          "points": 20
+        }
+      },
+      "education": [
+        {
+          "item": "6D71",
+          "level": "doctorate",
+          "points": 20
+        },
+        {
+          "item": "6D72",
+          "level": "bachelor",
+          "points": 15
+        },
+        {
+          "item": "6D73",
+          "level": "diploma",
+          "points": 10
+        },
+        {
+          "item": "6D74",
+          "level": "trade",
+          "points": 10
+        },
+        {
+          "item": "6D75",
+          "level": "recognised",
+          "points": 10
+        }
+      ],
+      "prioritySkills": null,
+      "specialistEducation": {
+        "item": "6D7A1",
+        "points": 10
+      },
+      "professionalYear": {
+        "item": "6D61",
+        "points": 5
+      },
+      "australianStudy": {
+        "item": "6D81",
+        "points": 5
+      },
+      "communityLanguage": {
+        "item": "6D91",
+        "points": 5
+      },
+      "regionalStudy": {
+        "item": "6D101",
+        "points": 5,
+        "visas": [
+          "189",
+          "190",
+          "491"
+        ]
+      },
+      "partner": [
+        {
+          "item": "6D111",
+          "points": 10,
+          "who": "applying",
+          "under45": true,
+          "skilled": true,
+          "english": "competent"
+        },
+        {
+          "item": "6D112",
+          "points": 10,
+          "who": "none"
+        },
+        {
+          "item": "6D113",
+          "points": 5,
+          "who": "applying",
+          "english": "competent"
+        }
+      ],
+      "nomination": {
+        "189": [],
+        "190": [
+          {
+            "item": "6D121",
+            "points": 5,
+            "group": null
+          }
+        ],
+        "491": [
+          {
+            "item": "6D131",
+            "points": 15,
+            "group": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "au-2027-07",
+      "from": "2027-07-01",
+      "until": null,
+      "sources": [
+        "au_reform"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-23",
+      "passMark": {
+        "value": null,
+        "sources": [
+          "au_reform"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-23"
+      },
+      "age": [
+        {
+          "item": "6D11",
+          "min": 18,
+          "max": 20,
+          "points": 35
+        },
+        {
+          "item": "6D12",
+          "min": 21,
+          "max": 29,
+          "points": 40
+        },
+        {
+          "item": "6D13",
+          "min": 30,
+          "max": 33,
+          "points": 32
+        },
+        {
+          "item": "6D14",
+          "min": 34,
+          "max": 36,
+          "points": 24
+        },
+        {
+          "item": "6D15",
+          "min": 37,
+          "max": 39,
+          "points": 16
+        },
+        {
+          "item": "6D16",
+          "min": 40,
+          "max": 41,
+          "points": 8
+        },
+        {
+          "item": "6D17",
+          "min": 42,
+          "max": 43,
+          "points": 4
+        }
+      ],
+      "english": [
+        {
+          "item": "6D21",
+          "level": "superior",
+          "points": 40
+        },
+        {
+          "item": "6D22",
+          "level": "proficient",
+          "points": 20
+        }
+      ],
+      "work": {
+        "kind": "skill_level",
+        "level1": [
+          {
+            "item": "6D31",
+            "months": 24,
+            "points": 20
+          }
+        ],
+        "level2": [
+          {
+            "item": "6D32",
+            "months": 24,
+            "points": 10
+          }
+        ]
+      },
+      "education": [
+        {
+          "item": "6D42",
+          "level": "doctorate",
+          "points": 50
+        },
+        {
+          "item": "6D43",
+          "level": "bachelor",
+          "points": 20
+        },
+        {
+          "item": "6D44",
+          "level": "diploma",
+          "points": 10
+        },
+        {
+          "item": "6D45",
+          "level": "trade",
+          "points": 10
+        },
+        {
+          "item": "6D46",
+          "level": "recognised",
+          "points": 10
+        }
+      ],
+      "prioritySkills": {
+        "item": "6D41",
+        "points": 50
+      },
+      "specialistEducation": null,
+      "professionalYear": null,
+      "australianStudy": {
+        "item": "6D51",
+        "points": 5
+      },
+      "communityLanguage": {
+        "item": "6D61",
+        "points": 5
+      },
+      "regionalStudy": {
+        "item": "6D71",
+        "points": 5,
+        "visas": [
+          "190",
+          "491"
+        ]
+      },
+      "partner": [
+        {
+          "item": "6D81",
+          "points": 20,
+          "who": "none"
+        },
+        {
+          "item": "6D82",
+          "points": 10,
+          "who": "applying",
+          "under45": true,
+          "education": "doctorate"
+        },
+        {
+          "item": "6D83",
+          "points": 20,
+          "who": "applying",
+          "under45": true,
+          "education": "doctorate",
+          "english": "superior"
+        },
+        {
+          "item": "6D84",
+          "points": 15,
+          "who": "applying",
+          "under45": true,
+          "education": "doctorate",
+          "english": "proficient"
+        },
+        {
+          "item": "6D85",
+          "points": 5,
+          "who": "applying",
+          "under45": true,
+          "education": "bachelor"
+        },
+        {
+          "item": "6D86",
+          "points": 15,
+          "who": "applying",
+          "under45": true,
+          "education": "bachelor",
+          "english": "superior"
+        },
+        {
+          "item": "6D87",
+          "points": 10,
+          "who": "applying",
+          "under45": true,
+          "education": "bachelor",
+          "english": "proficient"
+        },
+        {
+          "item": "6D88",
+          "points": 10,
+          "who": "applying",
+          "under45": true,
+          "english": "superior"
+        },
+        {
+          "item": "6D89",
+          "points": 5,
+          "who": "applying",
+          "under45": true,
+          "english": "proficient"
+        }
+      ],
+      "nomination": {
+        "189": [],
+        "190": [
+          {
+            "item": "6D91",
+            "points": 5,
+            "group": 1
+          },
+          {
+            "item": "6D92",
+            "points": 10,
+            "group": 2
+          },
+          {
+            "item": "6D93",
+            "points": 15,
+            "group": 3
+          },
+          {
+            "item": "6D94",
+            "points": 20,
+            "group": 4
+          },
+          {
+            "item": "6D95",
+            "points": 25,
+            "group": 5
+          }
+        ],
+        "491": [
+          {
+            "item": "6D101",
+            "points": 5,
+            "group": 1
+          },
+          {
+            "item": "6D102",
+            "points": 10,
+            "group": 2
+          },
+          {
+            "item": "6D103",
+            "points": 15,
+            "group": 3
+          },
+          {
+            "item": "6D104",
+            "points": 20,
+            "group": 4
+          },
+          {
+            "item": "6D105",
+            "points": 25,
+            "group": 5
+          }
+        ]
+      }
+    }
+  ]
+}

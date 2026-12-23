@@ -11,18 +11,26 @@
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
+    "@fontsource-variable/alexandria": "^5.3.1",
     "@iconify-json/lucide": "^1.2.168",
     "@iconify-json/simple-icons": "^1.2.107",
     "@nuxt/ui": "^4.13.3",
+    "@nuxtjs/i18n": "10.8.0",
+    "@nuxtjs/robots": "7.3.1",
+    "@nuxtjs/sitemap": "9.4.1",
     "nuxt": "^4.7.1",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@nuxt/eslint": "^1.17.0",
+    "@playwright/test": "^1.66.1",
     "eslint": "^10.17.0",
     "eslint-plugin-better-tailwindcss": "^4.12.0",
     "typescript": "^6.0.3",
-    "vue-tsc": "^3.4.3"
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.3",
+    "wrangler": "^4.177.0"
   },
   "packageManager": "pnpm@12.30.1"
 }

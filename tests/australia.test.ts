@@ -166,6 +166,11 @@ describe('conditions other than points', () => {
     expect(assess({ ...ready, visa: '491', nomination: 'yes' }).outcome).toBe('met')
   })
 
+  it('never assumes that an undated application is on time', () => {
+    const { eligibility } = assess(ready, { assessed: '2026-12-23', invitation: '2026-12-20', invited: { score: 65, relationshipChanged: false } })
+    expect(checkOf(eligibility, 'invitation_deadline')?.outcome).toBe('unknown')
+  })
+
   it('checks the deadline and the score stated in an invitation', () => {
     const invited = (application: string, score: number, relationshipChanged = false) =>
       assess(ready, { assessed: '2026-12-23', invitation: '2027-04-20', application, invited: { score, relationshipChanged } }).eligibility

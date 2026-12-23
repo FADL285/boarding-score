@@ -215,7 +215,7 @@ function eligibilityFor(answers: AustraliaAnswers, age: number, score: PointsSco
   if (answers.visa !== '189') checks.push(asked(`nomination_${answers.visa}`, answers.nomination))
   if (dates.invited) {
     const deadline = addDays(invitation, invitationDays.value)
-    checks.push(check('invitation_deadline', application <= deadline ? 'met' : 'not_met', invitationDays.sources, { date: deadline, days: invitationDays.value }))
+    checks.push(check('invitation_deadline', dates.application === undefined ? 'unknown' : application <= deadline ? 'met' : 'not_met', invitationDays.sources, { date: deadline, days: invitationDays.value }))
     const reached = compare(score, dates.invited.score)
     // The Minister may accept a lower score after a change in relationship, so we cannot decide that case.
     const outcome = reached === 'not_met' && dates.invited.relationshipChanged ? 'unknown' : reached

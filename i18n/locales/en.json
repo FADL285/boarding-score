@@ -291,7 +291,8 @@
       },
       "invitation_deadline": {
         "met": "You apply within {days} days of the invitation, by {date}.",
-        "not_met": "You must apply within {days} days of the invitation, by {date}."
+        "not_met": "You must apply within {days} days of the invitation, by {date}.",
+        "unknown": "You must apply within {days} days of the invitation, by {date}. Add the date you plan to apply."
       },
       "invitation_score": {
         "met": "Your score reaches the {score} points stated in your invitation.",

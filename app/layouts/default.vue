@@ -12,7 +12,7 @@ const localePath = useLocalePath()
     <main
       id="main"
       tabindex="-1"
-      class="page flex-1 py-8 outline-none sm:py-14"
+      class="page flex-1 py-8 sm:py-14"
     >
       <slot />
     </main>

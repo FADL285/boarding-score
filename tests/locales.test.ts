@@ -13,6 +13,6 @@ describe('translations', () => {
   })
 
   it('use Latin digits in Arabic', () => {
-    expect(JSON.stringify(ar)).not.toMatch(/[٠-٩]/)
+    expect(JSON.stringify(ar).replace(/[0-9]/g, '')).not.toMatch(/\p{Nd}/u)
   })
 })

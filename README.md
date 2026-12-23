@@ -32,7 +32,7 @@ The site opens at `http://localhost:3000`, with Arabic at `/ar`.
 | `pnpm preview` | Serve the build with Cloudflare's local server |
 | `pnpm test:e2e` | Test the build in a browser |
 
-To try the build in a browser, run `pnpm build` before `pnpm preview` or `pnpm test:e2e`.
+Run `pnpm build` before `pnpm preview` or `pnpm test:e2e`. The browser tests also need a one-time `pnpm exec playwright install chromium-headless-shell`.
 
 It is built with Nuxt 4, Nuxt UI and Tailwind CSS, and deploys to Cloudflare as static files.
 

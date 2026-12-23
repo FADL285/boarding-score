@@ -29,3 +29,6 @@ logs
 .local
 test-results
 playwright-report
+
+# Tests
+coverage

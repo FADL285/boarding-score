@@ -1,64 +1,47 @@
-# Nuxt Starter Template
+# Boarding Score
 
-[![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
+Immigration points calculators for Australia, Canada, Austria and Germany, in English and Arabic. Your result is drawn as a boarding pass whose barcode has a line for each point.
 
-Use this template to get started with [Nuxt UI](https://ui.nuxt.com) quickly.
+The site is in development. The calculators are not ready, and there is no public address yet. The [spec](docs/spec.md) describes the first version and the order it is being built in.
 
-- [Live demo](https://starter-template.nuxt.dev/)
-- [Documentation](https://ui.nuxt.com/docs/getting-started/installation/nuxt)
+> Boarding Score is not a government site and does not give licensed immigration advice. Nobody can sell you a guaranteed visa.
 
-<a href="https://starter-template.nuxt.dev/" target="_blank">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://ui.nuxt.com/assets/templates/nuxt/starter-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://ui.nuxt.com/assets/templates/nuxt/starter-light.png">
-    <img alt="Nuxt Starter Template" src="https://ui.nuxt.com/assets/templates/nuxt/starter-light.png" width="830" height="466">
-  </picture>
-</a>
+## How it treats numbers
 
-> The starter template for Vue is on https://github.com/nuxt-ui-templates/starter-vue.
+- Every rule value has a source, a label saying whether that source is official, and the date it was last checked.
+- A value without a verified source shows "Not confirmed". It never counts as zero.
+- Scores are calculated in your browser. The site has no accounts, ads or analytics scripts.
 
-## Quick Start
+## Run it locally
 
-```bash [Terminal]
-npm create nuxt@latest -- -t ui
-```
-
-## Deploy your own
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-name=starter&repository-url=https%3A%2F%2Fgithub.com%2Fnuxt-ui-templates%2Fstarter&demo-image=https%3A%2F%2Fui.nuxt.com%2Fassets%2Ftemplates%2Fnuxt%2Fstarter-dark.png&demo-url=https%3A%2F%2Fstarter-template.nuxt.dev%2F&demo-title=Nuxt%20Starter%20Template&demo-description=A%20minimal%20template%20to%20get%20started%20with%20Nuxt%20UI.)
-
-## Setup
-
-Make sure to install the dependencies:
+You need Node.js 24.15 or later and pnpm.
 
 ```bash
 pnpm install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
 pnpm dev
 ```
 
-## Production
+The site opens at `http://localhost:3000`, with Arabic at `/ar`.
 
-Build the application for production:
+| Command | What it does |
+| --- | --- |
+| `pnpm lint` | Check code style |
+| `pnpm typecheck` | Check types |
+| `pnpm test` | Run unit tests |
+| `pnpm build` | Build the static site into `.output/public` |
+| `pnpm preview` | Serve the build with Cloudflare's local server |
+| `pnpm test:e2e` | Test the build in a browser |
 
-```bash
-pnpm build
-```
+To try the build in a browser, run `pnpm build` before `pnpm preview` or `pnpm test:e2e`.
 
-Locally preview production build:
+It is built with Nuxt 4, Nuxt UI and Tailwind CSS, and deploys to Cloudflare as static files.
 
-```bash
-pnpm preview
-```
+## Contributing
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+If a number is wrong, [open an issue](https://github.com/FADL285/boarding-score/issues/new) with a link to the official page. Please leave out your own case details, because issues are public.
 
-## Renovate integration
+Read [AGENTS.md](AGENTS.md) for the project rules, [GLOSSARY.md](GLOSSARY.md) for the terms and [docs/adr](docs/adr) for past decisions. Changes go through a pull request.
 
-Install [Renovate GitHub app](https://github.com/apps/renovate/installations/select_target) on your repository and you are good to go.
+## Licence
+
+The code is under the [MIT licence](LICENSE). Text from official pages keeps its own terms.

@@ -1,3 +1,7 @@
+const indexable = process.env.NUXT_SITE_INDEXABLE === 'true'
+const siteUrl = process.env.NUXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+if (indexable && !process.env.NUXT_PUBLIC_SITE_URL) throw new Error('Set NUXT_PUBLIC_SITE_URL before letting search engines in.')
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: [
@@ -14,7 +18,16 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  // Search engines are allowed only when the launch build sets NUXT_SITE_INDEXABLE.
+  site: {
+    url: siteUrl,
+    name: 'Boarding Score',
+    indexable
+  },
+
+  // Fonts and icons are served from our own address only.
   ui: {
+    fonts: false,
     eslint: {
       rules: {
         'no-unknown-classes': 'error',
@@ -24,11 +37,11 @@ export default defineNuxtConfig({
     }
   },
 
-  routeRules: {
-    '/': { prerender: true }
-  },
+  compatibilityDate: '2026-12-23',
 
-  compatibilityDate: '2026-06-30',
+  nitro: {
+    prerender: { crawlLinks: true, failOnError: true, routes: ['/', '/ar', '/404', '/ar/404'] }
+  },
 
   eslint: {
     config: {
@@ -37,5 +50,24 @@ export default defineNuxtConfig({
         braceStyle: '1tbs'
       }
     }
-  }
+  },
+
+  i18n: {
+    baseUrl: siteUrl,
+    strategy: 'prefix_except_default',
+    defaultLocale: 'en',
+    detectBrowserLanguage: false,
+    locales: [
+      { code: 'en', language: 'en', name: 'English', dir: 'ltr', file: 'en.json' },
+      { code: 'ar', language: 'ar', name: 'العربية', dir: 'rtl', file: 'ar.json' }
+    ]
+  },
+
+  icon: {
+    provider: 'none',
+    fallbackToApi: false,
+    clientBundle: { scan: true }
+  },
+
+  sitemap: { zeroRuntime: true, exclude: ['/404', '/ar/404'] }
 })

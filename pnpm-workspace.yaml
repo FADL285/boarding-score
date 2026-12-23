@@ -4,6 +4,7 @@ allowBuilds:
   esbuild: false
   unrs-resolver: false
   vue-demi: false
+  workerd: false
 
 minimumReleaseAgeExclude:
   - '@nuxt/ui'

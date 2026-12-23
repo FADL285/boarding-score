@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "boarding-score",
+  "compatibility_date": "2026-12-23",
+  // Files only. With no Worker script, no request can use the Workers quota.
+  "assets": {
+    "directory": ".output/public",
+    "not_found_handling": "404-page"
+  }
+}

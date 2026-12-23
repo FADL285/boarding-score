@@ -1,59 +1,107 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "@fontsource-variable/alexandria";
 
-@theme static {
-  --font-sans: 'Public Sans', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-
-  --color-green-50: #EFFDF5;
-  --color-green-100: #D9FBE8;
-  --color-green-200: #B3F5D1;
-  --color-green-300: #75EDAE;
-  --color-green-400: #00DC82;
-  --color-green-500: #00C16A;
-  --color-green-600: #00A155;
-  --color-green-700: #007F45;
-  --color-green-800: #016538;
-  --color-green-900: #0A5331;
-  --color-green-950: #052E16;
+@theme {
+  --font-sans: "Alexandria Variable", system-ui, sans-serif;
 }
 
-@layer theme {
-  :root,
-  .light {
-    --ui-container: 80rem;
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-text: var(--paper-text);
+  --color-paper-dim: var(--paper-dim);
+  --color-paper-line: var(--paper-line);
+}
 
-    --ui-text-dimmed: var(--ui-color-neutral-500);
-    --ui-text-muted: var(--ui-color-neutral-600);
-    --ui-text-highlighted: var(--ui-color-neutral-950);
-    --ui-border-muted: color-mix(in oklab, var(--ui-color-neutral-100), var(--ui-color-neutral-200));
+:root {
+  --ground: #0c4a54;
+  --ground-text: #eefafa;
+  --ground-dim: #a9cdd1;
+  --ground-line: #ffffff2b;
+  --paper: #ffffff;
+  --paper-text: #0a333a;
+  --paper-dim: #4c6a6f;
+  --paper-line: #b5c8ca;
+  --accent: #d9480f;
+  --focus: #ffb38a;
 
-    --code-keyword: #7C3AED;
-    --code-function: #2563EB;
-    --code-attribute: #BE185D;
-    --code-string: var(--ui-color-neutral-700);
-    --code-highlight: color-mix(in oklab, var(--ui-color-neutral-950) 4%, transparent);
+  --ui-bg: var(--ground);
+  --ui-text: var(--ground-text);
+  --ui-text-highlighted: var(--ground-text);
+  --ui-text-muted: var(--ground-dim);
+  --ui-text-toned: var(--ground-text);
+  --ui-border: var(--ground-line);
+  --ui-bg-elevated: #ffffff17;
+  --ui-bg-accented: #ffffff2b;
+}
 
-    --file-typescript: #2563EB;
-    --file-vue: #15803D;
+.dark {
+  --ground: #06262c;
+  --paper: #0e3a42;
+  --paper-text: #eefafa;
+  --paper-dim: #a9cdd1;
+  --paper-line: #3f6970;
+  --accent: #ff9a66;
+}
+
+@layer base {
+  html {
+    background: var(--ground);
+    /* Arabic joins above and below the line need more room than Latin. */
+    &:lang(ar) { line-height: 1.75; }
   }
 
-  .dark {
-    --ui-bg: var(--ui-color-neutral-950);
-    --ui-bg-muted: color-mix(in oklab, var(--ui-color-neutral-950), var(--ui-color-neutral-900));
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
 
-    --ui-text-dimmed: color-mix(in oklab, var(--ui-color-neutral-400), var(--ui-color-neutral-500));
-    --ui-text-muted: var(--ui-color-neutral-400);
-    --ui-text-highlighted: var(--ui-color-neutral-50);
-    --ui-border-muted: color-mix(in oklab, var(--ui-color-neutral-900), var(--ui-color-neutral-800));
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
 
-    --code-keyword: #C4B5FD;
-    --code-function: #93C5FD;
-    --code-attribute: #F9A8D4;
-    --code-string: var(--ui-color-neutral-300);
-    --code-highlight: rgb(255 255 255 / 4%);
+  .ticket :focus-visible { outline-color: var(--accent); }
+}
 
-    --file-typescript: #60A5FA;
-    --file-vue: #4ADE80;
+@utility page {
+  width: min(1160px, 100% - 40px);
+  margin-inline: auto;
+}
+
+@utility prose-page {
+  max-width: 68ch;
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-block: 2rem .5rem;
+  }
+}
+
+/* White paper with a notch on each side at the tear line. */
+@utility ticket {
+  --notch: 12px;
+  --stub: 5.5rem;
+  --cut: calc(100% - var(--stub));
+  color: var(--paper-text);
+  background: var(--paper);
+  border-radius: 14px;
+  padding: 26px;
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--cut), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--cut), #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+@utility ticket-stub {
+  box-sizing: border-box;
+  height: var(--stub);
+  margin-block: 22px -26px;
+  border-top: 2px dashed var(--paper-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
   }
 }

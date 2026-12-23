@@ -2,7 +2,7 @@
 
 Immigration points calculators for Australia, Canada, Austria and Germany, in English and Arabic. Your result is drawn as a boarding pass whose barcode has a line for each point.
 
-The site is in development. The calculators are not ready, and there is no public address yet. The [spec](docs/spec.md) describes the first version and the order it is being built in.
+The site is in development. The Australia calculator works; Canada, Austria and Germany come next. There is no public address yet. The [spec](docs/spec.md) describes the first version and the order it is being built in.
 
 > Boarding Score is not a government site and does not give licensed immigration advice. Nobody can sell you a guaranteed visa.
 

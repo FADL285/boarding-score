@@ -67,6 +67,19 @@ test('only the new test is left after 30 June 2027', async ({ page }) => {
   await expect(score(page, 'au-2027-07')).toHaveText('112')
 })
 
+test('an unpublished rule is tried on the dates of the saved invitation', async ({ page }) => {
+  await page.clock.setSystemTime('2027-07-02T12:00:00Z')
+  await page.goto('/australia')
+  await page.evaluate(() => localStorage.setItem('boarding-score:australia', JSON.stringify({
+    answers: { visa: '190', birthDate: '1997-06-25' },
+    invite: { date: '2027-06-20', application: '2027-07-02', score: 70, relationshipChanged: false }
+  })))
+  await page.reload()
+  await expect(score(page, 'au-2027-07')).toHaveText('120')
+  await page.getByLabel('If your state were in group').selectOption('Group 5')
+  await expect(page.getByText('Hypothetical score: 145')).toBeVisible()
+})
+
 test('damaged stored answers fall back to the sample', async ({ page }) => {
   await page.goto('/australia')
   await page.evaluate(() => localStorage.setItem('boarding-score:australia', '{broken'))

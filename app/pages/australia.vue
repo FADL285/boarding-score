@@ -10,7 +10,7 @@ const { today, saved, answers, invite, trial, trials, invited, tests, change, ch
 useSeoMeta({ title: () => t('australia.title'), description: () => t('australia.lead') })
 
 const first = computed(() => tests.value[0]!)
-const checked = computed(() => invited.value.assessment ?? first.value.assessment)
+const checked = computed(() => invited.value?.assessment ?? first.value.assessment)
 const checks = computed(() => 'checks' in checked.value.eligibility ? checked.value.eligibility.checks.filter(check => 'reason' in check) : [])
 
 const ticket = useTemplateRef('ticket')
@@ -151,7 +151,7 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
             role="alert"
             class="font-semibold text-warm"
           >
-            <template v-if="invited.error">
+            <template v-if="invited?.error">
               {{ $t(`australia.invite.${invited.error}`) }}
             </template>
           </p>

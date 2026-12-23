@@ -1,6 +1,6 @@
-import { useLocalStorage } from '@vueuse/core'
+import { useEventListener, useLocalStorage } from '@vueuse/core'
 import { assessAustralia, australiaRules, australiaSample, readAustraliaAnswers } from '~~/lib/australia'
-import type { AustraliaAnswers, AustraliaTrial } from '~~/lib/australia'
+import type { AustraliaAnswers, AustraliaDates, AustraliaTrial } from '~~/lib/australia'
 import { DatesRefused, isDate } from '~~/lib/core'
 
 type Invite = { date: string, application: string, score: number | null, relationshipChanged: boolean }
@@ -28,9 +28,13 @@ function read(raw: string): Saved | null {
 
 function useToday() {
   const today = useState('today', () => new Date().toISOString().slice(0, 10))
-  onMounted(() => {
+  function refresh(): void {
     const now = new Date()
     today.value = new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
+  }
+  onMounted(() => {
+    refresh()
+    useEventListener(document, 'visibilitychange', refresh)
   })
   return today
 }
@@ -63,12 +67,12 @@ export function useAustralia() {
 
   const invited = computed(() => {
     const { date, application, score, relationshipChanged } = invite.value
-    if (!date || !application || !score) return { assessment: null, error: null }
+    if (!date || !application || !score) return null
+    const dates: AustraliaDates = { assessed: today.value, invitation: date, application, invited: { score, relationshipChanged } }
     try {
-      const dates = { assessed: today.value, invitation: date, application, invited: { score, relationshipChanged } }
-      return { assessment: assessAustralia(answers.value, dates), error: null }
+      return { dates, assessment: assessAustralia(answers.value, dates), error: null }
     } catch (error) {
-      if (error instanceof DatesRefused) return { assessment: null, error: error.code }
+      if (error instanceof DatesRefused) return { dates, assessment: null, error: error.code }
       throw error
     }
   })
@@ -78,9 +82,11 @@ export function useAustralia() {
     .filter(version => version.until === null || version.until >= today.value)
     .map((version) => {
       const date = today.value < version.from ? version.from : today.value
-      const estimate = (picked?: AustraliaTrial) => assessAustralia(answers.value, { assessed: today.value, invitation: date, application: date }, picked)
-      const own = invited.value.assessment
-      return { version, estimate, assessment: own?.ruleVersion === version.id ? own : estimate() }
+      const dates = invited.value?.assessment?.ruleVersion === version.id
+        ? invited.value.dates
+        : { assessed: today.value, invitation: date, application: date }
+      const estimate = (picked?: AustraliaTrial) => assessAustralia(answers.value, dates, picked)
+      return { version, estimate, assessment: estimate() }
     }))
 
   const trials = computed(() => {

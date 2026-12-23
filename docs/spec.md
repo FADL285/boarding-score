@@ -87,10 +87,10 @@ Calculators work for any occupation. Occupation examples, salary thresholds and 
 
 ### Stack and delivery
 
-- Nuxt 4, Vue 3, strict TypeScript, Tailwind v4, Nuxt UI, `@nuxtjs/i18n`, `@nuxtjs/seo`, `@nuxtjs/mcp-toolkit`, `motion-v` only where CSS is not enough, VueUse, Vitest, Playwright. pnpm with a lockfile. Check each tool's current official docs when adding it.
+- Nuxt 4, Vue 3, strict TypeScript, Tailwind v4, Nuxt UI, `@nuxtjs/i18n`, the sitemap and robots modules, `motion-v` only where CSS is not enough, VueUse, Vitest, Playwright. pnpm with a lockfile. Check each tool's current official docs when adding it.
 - Guides are Markdown files in the repository, turned into static pages at build time. Nuxt Content is not used in v1: on Workers it expects a D1 database, and its static mode ships SQLite to the browser. Five guides do not justify either. This changes the round 4 choice; the writing workflow stays the same.
-- Build with `nuxt build` and the Nitro Workers preset, never the static-only command, which would drop the MCP endpoint. Prerender every page in both languages, the 404 page, the sitemap, payloads and the OAuth callback page.
-- Only `/mcp` runs the Worker. Missing paths get the static 404 page, so bots do not spend the free quota. Routing is explicit and does not rely on browser navigation headers. A deployed check counts Worker calls for pages, missing files, random paths and requests without those headers. If one deployment cannot guarantee this, `/mcp` becomes a separate Worker.
+- The site is built with `nuxt generate` and deployed as files only, with no Worker script. Prerender every page in both languages, the 404 page, the sitemap, payloads and the OAuth callback page.
+- The MCP endpoint is a separate small Worker mounted at `/mcp`, sharing the calculation module and data. No page, missing file or bot request can reach a Worker, so none can spend its quota or fail with it. A deployed check confirms this.
 - Cloudflare Workers Free. Measure `/mcp` against the 10 ms CPU limit. Move to Paid only on measured need: more than 100,000 Worker requests a day, or repeated CPU limit errors.
 - Open Graph images are PNG files made at build time in a real browser engine, because Arabic shaping must be correct.
 
@@ -99,7 +99,7 @@ Calculators work for any occupation. Occupation examples, salary thresholds and 
 - Rule values live in validated JSON, one set per country, imported by the scoring code. No component contains a rule number.
 - Every value or table carries source ids, source type (`official`, `derived` or `secondary`), last verified date, and effective dates. `derived` means calculated by us from official inputs; it stores the formula and shows as "Calculated from official figures". `null` means not confirmed.
 - Rule versions have dates that do not overlap. A gap is explicit.
-- Schema validation, source references and date order run in CI. An `official` value must point to a source marked official.
+- Schema validation, source references and date order run in CI. An `official` value points only to official sources. A `derived` value also needs its formula.
 - The kit outside this repository is the starting point, given to the build session by the maintainer. Current official text wins over the kit. Values are recopied from the official page at import, and personal notes, scenarios and highlights are left out.
 - `profile.default.json` never enters the repository; CI rejects that file name. A local pre-push script checks for personal markers read from an ignored local file.
 - Known limits at launch: Australia's 2027 pass mark, state groups and priority skills list, and Canada processing times are `null`. Australian visa fees and Denmark's country list are Secondary. Germany's 2027 Blue Card thresholds, EUR 53,100 and EUR 48,108.60, are derived from the official 2027 contribution ceiling of EUR 106,200 and the 50 and 45.3 percent in section 18g of the Residence Act.
@@ -133,7 +133,7 @@ type Check =
   | { id: string; outcome: Outcome; reason: Message; sources: SourceId[] }
   | { id: string; outcome: Outcome; mode: 'all' | 'any'; checks: Check[]; score?: Score } // score: the 67-point grid
 
-type Bounds = { guaranteed: number; possible: number | null; maximum: number; factors: Factor[]; unresolved: Unresolved[] }
+type Bounds = { guaranteed: number; possible: number | null; maximum: number | null; factors: Factor[]; unresolved: Unresolved[] }
 
 type Score =
   | { mode: 'not_needed' }
@@ -149,10 +149,13 @@ type AgeChange = {
   after: Outcome
 }
 
+type DateInput = { kind: 'actual' | 'hypothetical'; date: string } | { kind: 'not_given' }
+
 type Assessment = {
+  basis: 'confirmed' | 'hypothetical'      // hypothetical when it uses a picked value for an unpublished rule
   route: RouteId
   ruleVersion: RuleVersionId
-  dates: { assessed: string; invitation: DateInput; application: DateInput } // DateInput: actual, hypothetical or not given
+  dates: { assessed: string; invitation: DateInput; application: DateInput }
   score: Score
   eligibility: Check
   outcome: Outcome                         // whole route, computed here and nowhere else
@@ -170,8 +173,9 @@ General rules:
 - A fixed threshold is `met` when the guaranteed points reach it, `not_met` when the possible points cannot, and `unknown` otherwise. An unpublished threshold is always `unknown`.
 - In an `all` group one failure decides the result, then any unknown. In an `any` group one success decides it, then any unknown. Checks that do not apply are ignored, and a group with none left does not apply.
 - The module works out the outcome of the whole route. The page may say a route looks open only when that outcome is `met`, and never calls it an invitation or an approval.
-- Every assessment has a date. Dates the visitor did not give fall back per route and are shown as assumed. Dates in an impossible order are refused.
-- Each factor uses its own controlling date. Australia picks the test by application date and checks age and English at invitation. The June to July 2027 change and a birthday between the two dates are tested.
+- A value picked for an unpublished rule, such as a state group, never enters the confirmed assessment. It produces a second, hypothetical one shown beside it.
+- Every assessment has a date. An invitation or application date not given falls back to it and is listed as an assumption. Dates in an impossible order are refused.
+- Each factor uses its own controlling date. The application date picks the rule version on every route. A date in a gap between versions is refused. Australia checks age, English and the work window at invitation. The June to July 2027 change and a birthday between the two dates are tested.
 - Suggestions recalculate every dependent factor with one valid answer changed. They cover language, qualifications, work and nomination, never age or partner status, and skip changes whose result is uncertain.
 - Where the official text leaves a case open, the module returns `unknown` or an assumption. It does not guess.
 - Conditions an authority must judge, such as admissibility or a skills assessment, are asked as "do you have this?" and stay `unknown` until answered.
@@ -185,7 +189,7 @@ All tables are copied from the linked official pages when the data is written. T
 - Checks in both tests: under 45 at invitation, at least Competent English, an eligible occupation, a suitable skills assessment, and nomination (190) or nomination or family sponsorship (491).
 - An estimate before invitation is separate from an invited application. Once invited, three things are checked on their own: the application deadline of 60 days, the pass mark, and the score stated in the invitation. The July 2027 change does not extend the deadline. The exception for a changed relationship stays `unknown` unless the visitor confirms its conditions.
 - Only paid work in the nominated or a closely related occupation counts, within the window that ends at invitation.
-- Test until 30 June 2027: age, English, work outside and inside Australia with a shared cap of 20, education, specialist education, Australian study, professional year, community language, regional study, partner, and nomination: 5 for 190, 15 for 491. Pass mark 65.
+- Test until 30 June 2027: age, English, work outside and inside Australia with a shared cap of 20, education, specialist education, Australian study, professional year, community language, regional study, partner, and nomination: 5 for 190, 15 for 491 by nomination or eligible family sponsorship. Pass mark 65.
 - Test from 1 July 2027 ([F2026L01742](https://www.legislation.gov.au/F2026L01742/asmade)): new age and English bands; 24 months of work in the last ten years, tested separately at skill level 1 and skill level 2, wherever it was done, with the highest result counting; priority skills and education as one part where only the highest item counts; Australian study; community language; regional study for 190 and 491 only; the full partner table; state groups 1 to 5 for 190 and 491. Professional year and specialist education are gone.
 - A state group the visitor picks is labelled hypothetical until the groups are published. For 491 family sponsorship the group follows the state where the sponsor lives (items 6D101 to 6D105, checked again when the data is written).
 
@@ -207,7 +211,7 @@ All tables are copied from the linked official pages when the data is written. T
 
 - Category limits: special qualifications 40, work 20, language 10, age 20, studies in Austria 10.
 - Includes senior salary, research, awards, 10 points for six months of work in Austria, and French, Spanish or Bosnian-Croatian-Serbian at B1. German or English above A2 counts as A2. Age bands are under 35, under 40 and under 45.
-- One points score feeds two separate outcomes. The job-seeker visa also needs accommodation, insurance and living costs. The Red-White-Red Card also needs a matching job offer, adequate pay and the general residence conditions, with their published exceptions.
+- The job-seeker visa and the Red-White-Red Card are two routes that share one points table. The job-seeker visa also needs accommodation, insurance and living costs. The Red-White-Red Card also needs a matching job offer, adequate pay and the general residence conditions, with their published exceptions.
 
 **Germany, Opportunity Card.** Following sections [20a](https://www.gesetze-im-internet.de/aufenthg_2004/__20a.html) and [20b](https://www.gesetze-im-internet.de/aufenthg_2004/__20b.html) of the Residence Act and its annex.
 
@@ -246,7 +250,7 @@ All tables are copied from the linked official pages when the data is written. T
 
 - Order shown to the visitor: written explanation, ask your own AI app, connect a key, browser model when available.
 - The written explanation is built from the assessment by our code in both languages. It needs no network.
-- The prepared prompt contains the visitor's answers, the assessment, the rules used and their sources. It is shown before copying. Links that open an AI app are added only after each is tested; a copy button always works.
+- The prepared prompt contains the visitor's answers, the assessment, the rules used and their sources. It is shown before copying. Answers and prompts never go in an address: a link to an AI app opens its plain home page, and the visitor pastes.
 - Providers in v1: OpenRouter by OAuth PKCE or key, OpenAI and Anthropic by key. Gemini models are reachable through OpenRouter. A direct Gemini key is not offered in v1: Google's terms say the API is not for consumer use, forbid personal information in unpaid use, and bar services likely to be used by people under 18.
 - Each provider is a small `fetch` adapter with a fixed HTTPS address, the key in a header, no redirects and scrubbed errors. It ships only after an authenticated test from the deployed address and a check of the provider's terms. One that fails is left out; keys are never sent through our Worker.
 - Keys stay in memory by default, so closing or reloading the page forgets them. Remembering one in the browser is opt-in, with a warning about shared devices and extensions. Keys never appear in a URL, log, error, page state or prompt. The page advises a spending limit.

@@ -40,6 +40,17 @@ export function all(id: string, checks: Check[]): Check {
   return { id, mode: 'all', checks, outcome: allOf(checks.map(check => check.outcome)) }
 }
 
+export function anyOf(outcomes: Outcome[]): Outcome {
+  const relevant = outcomes.filter(outcome => outcome !== 'not_applicable')
+  if (!relevant.length) return 'not_applicable'
+  if (relevant.includes('met')) return 'met'
+  return relevant.includes('unknown') ? 'unknown' : 'not_met'
+}
+
+export function any(id: string, checks: Check[]): Check {
+  return { id, mode: 'any', checks, outcome: anyOf(checks.map(check => check.outcome)) }
+}
+
 export function compare(score: Pick<Bounds, 'guaranteed' | 'possible'>, needed: number): Outcome {
   if (score.guaranteed >= needed) return 'met'
   return score.possible !== null && score.possible < needed ? 'not_met' : 'unknown'
@@ -58,4 +69,28 @@ export function addUp(factors: Factor[]): Bounds {
     factors,
     unresolved: factors.flatMap(factor => factor.unresolved)
   }
+}
+
+export function best(rows: { points: number }[]): number {
+  return Math.max(0, ...rows.map(row => row.points))
+}
+
+export type AnswerRules = { options: Record<string, readonly string[]>, ranges: Record<string, readonly [number, number]> }
+
+/** Keeps every valid stored answer and falls back to the sample for the rest. */
+export function readAnswers<Answers extends object>(sample: Answers, { options, ranges }: AnswerRules, stored: unknown): Answers {
+  const input = (typeof stored === 'object' && stored !== null ? stored : {}) as Record<string, unknown>
+  const answers = { ...sample } as Record<string, unknown>
+  for (const [key, fallback] of Object.entries(sample)) {
+    const value = input[key]
+    const range = ranges[key]
+    const inRange = (item: unknown): boolean => Number.isInteger(item) && (item as number) >= range![0] && (item as number) <= range![1]
+    const valid = key === 'birthDate'
+      ? isDate(value)
+      : range
+        ? Array.isArray(fallback) ? Array.isArray(value) && value.length === fallback.length && value.every(inRange) : inRange(value)
+        : options[key] ? options[key].includes(value as string) : typeof value === typeof fallback
+    if (valid) answers[key] = value
+  }
+  return answers as Answers
 }

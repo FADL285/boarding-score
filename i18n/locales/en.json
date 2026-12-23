@@ -13,7 +13,7 @@
     "title": "See your immigration points, and where each one comes from",
     "lead": "Points calculators for Australia, Canada, Austria and Germany. Every number links to its source and shows when it was last checked.",
     "routes": "Calculators",
-    "stub": "Australia is ready. The others open here when their rules have been checked against the official pages.",
+    "stub": "Australia and Canada are ready. The others open here when their rules have been checked against the official pages.",
     "soon": "In progress"
   },
   "routes": {
@@ -89,7 +89,8 @@
   "outcome": {
     "met": "Met",
     "not_met": "Not met",
-    "unknown": "Not known yet"
+    "unknown": "Not known yet",
+    "not_applicable": "Not needed"
   },
   "calc": {
     "answers": "Your answers",
@@ -133,7 +134,13 @@
       "limitOn": "On {date} you turn {age} and can no longer be invited."
     },
     "checks": "Conditions besides points",
-    "assumptions": "What this estimate assumes"
+    "assumptions": "What this estimate assumes",
+    "birth": {
+      "use": "Use my birth date instead",
+      "label": "Birth date",
+      "error": "Enter a birth date in the past.",
+      "note": "We then work out your age on each date. It stays in this browser."
+    }
   },
   "australia": {
     "title": "Australia points calculator",
@@ -149,10 +156,6 @@
     "q": {
       "visa": "Which visa?",
       "age": "Your age when you are invited",
-      "birthDate": "Use my birth date instead",
-      "birthNote": "We then work out your age on each date. It stays in this browser.",
-      "birthLabel": "Birth date",
-      "birthError": "Enter a birth date in the past.",
       "english": "Your English",
       "englishNote": "IELTS scores are for each of the four parts, from a test taken in the 3 years before the invitation. Other tests count too.",
       "overseas": "Skilled work outside Australia",
@@ -341,6 +344,291 @@
     "invitation": {
       "title": "Reaching the pass mark is not an invitation",
       "text": "Australia invites the people it chooses from those who qualify. The score needed can be higher than the pass mark."
+    }
+  },
+  "canada": {
+    "title": "Canada Express Entry calculator",
+    "lead": "Your ranking score (CRS) under the rules in force since 3\u00a0November\u00a02026, and which of the three federal programs you can enter through.",
+    "short": "CRS",
+    "points": "Points",
+    "ranking": "Ranking score (CRS)",
+    "noMark": "Out of {max}. There is no pass mark: the score ranks you against other candidates.",
+    "barcode": "Each line is about ten points.",
+    "highest": "Only the higher of the two counts.",
+    "q": {
+      "spouse": "Your spouse or common-law partner",
+      "age": "Your age",
+      "education": "Your highest qualification",
+      "assessed": "Is that qualification Canadian, or assessed for immigration to Canada?",
+      "assessedNote": "A foreign qualification needs an Educational Credential Assessment (ECA) less than 5 years old.",
+      "language": "Your stronger official language",
+      "languageNote": "Canada counts one as your first official language and the other as your second.",
+      "levels_english": "Your English test levels",
+      "levels_french": "Your French test levels",
+      "levelsNote": "Levels are CLB. The IELTS figure is the lowest General Training score for that level. CELPIP and PTE Core count too.",
+      "tested_english": "I also have an English test result",
+      "tested_french": "I also have a French test result",
+      "foreignYears": "Skilled work outside Canada",
+      "canadianYears": "Skilled work in Canada",
+      "workNote": "Full years of paid work in TEER 0, 1, 2 or 3 occupations in the last 10 years. 30 hours a week is full time. If two jobs overlap, count that time once.",
+      "continuousYear": "Is one of those years continuous, in the occupation you will apply with?",
+      "canadianTeer": "Level of your work in Canada",
+      "canadianTeerNote": "TEER is the level Canada's occupation list (NOC) gives each job.",
+      "canadianRecent": "Is at least 1 year of that work from the last 3 years, and does it count for the Canadian Experience Class?",
+      "canadianRecentNote": "Work during full-time study, self-employment and work without permission do not count. Some physicians are an exception.",
+      "highWageWork": "Do you have 12 months in Canada in high-wage occupations?",
+      "jobOffer": "Do you have a valid Canadian job offer?",
+      "jobOfferNote": "Full time, paid, not seasonal, for at least 1 year, in a TEER 0 to 3 occupation. An LMIA is no longer needed.",
+      "wageNote": "Find your occupation's wage level in the official list. It depends on the occupation, not on your own salary.",
+      "tradeWork": "Do you have 2 years in one eligible skilled trade in the last 5 years?",
+      "tradeWorkNote": "You must have been qualified to practise the trade where you worked. Work while studying does not count.",
+      "tradeOffer": "Is your job offer in that trade?",
+      "canadianStudy": "Post-secondary study completed in Canada",
+      "extras": "Also true for you",
+      "spouseEducation": "Your spouse's highest qualification",
+      "spouseLanguage": "Your spouse's test levels",
+      "spouseLanguageNote": "In English or French. Choose below CLB 4 if there is no test.",
+      "spouseCanadianYears": "Your spouse's skilled work in Canada",
+      "spouseStudy": "My spouse studied full time in Canada for at least 2 years",
+      "familySize": "Family members, for proof of funds",
+      "familyNote": "Count yourself, your spouse and all dependent children, even those who stay behind.",
+      "savings": "Savings you can show, in Canadian dollars",
+      "canWorkInCanada": "I am allowed to work in Canada now",
+      "outsideQuebec": "Do you plan to live outside Quebec?",
+      "outsideQuebecNote": "Quebec chooses its own skilled workers.",
+      "resultsValid": "Are your test results still valid?",
+      "resultsValidNote": "Language results must be less than 2 years old when you complete your profile and when you apply.",
+      "admissible": "Are you admissible to Canada?",
+      "admissibleNote": "Health, security and criminal checks can stop an application."
+    },
+    "spouse": {
+      "none": "I have none",
+      "accompanying": "Coming with me",
+      "staying": "Not coming with me",
+      "canadian": "A Canadian citizen or permanent resident"
+    },
+    "education": {
+      "none": "Less than secondary school",
+      "secondary": "Secondary school",
+      "one_year": "One-year program",
+      "two_years": "Two-year program",
+      "bachelor": "Bachelor's, or a program of 3 years or more",
+      "two_credentials": "Two or more, one of them 3 years or more",
+      "master": "Master's or professional degree",
+      "doctorate": "Doctorate"
+    },
+    "assessed": {
+      "yes": "Foreign, assessed",
+      "canadian": "Canadian",
+      "no": "Foreign, not assessed",
+      "unknown": "I am not sure"
+    },
+    "language": {
+      "english": "English",
+      "french": "French"
+    },
+    "level": {
+      "below": "Below {scale} 4",
+      "ielts": "{name} (IELTS {ielts})"
+    },
+    "ability": {
+      "speaking": "Speaking",
+      "listening": "Listening",
+      "reading": "Reading",
+      "writing": "Writing"
+    },
+    "known": {
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "I am not sure"
+    },
+    "teer": {
+      "0-1": "TEER 0 or 1",
+      "2-3": "TEER 2 or 3"
+    },
+    "wage": {
+      "none": "No",
+      "130": "At least 1.3 times the median wage",
+      "150": "At least 1.5 times",
+      "200": "At least 2 times"
+    },
+    "offer": {
+      "none": "No",
+      "other": "Yes, outside the high-wage list",
+      "130": "Yes, 1.3 times the median wage",
+      "150": "Yes, 1.5 times",
+      "200": "Yes, 2 times"
+    },
+    "study": {
+      "none": "None",
+      "one_year": "One-year program",
+      "two_years": "Two-year program",
+      "three_years": "Program of 3 years or more"
+    },
+    "extras": {
+      "certificate": "A certificate of qualification in a trade, issued in Canada",
+      "nomination": "A province or territory has nominated me",
+      "sibling": "My brother or sister lives in Canada, is 18 or older, and is a citizen or permanent resident",
+      "relatives": "Another close adult relative of mine or my spouse lives in Canada as a citizen or permanent resident: a parent, grandparent, child, grandchild, aunt, uncle, niece or nephew"
+    },
+    "factor": {
+      "age": "Age",
+      "education": "Education",
+      "first_language": "First official language",
+      "second_language": "Second official language",
+      "labour_market": "Work in Canada or a job offer",
+      "canadian_work": "Work in Canada",
+      "job_offer": "High-wage job offer",
+      "spouse": "Spouse",
+      "spouse_education": "Education",
+      "spouse_language": "Language",
+      "spouse_work": "Work in Canada",
+      "transferability": "Skill combinations",
+      "education_with": "Education with language or Canadian work",
+      "foreign_work_with": "Foreign work with language or Canadian work",
+      "certificate": "Trade certificate with language",
+      "additional": "Additional points",
+      "nomination": "Provincial nomination",
+      "french": "French",
+      "canadian_study": "Study in Canada",
+      "sibling": "Brother or sister in Canada",
+      "grid_language": "Languages",
+      "grid_education": "Education",
+      "grid_work": "Work experience",
+      "grid_age": "Age",
+      "grid_offer": "Job offer",
+      "grid_adaptability": "Adaptability"
+    },
+    "grid": {
+      "title": "Selection grid: {score} of 100",
+      "short": "Selection grid"
+    },
+    "programs": {
+      "title": "Programs",
+      "heading": "Which programs you can enter through",
+      "worker": "Federal Skilled Worker",
+      "experience": "Canadian Experience Class",
+      "trades": "Federal Skilled Trades",
+      "general": "Every program also asks for these",
+      "funds": "Proof of funds:"
+    },
+    "overall": {
+      "met": "You meet the conditions we check for at least one program, and one is enough. You still need an invitation.",
+      "not_met": "You do not meet the conditions of any program yet. One is enough.",
+      "unknown": "No program is confirmed yet. Some answers are still open, and one program is enough."
+    },
+    "check": {
+      "worker_year": {
+        "met": "You have 1 continuous year of skilled work in one occupation.",
+        "not_met": "You need 1 continuous year of skilled work in one occupation in the last 10 years.",
+        "unknown": "Check that you have 1 continuous year of skilled work in one occupation in the last 10 years."
+      },
+      "worker_language": {
+        "met": "You have CLB {clb} or higher in all four abilities.",
+        "not_met": "You need CLB {clb} in all four abilities."
+      },
+      "worker_education": {
+        "met": "You have an accepted qualification.",
+        "not_met": "You need a Canadian qualification, or a foreign one with an assessment.",
+        "unknown": "Check that your foreign qualification has an assessment."
+      },
+      "worker_grid": {
+        "met": "You have {score} points on the selection grid. The minimum is {mark}.",
+        "not_met": "You have {score} points on the selection grid and need {mark}."
+      },
+      "experience_year": {
+        "met": "You have 1 year of accepted work in Canada in the last 3 years.",
+        "not_met": "You need 1 year of accepted skilled work in Canada in the last 3 years.",
+        "unknown": "Check that 1 year of your Canadian work is from the last 3 years and is accepted."
+      },
+      "experience_language": {
+        "met": "You have CLB {clb} or higher, as TEER {teer} work needs.",
+        "not_met": "TEER {teer} work needs CLB {clb} in all four abilities."
+      },
+      "trades_work": {
+        "met": "You have 2 years in one eligible trade.",
+        "not_met": "You need 2 years in one eligible trade in the last 5 years.",
+        "unknown": "Check that you have 2 years in one eligible trade in the last 5 years."
+      },
+      "trades_language": {
+        "met": "You have CLB {spoken} in speaking and listening, and CLB {written} in reading and writing.",
+        "not_met": "You need CLB {spoken} in speaking and listening, and CLB {written} in reading and writing."
+      },
+      "trades_offer": {
+        "met": "You have a certificate of qualification, or a job offer in the trade.",
+        "not_met": "You need a Canadian certificate of qualification, or a job offer in the trade.",
+        "unknown": "Check that your job offer is in the trade."
+      },
+      "funds": {
+        "met": "Your savings cover {amount} Canadian dollars for a family of {size}.",
+        "not_met": "You need {amount} Canadian dollars for a family of {size}.",
+        "unknown": "You must show {amount} Canadian dollars for a family of {size}. Add your savings to check.",
+        "not_applicable": "You do not need proof of funds, because you can work in Canada and have a job offer."
+      },
+      "outside_quebec": {
+        "met": "You plan to live outside Quebec.",
+        "not_met": "You must plan to live outside Quebec.",
+        "unknown": "You must plan to live outside Quebec."
+      },
+      "results_valid": {
+        "met": "Your test results are still valid.",
+        "not_met": "You need valid test results.",
+        "unknown": "Check the dates on your test results."
+      },
+      "admissible": {
+        "met": "You are admissible to Canada.",
+        "not_met": "You must be admissible to Canada.",
+        "unknown": "Check that you are admissible to Canada."
+      }
+    },
+    "change": {
+      "first_language": "Reach CLB {clb} in all four abilities of your first language",
+      "second_english": "Reach CLB {clb} in English as your second language",
+      "second_french": "Reach NCLC {clb} in French as your second language",
+      "foreign_work": "Have {years} of skilled work outside Canada",
+      "canadian_work": "Have {years} of skilled work in Canada",
+      "education_two_credentials": "Complete a second qualification",
+      "education_master": "Complete a master's degree",
+      "education_doctorate": "Complete a doctorate",
+      "job_offer": "Get a job offer at 1.3 times the median wage",
+      "nomination": "Get a provincial nomination",
+      "spouse_language": "Your spouse reaches CLB {clb} in all four abilities"
+    },
+    "assumption": {
+      "age_on_date": "Your age is counted on {date}.",
+      "age_given": "We use the age you entered.",
+      "education_assessed": "Your qualification scores as if it were assessed at the level you chose.",
+      "offer_genuine": "Your job offer meets every official condition.",
+      "work_counts": "All the work you entered was paid, skilled and at least 30 hours a week, or the same in part-time hours.",
+      "authority_decides": "The immigration department may count your work, study or qualifications differently."
+    },
+    "draws": {
+      "title": "Latest invitation rounds",
+      "text": "Each round invites only people in its own category, so a score above the cut-off does not mean you would have been invited. Past cut-offs do not predict the next one.",
+      "round": "Round",
+      "when": "Round {number}, {date}",
+      "invitations": "Invitations",
+      "cutoff": "Lowest score",
+      "yours": "Your score against it",
+      "earlier": "Earlier rules"
+    },
+    "category": {
+      "researchers": "Researchers",
+      "french": "French speakers",
+      "military": "Military recruits",
+      "experience": "Canadian Experience Class",
+      "nominee": "Provincial nominees",
+      "stem": "STEM occupations",
+      "transport": "Transport occupations",
+      "trades": "Trade occupations"
+    },
+    "invitation": {
+      "title": "A score is not an invitation",
+      "text": "You enter a pool, and Canada invites the highest scores in the categories it picks. No one can promise you a round."
+    },
+    "changed": {
+      "title": "The rules changed on 3 November 2026",
+      "text": "High-wage work and job offers now earn points, and an LMIA is no longer needed. Rounds before that date used the earlier scoring."
     }
   }
 }

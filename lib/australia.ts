@@ -1,5 +1,5 @@
 import data from '../data/australia.json'
-import { DatesRefused, addDays, addUp, ageOn, all, allOf, birthday, compare, isDate, reaches } from './core'
+import { DatesRefused, addDays, addUp, ageOn, all, allOf, best, birthday, compare, isDate, reaches, readAnswers } from './core'
 import type { AustraliaRules, AustraliaVersion } from './schemas'
 import type { AgeChange, Assessment, Check, DateInput, Factor, Message, Outcome, PointsScore, Suggestion } from './types'
 
@@ -86,26 +86,14 @@ export const australiaSample: AustraliaAnswers = {
   nomination: 'unknown'
 }
 
-const ranges = { age: [18, 50], overseasMonths: [0, 120], australianMonths: [0, 120], level1Months: [0, 120], level2Months: [0, 120] } as const
+const { known, english } = australiaOptions
+const answerRules = {
+  options: { ...australiaOptions, partnerEnglish: english, occupation: known, skillsAssessment: known, nomination: known },
+  ranges: { age: [18, 50], overseasMonths: [0, 120], australianMonths: [0, 120], level1Months: [0, 120], level2Months: [0, 120] }
+} as const
 
-/** Keeps every valid stored answer and falls back to the sample for the rest. */
 export function readAustraliaAnswers(stored: unknown): AustraliaAnswers {
-  const input = (typeof stored === 'object' && stored !== null ? stored : {}) as Record<string, unknown>
-  const answers: Record<string, unknown> = { ...australiaSample }
-  for (const [key, sample] of Object.entries(australiaSample)) {
-    const value = input[key]
-    const range = ranges[key as keyof typeof ranges]
-    const options: readonly string[] | undefined = key === 'partnerEnglish'
-      ? australiaOptions.english
-      : key in australiaOptions ? australiaOptions[key as keyof Options] : ['occupation', 'skillsAssessment', 'nomination'].includes(key) ? australiaOptions.known : undefined
-    const valid = key === 'birthDate'
-      ? isDate(value)
-      : range
-        ? Number.isInteger(value) && (value as number) >= range[0] && (value as number) <= range[1]
-        : options ? options.includes(value as string) : typeof value === typeof sample
-    if (valid) answers[key] = value
-  }
-  return answers as AustraliaAnswers
+  return readAnswers(australiaSample, answerRules, stored)
 }
 
 const rank = (level: AustraliaAnswers['english']): number => australiaOptions.english.indexOf(level)
@@ -130,7 +118,6 @@ function scoreFor(version: AustraliaVersion, answers: AustraliaAnswers, age: num
   const { sources } = version
   const factor = (id: string, points: number, extra: Partial<Factor> = {}): Factor =>
     ({ id, compareKey: id, combine: 'sum', raw: points, points, possible: points, cap: null, unresolved: [], children: [], sources, ...extra })
-  const best = (rows: { points: number }[]): number => Math.max(0, ...rows.map(row => row.points))
   const byMonths = (rows: { months: number, points: number }[], months: number): number => best(rows.filter(row => months >= row.months))
   const optional = (id: string, rule: { points: number } | null, claimed: boolean): Factor[] => rule ? [factor(id, claimed ? rule.points : 0)] : []
 

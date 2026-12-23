@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const pages = ['/', '/australia', '/ar/australia', '/terms', '/privacy', '/ar', '/ar/terms', '/ar/privacy', '/nothing-here', '/ar/nothing-here']
+const pages = ['/', '/australia', '/ar/australia', '/canada', '/ar/canada', '/terms', '/privacy', '/ar', '/ar/terms', '/ar/privacy', '/nothing-here', '/ar/nothing-here']
 
 for (const path of pages) {
   test(`${path} works in both themes, loads nothing from outside and has no blocked script`, async ({ page }) => {
@@ -40,6 +40,11 @@ test('theme choice survives a reload, and undoing it follows the system again', 
   await expect(page.locator('html')).toHaveClass(/light/)
   await page.emulateMedia({ colorScheme: 'dark' })
   await expect(page.locator('html')).toHaveClass(/dark/)
+})
+
+test('addresses have no trailing slash', async ({ page }) => {
+  await page.goto('/privacy/')
+  await expect(page).toHaveURL(/\/privacy$/)
 })
 
 test('language link opens the same page in the other language', async ({ page }) => {

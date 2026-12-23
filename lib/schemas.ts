@@ -60,6 +60,96 @@ export const australiaSchema = z.strictObject({
   versions: z.array(australiaVersion)
 })
 
+const pair = { with: z.number().int().nonnegative(), without: z.number().int().positive() }
+const credential = z.enum(['secondary', 'one_year', 'two_years', 'bachelor', 'two_credentials', 'master', 'doctorate'])
+const level = z.enum(['130', '150', '200'])
+const clb = z.number().int().min(4).max(10)
+const byClb = z.array(z.strictObject({ clb, points }))
+const byYears = z.array(z.strictObject({ years: points, points }))
+const byLevel = z.array(z.strictObject({ level, points }))
+const byCredential = z.array(z.strictObject({ level: credential, points }))
+const lowerHigher = z.strictObject({ lower: points, higher: points })
+
+export const canadaSchema = z.strictObject({
+  crs: z.strictObject({
+    id: z.literal('ca-2026-11'),
+    from: date,
+    until: date.nullable(),
+    ...sourced,
+    maximum: points,
+    age: z.array(z.strictObject({ min: points, max: points, ...pair })),
+    education: z.array(z.strictObject({ level: credential, ...pair })),
+    firstLanguage: z.array(z.strictObject({ clb, ...pair })),
+    secondLanguage: z.array(z.strictObject({ clb, ...pair })),
+    secondLanguageCap: z.strictObject(pair),
+    canadianWork: z.array(z.strictObject({ years: points, ...pair })),
+    highWageWork: byLevel,
+    jobOffer: byLevel,
+    spouse: z.strictObject({ education: byCredential, language: byClb, canadianWork: byYears }),
+    transferability: z.strictObject({
+      max: points,
+      pairMax: points,
+      education: z.array(z.strictObject({ levels: z.array(credential), lower: points, higher: points })),
+      foreignWork: z.array(z.strictObject({ years: points, lower: points, higher: points })),
+      certificate: lowerHigher,
+      languageLevels: lowerHigher,
+      certificateLevels: lowerHigher,
+      canadianYears: lowerHigher
+    }),
+    additional: z.strictObject({
+      max: points,
+      sibling: points,
+      frenchLevel: clb,
+      englishLevel: clb,
+      french: points,
+      frenchWithEnglish: points,
+      study: z.array(z.strictObject({ credential: z.enum(['one_year', 'two_years', 'three_years']), points })),
+      nomination: points
+    })
+  }),
+  programs: z.strictObject({
+    worker: z.strictObject({
+      ...sourced,
+      passMark: points,
+      minLanguage: clb,
+      minYears: points,
+      firstLanguage: byClb,
+      secondLanguage: z.strictObject({ clb, points }),
+      education: byCredential,
+      work: byYears,
+      age: z.array(z.strictObject({ min: points, max: points, points })),
+      arrangedEmployment: points,
+      adaptability: z.strictObject({
+        max: points,
+        partnerLanguage: z.strictObject({ clb, points }),
+        study: points,
+        partnerStudy: points,
+        work: points,
+        partnerWork: points,
+        arrangedEmployment: points,
+        relatives: points
+      })
+    }),
+    experience: z.strictObject({ ...sourced, minYears: points, minLanguage: z.strictObject({ '0-1': clb, '2-3': clb }) }),
+    trades: z.strictObject({ ...sourced, minLanguage: z.strictObject({ speaking: clb, listening: clb, reading: clb, writing: clb }) })
+  }),
+  ielts: z.strictObject({ ...sourced, levels: z.array(z.strictObject({ clb, scores: z.array(z.string()).length(4) })) }),
+  funds: z.strictObject({ ...sourced, amounts: z.array(points), eachAdditional: points })
+})
+
+export const drawsSchema = z.strictObject({
+  ...sourced,
+  rounds: z.array(z.strictObject({
+    number: points,
+    date,
+    category: z.enum(['researchers', 'french', 'military', 'experience', 'nominee', 'stem', 'transport', 'trades']),
+    invitations: points,
+    cutoff: points
+  }))
+})
+
+export type CanadaRules = z.infer<typeof canadaSchema>
+export type Draws = z.infer<typeof drawsSchema>
 export type Source = z.infer<typeof sourcesSchema>[number]
 export type AustraliaRules = z.infer<typeof australiaSchema>
 export type AustraliaVersion = AustraliaRules['versions'][number]

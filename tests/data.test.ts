@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import australia from '../data/australia.json'
+import canada from '../data/canada.json'
+import draws from '../data/draws.json'
 import sources from '../data/sources.json'
 import { addDays } from '../lib/core'
-import { australiaSchema, sourcesSchema } from '../lib/schemas'
+import { australiaSchema, canadaSchema, drawsSchema, sourcesSchema } from '../lib/schemas'
 
 type Sourced = { sources: string[], sourceType: string, lastVerified: string }
 
@@ -15,12 +17,14 @@ describe('rule data', () => {
   it('matches the schemas', () => {
     sourcesSchema.parse(sources)
     australiaSchema.parse(australia)
+    canadaSchema.parse(canada)
+    drawsSchema.parse(draws)
   })
 
   it('names real sources, and calls a value official only when all of them are', () => {
     const known = new Map(sources.map(source => [source.id, source]))
     expect(known.size).toBe(sources.length)
-    const values = sourcedValues(australia)
+    const values = sourcedValues([australia, canada, draws])
     expect(values.length).toBeGreaterThan(5)
     for (const value of values) {
       for (const id of value.sources) {
@@ -38,8 +42,13 @@ describe('rule data', () => {
     })
   })
 
+  it('lists draws from the newest, each once', () => {
+    const numbers = draws.rounds.map(round => round.number)
+    expect(numbers).toEqual([...new Set(numbers)].sort((a, b) => b - a))
+  })
+
   it('has age bands that follow each other', () => {
-    for (const { age } of australia.versions) {
+    for (const { age } of [...australia.versions, canada.crs, canada.programs.worker]) {
       age.forEach((band, index) => {
         expect(band.min).toBeLessThanOrEqual(band.max)
         if (index) expect(band.min).toBe(age[index - 1]!.max + 1)

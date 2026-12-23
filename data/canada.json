@@ -1,0 +1,683 @@
+{
+  "crs": {
+    "id": "ca-2026-11",
+    "from": "2026-11-03",
+    "until": null,
+    "sources": [
+      "ca_crs"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "maximum": 1270,
+    "age": [
+      {
+        "min": 18,
+        "max": 18,
+        "with": 90,
+        "without": 99
+      },
+      {
+        "min": 19,
+        "max": 19,
+        "with": 95,
+        "without": 105
+      },
+      {
+        "min": 20,
+        "max": 29,
+        "with": 100,
+        "without": 110
+      },
+      {
+        "min": 30,
+        "max": 30,
+        "with": 95,
+        "without": 105
+      },
+      {
+        "min": 31,
+        "max": 31,
+        "with": 90,
+        "without": 99
+      },
+      {
+        "min": 32,
+        "max": 32,
+        "with": 85,
+        "without": 94
+      },
+      {
+        "min": 33,
+        "max": 33,
+        "with": 80,
+        "without": 88
+      },
+      {
+        "min": 34,
+        "max": 34,
+        "with": 75,
+        "without": 83
+      },
+      {
+        "min": 35,
+        "max": 35,
+        "with": 70,
+        "without": 77
+      },
+      {
+        "min": 36,
+        "max": 36,
+        "with": 65,
+        "without": 72
+      },
+      {
+        "min": 37,
+        "max": 37,
+        "with": 60,
+        "without": 66
+      },
+      {
+        "min": 38,
+        "max": 38,
+        "with": 55,
+        "without": 61
+      },
+      {
+        "min": 39,
+        "max": 39,
+        "with": 50,
+        "without": 55
+      },
+      {
+        "min": 40,
+        "max": 40,
+        "with": 45,
+        "without": 50
+      },
+      {
+        "min": 41,
+        "max": 41,
+        "with": 35,
+        "without": 39
+      },
+      {
+        "min": 42,
+        "max": 42,
+        "with": 25,
+        "without": 28
+      },
+      {
+        "min": 43,
+        "max": 43,
+        "with": 15,
+        "without": 17
+      },
+      {
+        "min": 44,
+        "max": 44,
+        "with": 5,
+        "without": 6
+      }
+    ],
+    "education": [
+      {
+        "level": "secondary",
+        "with": 28,
+        "without": 30
+      },
+      {
+        "level": "one_year",
+        "with": 84,
+        "without": 90
+      },
+      {
+        "level": "two_years",
+        "with": 91,
+        "without": 98
+      },
+      {
+        "level": "bachelor",
+        "with": 112,
+        "without": 120
+      },
+      {
+        "level": "two_credentials",
+        "with": 119,
+        "without": 128
+      },
+      {
+        "level": "master",
+        "with": 126,
+        "without": 135
+      },
+      {
+        "level": "doctorate",
+        "with": 140,
+        "without": 150
+      }
+    ],
+    "firstLanguage": [
+      {
+        "clb": 4,
+        "with": 6,
+        "without": 6
+      },
+      {
+        "clb": 6,
+        "with": 8,
+        "without": 9
+      },
+      {
+        "clb": 7,
+        "with": 16,
+        "without": 17
+      },
+      {
+        "clb": 8,
+        "with": 22,
+        "without": 23
+      },
+      {
+        "clb": 9,
+        "with": 29,
+        "without": 31
+      },
+      {
+        "clb": 10,
+        "with": 32,
+        "without": 34
+      }
+    ],
+    "secondLanguage": [
+      {
+        "clb": 5,
+        "with": 1,
+        "without": 1
+      },
+      {
+        "clb": 7,
+        "with": 3,
+        "without": 3
+      },
+      {
+        "clb": 9,
+        "with": 6,
+        "without": 6
+      }
+    ],
+    "secondLanguageCap": {
+      "with": 22,
+      "without": 24
+    },
+    "canadianWork": [
+      {
+        "years": 1,
+        "with": 35,
+        "without": 40
+      },
+      {
+        "years": 2,
+        "with": 46,
+        "without": 53
+      },
+      {
+        "years": 3,
+        "with": 56,
+        "without": 64
+      },
+      {
+        "years": 4,
+        "with": 63,
+        "without": 72
+      },
+      {
+        "years": 5,
+        "with": 70,
+        "without": 80
+      }
+    ],
+    "highWageWork": [
+      {
+        "level": "200",
+        "points": 70
+      },
+      {
+        "level": "150",
+        "points": 40
+      },
+      {
+        "level": "130",
+        "points": 20
+      }
+    ],
+    "jobOffer": [
+      {
+        "level": "200",
+        "points": 100
+      },
+      {
+        "level": "150",
+        "points": 70
+      },
+      {
+        "level": "130",
+        "points": 50
+      }
+    ],
+    "spouse": {
+      "education": [
+        {
+          "level": "secondary",
+          "points": 2
+        },
+        {
+          "level": "one_year",
+          "points": 6
+        },
+        {
+          "level": "two_years",
+          "points": 7
+        },
+        {
+          "level": "bachelor",
+          "points": 8
+        },
+        {
+          "level": "two_credentials",
+          "points": 9
+        },
+        {
+          "level": "master",
+          "points": 10
+        },
+        {
+          "level": "doctorate",
+          "points": 10
+        }
+      ],
+      "language": [
+        {
+          "clb": 5,
+          "points": 1
+        },
+        {
+          "clb": 7,
+          "points": 3
+        },
+        {
+          "clb": 9,
+          "points": 5
+        }
+      ],
+      "canadianWork": [
+        {
+          "years": 1,
+          "points": 5
+        },
+        {
+          "years": 2,
+          "points": 7
+        },
+        {
+          "years": 3,
+          "points": 8
+        },
+        {
+          "years": 4,
+          "points": 9
+        },
+        {
+          "years": 5,
+          "points": 10
+        }
+      ]
+    },
+    "transferability": {
+      "max": 100,
+      "pairMax": 50,
+      "education": [
+        {
+          "levels": [
+            "one_year",
+            "two_years",
+            "bachelor"
+          ],
+          "lower": 13,
+          "higher": 25
+        },
+        {
+          "levels": [
+            "two_credentials",
+            "master",
+            "doctorate"
+          ],
+          "lower": 25,
+          "higher": 50
+        }
+      ],
+      "foreignWork": [
+        {
+          "years": 1,
+          "lower": 13,
+          "higher": 25
+        },
+        {
+          "years": 3,
+          "lower": 25,
+          "higher": 50
+        }
+      ],
+      "certificate": {
+        "lower": 25,
+        "higher": 50
+      },
+      "languageLevels": {
+        "lower": 7,
+        "higher": 9
+      },
+      "certificateLevels": {
+        "lower": 5,
+        "higher": 7
+      },
+      "canadianYears": {
+        "lower": 1,
+        "higher": 2
+      }
+    },
+    "additional": {
+      "max": 600,
+      "sibling": 15,
+      "frenchLevel": 7,
+      "englishLevel": 5,
+      "french": 25,
+      "frenchWithEnglish": 50,
+      "study": [
+        {
+          "credential": "one_year",
+          "points": 15
+        },
+        {
+          "credential": "two_years",
+          "points": 15
+        },
+        {
+          "credential": "three_years",
+          "points": 30
+        }
+      ],
+      "nomination": 600
+    }
+  },
+  "programs": {
+    "worker": {
+      "sources": [
+        "ca_fsw",
+        "ca_language",
+        "ca_education"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-24",
+      "passMark": 67,
+      "minLanguage": 7,
+      "minYears": 1,
+      "firstLanguage": [
+        {
+          "clb": 7,
+          "points": 4
+        },
+        {
+          "clb": 8,
+          "points": 5
+        },
+        {
+          "clb": 9,
+          "points": 6
+        }
+      ],
+      "secondLanguage": {
+        "clb": 5,
+        "points": 4
+      },
+      "education": [
+        {
+          "level": "secondary",
+          "points": 5
+        },
+        {
+          "level": "one_year",
+          "points": 15
+        },
+        {
+          "level": "two_years",
+          "points": 19
+        },
+        {
+          "level": "bachelor",
+          "points": 21
+        },
+        {
+          "level": "two_credentials",
+          "points": 22
+        },
+        {
+          "level": "master",
+          "points": 23
+        },
+        {
+          "level": "doctorate",
+          "points": 25
+        }
+      ],
+      "work": [
+        {
+          "years": 1,
+          "points": 9
+        },
+        {
+          "years": 2,
+          "points": 11
+        },
+        {
+          "years": 4,
+          "points": 13
+        },
+        {
+          "years": 6,
+          "points": 15
+        }
+      ],
+      "age": [
+        {
+          "min": 18,
+          "max": 35,
+          "points": 12
+        },
+        {
+          "min": 36,
+          "max": 36,
+          "points": 11
+        },
+        {
+          "min": 37,
+          "max": 37,
+          "points": 10
+        },
+        {
+          "min": 38,
+          "max": 38,
+          "points": 9
+        },
+        {
+          "min": 39,
+          "max": 39,
+          "points": 8
+        },
+        {
+          "min": 40,
+          "max": 40,
+          "points": 7
+        },
+        {
+          "min": 41,
+          "max": 41,
+          "points": 6
+        },
+        {
+          "min": 42,
+          "max": 42,
+          "points": 5
+        },
+        {
+          "min": 43,
+          "max": 43,
+          "points": 4
+        },
+        {
+          "min": 44,
+          "max": 44,
+          "points": 3
+        },
+        {
+          "min": 45,
+          "max": 45,
+          "points": 2
+        },
+        {
+          "min": 46,
+          "max": 46,
+          "points": 1
+        }
+      ],
+      "arrangedEmployment": 10,
+      "adaptability": {
+        "max": 10,
+        "partnerLanguage": {
+          "clb": 4,
+          "points": 5
+        },
+        "study": 5,
+        "partnerStudy": 5,
+        "work": 10,
+        "partnerWork": 5,
+        "arrangedEmployment": 5,
+        "relatives": 5
+      }
+    },
+    "experience": {
+      "sources": [
+        "ca_cec",
+        "ca_language"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-24",
+      "minYears": 1,
+      "minLanguage": {
+        "0-1": 7,
+        "2-3": 5
+      }
+    },
+    "trades": {
+      "sources": [
+        "ca_fst",
+        "ca_language"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-24",
+      "minLanguage": {
+        "speaking": 5,
+        "listening": 5,
+        "reading": 4,
+        "writing": 4
+      }
+    }
+  },
+  "ielts": {
+    "sources": [
+      "ca_language"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "levels": [
+      {
+        "clb": 4,
+        "scores": [
+          "4.0",
+          "4.5",
+          "3.5",
+          "4.0"
+        ]
+      },
+      {
+        "clb": 5,
+        "scores": [
+          "5.0",
+          "5.0",
+          "4.0",
+          "5.0"
+        ]
+      },
+      {
+        "clb": 6,
+        "scores": [
+          "5.5",
+          "5.5",
+          "5.0",
+          "5.5"
+        ]
+      },
+      {
+        "clb": 7,
+        "scores": [
+          "6.0",
+          "6.0",
+          "6.0",
+          "6.0"
+        ]
+      },
+      {
+        "clb": 8,
+        "scores": [
+          "6.5",
+          "7.5",
+          "6.5",
+          "6.5"
+        ]
+      },
+      {
+        "clb": 9,
+        "scores": [
+          "7.0",
+          "8.0",
+          "7.0",
+          "7.0"
+        ]
+      },
+      {
+        "clb": 10,
+        "scores": [
+          "7.5",
+          "8.5",
+          "8.0",
+          "7.5"
+        ]
+      }
+    ]
+  },
+  "funds": {
+    "sources": [
+      "ca_funds"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "amounts": [
+      15263,
+      19001,
+      23360,
+      28362,
+      32168,
+      36280,
+      40392
+    ],
+    "eachAdditional": 4112
+  }
+}

@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import { useMounted } from '@vueuse/core'
 import { australiaOptions, australiaRules } from '~~/lib/australia'
 import type { AustraliaAnswers } from '~~/lib/australia'
-import { ageOn, isDate } from '~~/lib/core'
 
 const props = defineProps<{ answers: AustraliaAnswers, today: string }>()
 const emit = defineEmits<{ change: [patch: Partial<AustraliaAnswers>] }>()
-const { t, locale } = useI18n()
+/** Taking over the page resets any choice made earlier, so the controls wait until they can keep one. */
+const ready = useMounted()
+const { t } = useI18n()
 const { years } = useFormats()
 
 const field = <K extends keyof AustraliaAnswers>(key: K) => computed({
@@ -20,6 +22,7 @@ const options = <T extends string>(group: string, values: readonly T[]) => value
 
 const visa = field('visa')
 const age = field('age')
+const birthDate = field('birthDate')
 const english = field('english')
 const skillLevel = field('skillLevel')
 const education = field('education')
@@ -45,18 +48,13 @@ const known = computed(() => options('known', australiaOptions.known))
 
 const extras = ['australianStudy', 'regionalStudy', 'specialistEducation', 'professionalYear', 'communityLanguage'] as const
 const shownExtras = computed(() => extras.filter(key => key !== 'regionalStudy' || props.answers.australianStudy))
-
-const birthError = ref(false)
-function setBirthDate(event: Event): void {
-  const { value } = event.target as HTMLInputElement
-  const valid = isDate(value) && value < props.today && ageOn(value, props.today) < 100
-  birthError.value = value !== '' && !valid
-  emit('change', { birthDate: valid ? value : null })
-}
 </script>
 
 <template>
-  <form @submit.prevent>
+  <form
+    :inert="!ready"
+    @submit.prevent
+  >
     <ChoiceField
       v-model="visa"
       :legend="$t('australia.q.visa')"
@@ -72,39 +70,10 @@ function setBirthDate(event: Event): void {
         :max="50"
         :text="years"
       />
-      <details
-        :open="Boolean(answers.birthDate)"
-        class="text-[15px]"
-      >
-        <summary class="min-h-11 cursor-pointer py-2">
-          {{ $t('australia.q.birthDate') }}
-        </summary>
-        <label
-          for="birth-date"
-          class="block font-semibold"
-        >{{ $t('australia.q.birthLabel') }}</label>
-        <input
-          id="birth-date"
-          type="date"
-          class="field mt-1"
-          :lang="locale"
-          :value="answers.birthDate"
-          :max="today"
-          :aria-invalid="birthError"
-          aria-describedby="birth-note"
-          @change="setBirthDate"
-        >
-        <p
-          id="birth-note"
-          class="pt-2 text-muted"
-        >
-          <strong
-            v-if="birthError"
-            class="block text-warm"
-          >{{ $t('australia.q.birthError') }}</strong>
-          {{ $t('australia.q.birthNote') }}
-        </p>
-      </details>
+      <BirthDateField
+        v-model="birthDate"
+        :today="today"
+      />
     </div>
 
     <ChoiceField

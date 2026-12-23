@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const localePath = useLocalePath()
+const ready = ['australia', 'canada'] as const
+const isReady = (route: string): route is typeof ready[number] => (ready as readonly string[]).includes(route)
 const routes = ['australia', 'canada', 'austria', 'germany'] as const
 
 useSeoMeta({ title: () => t('home.title'), description: () => t('home.lead') })
@@ -41,10 +43,10 @@ useSeoMeta({ title: () => t('home.title'), description: () => t('home.lead') })
         >
           <h3 class="flex flex-wrap items-center justify-between gap-x-4 font-semibold">
             <NuxtLink
-              v-if="route === 'australia'"
-              :to="localePath('/australia')"
+              v-if="isReady(route)"
+              :to="localePath(`/${route}`)"
               class="inline-flex min-h-11 items-center text-lg underline decoration-accent-mark decoration-2 underline-offset-4"
-            >{{ $t('australia.title') }}</NuxtLink>
+            >{{ $t(`${route}.title`) }}</NuxtLink>
             <template v-else>
               {{ $t(`routes.${route}.name`) }}
               <span class="text-sm font-normal text-paper-dim">{{ $t('home.soon') }}</span>

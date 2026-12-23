@@ -1,69 +1,37 @@
-import { useEventListener, useLocalStorage } from '@vueuse/core'
 import { assessAustralia, australiaRules, australiaSample, readAustraliaAnswers } from '~~/lib/australia'
 import type { AustraliaAnswers, AustraliaDates, AustraliaTrial } from '~~/lib/australia'
 import { DatesRefused, isDate } from '~~/lib/core'
 
 type Invite = { date: string, application: string, score: number | null, relationshipChanged: boolean }
-type Saved = { answers: AustraliaAnswers, invite: Invite }
+type State = { answers: AustraliaAnswers, invite: Invite }
 
-const noInvite: Invite = { date: '', application: '', score: null, relationshipChanged: false }
+const initial: State = { answers: australiaSample, invite: { date: '', application: '', score: null, relationshipChanged: false } }
 
-function read(raw: string): Saved | null {
-  try {
-    const stored = JSON.parse(raw)
-    const invite = stored?.invite
-    return {
-      answers: readAustraliaAnswers(stored?.answers),
-      invite: {
-        date: isDate(invite?.date) ? invite.date : '',
-        application: isDate(invite?.application) ? invite.application : '',
-        score: Number.isInteger(invite?.score) && invite.score > 0 ? invite.score : null,
-        relationshipChanged: invite?.relationshipChanged === true
-      }
+function read(stored: unknown): State {
+  const { answers, invite } = (stored ?? {}) as { answers?: unknown, invite?: Record<string, unknown> }
+  const score = invite?.score
+  return {
+    answers: readAustraliaAnswers(answers),
+    invite: {
+      date: isDate(invite?.date) ? invite.date : '',
+      application: isDate(invite?.application) ? invite.application : '',
+      score: Number.isInteger(score) && (score as number) > 0 ? score as number : null,
+      relationshipChanged: invite?.relationshipChanged === true
     }
-  } catch {
-    return null
   }
-}
-
-function useToday() {
-  const today = useState('today', () => new Date().toISOString().slice(0, 10))
-  function refresh(): void {
-    const now = new Date()
-    today.value = new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
-  }
-  onMounted(() => {
-    refresh()
-    useEventListener(document, 'visibilitychange', refresh)
-  })
-  return today
 }
 
 export function useAustralia() {
   const today = useToday()
-  const saved = useLocalStorage<Saved | null>('boarding-score:australia', null, {
-    initOnMounted: true,
-    serializer: { read, write: value => JSON.stringify(value) }
-  })
+  const { state, isSaved, canUndo, change, tryOut, undo, clear } = useSaved('australia', initial, read)
   const trial = ref<AustraliaTrial>({})
 
   /** A birth date from storage may lie after today, and would then stop every calculation. */
   const answers = computed<AustraliaAnswers>(() => {
-    const stored = saved.value?.answers ?? australiaSample
+    const stored = state.value.answers
     return stored.birthDate && stored.birthDate >= today.value ? { ...stored, birthDate: null } : stored
   })
-  const invite = computed(() => saved.value?.invite ?? noInvite)
-
-  function change(patch: Partial<AustraliaAnswers>): void {
-    saved.value = { answers: { ...answers.value, ...patch }, invite: invite.value }
-  }
-  function changeInvite(patch: Partial<Invite>): void {
-    saved.value = { answers: answers.value, invite: { ...invite.value, ...patch } }
-  }
-  function clear(): void {
-    saved.value = null
-    trial.value = {}
-  }
+  const invite = computed(() => state.value.invite)
 
   const invited = computed(() => {
     const { date, application, score, relationshipChanged } = invite.value
@@ -100,5 +68,14 @@ export function useAustralia() {
     return { open, result: Object.keys(picked).length ? test.estimate(picked).score.guaranteed : null }
   })
 
-  return { today, saved, answers, invite, trial, trials, invited, tests, change, changeInvite, clear }
+  return {
+    today, isSaved, canUndo, answers, invite, trial, trials, invited, tests, undo,
+    change: (patch: Partial<AustraliaAnswers>) => change({ answers: { ...answers.value, ...patch } }),
+    tryOut: (patch: Partial<AustraliaAnswers>) => tryOut({ answers: { ...answers.value, ...patch } }),
+    changeInvite: (patch: Partial<Invite>) => change({ invite: { ...invite.value, ...patch } }),
+    clear: () => {
+      clear()
+      trial.value = {}
+    }
+  }
 }

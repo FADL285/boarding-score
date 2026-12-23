@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useMounted } from '@vueuse/core'
+
+const ready = useMounted()
 const colorMode = useColorMode()
 
 // Going back to the system's own scheme removes the override instead of pinning it.
@@ -15,6 +18,7 @@ function toggle(): void {
     variant="ghost"
     square
     class="size-11 justify-center text-current"
+    :inert="!ready"
     @click="toggle"
   >
     <span class="dark:hidden">

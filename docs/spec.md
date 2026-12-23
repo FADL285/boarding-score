@@ -174,7 +174,7 @@ General rules:
 - In an `all` group one failure decides the result, then any unknown. In an `any` group one success decides it, then any unknown. Checks that do not apply are ignored, and a group with none left does not apply.
 - The module works out the outcome of the whole route. The page may say a route looks open only when that outcome is `met`, and never calls it an invitation or an approval.
 - A value picked for an unpublished rule, such as a state group, never enters the confirmed assessment. It produces a second, hypothetical one shown beside it.
-- Every assessment has a date. An invitation or application date not given falls back to it and is listed as an assumption. Dates in an impossible order are refused.
+- Every assessment has a date. A missing application date falls back to the invitation date, or to the assessment date when neither is given. A missing invitation date falls back to the assessment date, or to the application date if that is earlier. Either fallback is listed as an assumption. Dates in an impossible order are refused.
 - Each factor uses its own controlling date. The application date picks the rule version on every route. A date in a gap between versions is refused. Australia checks age, English and the work window at invitation. The June to July 2027 change and a birthday between the two dates are tested.
 - Suggestions recalculate every dependent factor with one valid answer changed. They cover language, qualifications, work and nomination, never age or partner status, and skip changes whose result is uncertain.
 - Where the official text leaves a case open, the module returns `unknown` or an assumption. It does not guess.

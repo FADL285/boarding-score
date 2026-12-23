@@ -25,7 +25,8 @@ export function ageOn(birthDate: string, date: string): number {
 /** The day a person reaches an age. Someone born on 29 February gets there on 1 March in a common year. */
 export function birthday(birthDate: string, age: number): string {
   const date = `${Number(birthDate.slice(0, 4)) + age}${birthDate.slice(4)}`
-  return isDate(date) ? date : `${date.slice(0, 4)}-03-01`
+  const exists: boolean = isDate(date)
+  return exists ? date : `${date.slice(0, 4)}-03-01`
 }
 
 export function allOf(outcomes: Outcome[]): Outcome {

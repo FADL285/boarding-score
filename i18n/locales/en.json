@@ -12,8 +12,9 @@
   "home": {
     "title": "See your immigration points, and where each one comes from",
     "lead": "Points calculators for Australia, Canada, Austria and Germany. Every number links to its source and shows when it was last checked.",
-    "routes": "Calculators being built",
-    "stub": "None of them is ready yet. Each one opens here when its rules have been checked against the official page."
+    "routes": "Calculators",
+    "stub": "Australia is ready. The others open here when their rules have been checked against the official pages.",
+    "soon": "In progress"
   },
   "routes": {
     "australia": {
@@ -62,7 +63,7 @@
     "lead": "This site has no accounts, no advertising and no analytics scripts.",
     "answers": {
       "title": "On your device",
-      "text": "The site saves one thing in your browser: your choice of light or dark theme, if you change it. There are no calculators yet, so there are no answers to save."
+      "text": "The site saves your calculator answers and your choice of theme in your browser. They are not sent to us. The Delete my answers button on the calculator page removes the answers."
     },
     "hosting": {
       "title": "Hosting",
@@ -77,5 +78,268 @@
     "title": "This page does not exist",
     "text": "The address may be mistyped, or the page may have moved.",
     "home": "Go to the home page"
+  },
+  "source": {
+    "official": "Official",
+    "derived": "Calculated from official figures",
+    "secondary": "Secondary",
+    "verified": "Last verified: {date}"
+  },
+  "unconfirmed": "Not confirmed",
+  "outcome": {
+    "met": "Met",
+    "not_met": "Not met",
+    "unknown": "Not known yet"
+  },
+  "calc": {
+    "answers": "Your answers",
+    "from": "From",
+    "to": "To",
+    "sample": "These are sample answers. Change them to yours, and the score follows.",
+    "saved": "Your answers are saved in this browser only.",
+    "delete": "Delete my answers",
+    "passMark": "Pass mark",
+    "reached": {
+      "met": "Reaches the pass mark, {mark}",
+      "not_met": "{short} below the pass mark, {mark}"
+    },
+    "noMark": "Pass mark not confirmed",
+    "upTo": "Up to {possible}, depending on rules not yet published",
+    "barcode": "Each line is one point under the first test shown. The tall line marks the pass mark, {mark}.",
+    "barcodePlain": "Each line is one point.",
+    "stub": "An estimate for planning. Not a visa or a travel document.",
+    "score": "Your score",
+    "points": {
+      "title": "Where the points come from",
+      "factor": "Factor",
+      "total": "Total",
+      "moves": "Points now and later",
+      "range": "{points}, or up to {possible}",
+      "cap": "{raw} before the shared limit of {cap}",
+      "none": "Not counted",
+      "report": "Report a wrong number"
+    },
+    "raise": {
+      "title": "What would raise your score",
+      "text": "Each line changes one answer and keeps the rest. Select a line to try it.",
+      "none": "No single change here adds points.",
+      "undo": "Undo the last change",
+      "all": "Show all {count}"
+    },
+    "age": {
+      "score": "When you turn {age}, this score changes by {delta}.",
+      "scoreOn": "On {date} you turn {age}, and this score changes by {delta}.",
+      "limit": "At {age} you can no longer be invited.",
+      "limitOn": "On {date} you turn {age} and can no longer be invited."
+    },
+    "checks": "Conditions besides points",
+    "assumptions": "What this estimate assumes"
+  },
+  "australia": {
+    "title": "Australia points calculator",
+    "lead": "Subclasses 189, 190 and 491. See today's points test beside the one that starts on 1 July 2027.",
+    "short": {
+      "au-current": "Now",
+      "au-2027-07": "July 2027"
+    },
+    "version": {
+      "au-current": "Apply by 30 June 2027",
+      "au-2027-07": "Apply from 1 July 2027"
+    },
+    "q": {
+      "visa": "Which visa?",
+      "age": "Your age when you are invited",
+      "birthDate": "Use my birth date instead",
+      "birthNote": "We then work out your age on each date. It stays in this browser.",
+      "birthLabel": "Birth date",
+      "birthError": "Enter a birth date in the past.",
+      "english": "Your English",
+      "englishNote": "IELTS scores are for each of the four parts, from a test taken in the 3 years before the invitation. Other tests count too.",
+      "overseas": "Skilled work outside Australia",
+      "australian": "Skilled work in Australia",
+      "workNote": "Full years in the last 10, paid for at least 20 hours a week, in your occupation or a closely related one. The body that assesses your skills may count fewer.",
+      "skillLevel": "Skill level of that work",
+      "skillNote": "The Australian occupation list (ANZSCO) gives each occupation a level. Only the July 2027 test uses it.",
+      "level1": "Years at level 1",
+      "level2": "Years at level 2",
+      "education": "Your highest qualification",
+      "educationNote": "A degree from outside Australia must be of a recognised standard.",
+      "extras": "Study and language extras",
+      "partner": "Your partner",
+      "partnerUnder45": "My partner will be under 45 when I am invited",
+      "partnerSkilled": "My partner has a suitable skills assessment for a listed occupation",
+      "partnerEnglish": "Your partner's English",
+      "partnerEducation": "Your partner's highest qualification",
+      "occupation": "Is your occupation on the list for this visa?",
+      "skillsAssessment": "Do you have a suitable skills assessment?",
+      "nomination_190": "Has a state or territory nominated you?",
+      "nomination_491": "Do you have a nomination, or an eligible relative who sponsors you?",
+      "nominationNote491": "The relative must be an Australian citizen, a permanent resident or an eligible New Zealand citizen, and live in a designated regional area."
+    },
+    "visa": {
+      "189": "189, independent",
+      "190": "190, nominated by a state",
+      "491": "491, regional"
+    },
+    "english": {
+      "below": "Below competent",
+      "competent": "Competent",
+      "proficient": "Proficient",
+      "superior": "Superior"
+    },
+    "ielts": "IELTS {score}",
+    "education": {
+      "none": "None of these",
+      "recognised": "Other qualification the assessing body accepts",
+      "trade": "Australian trade qualification",
+      "diploma": "Australian diploma",
+      "bachelor": "Bachelor's or master's",
+      "doctorate": "Doctorate"
+    },
+    "skillLevel": {
+      "1": "Level 1",
+      "2": "Level 2",
+      "other": "Level 3 or lower",
+      "mixed": "Levels 1 and 2"
+    },
+    "extras": {
+      "australianStudy": "At least 2 academic years of study in Australia, in English",
+      "regionalStudy": "That study was in a designated regional area, and I lived there",
+      "specialistEducation": "An Australian research master's or doctorate in a specified field",
+      "professionalYear": "A professional year in Australia in the last 4 years",
+      "communityLanguage": "An accredited community language qualification"
+    },
+    "partner": {
+      "none": "No partner, or my partner is an Australian citizen or permanent resident",
+      "applying": "My partner is applying with me",
+      "not_applying": "My partner is not applying"
+    },
+    "partnerEducation": {
+      "none": "No degree",
+      "bachelor": "Bachelor's or master's",
+      "doctorate": "Doctorate"
+    },
+    "known": {
+      "yes": "Yes",
+      "no": "Not yet",
+      "unknown": "I am not sure"
+    },
+    "factor": {
+      "age": "Age",
+      "english": "English",
+      "work": "Skilled work",
+      "education": "Education",
+      "specialist_education": "Specialist education",
+      "australian_study": "Study in Australia",
+      "regional_study": "Regional study",
+      "professional_year": "Professional year",
+      "community_language": "Community language",
+      "partner": "Partner",
+      "nomination": "Nomination or sponsorship"
+    },
+    "unresolved": {
+      "priority_skills": "Priority skills list not published",
+      "state_group": "State groups not published"
+    },
+    "change": {
+      "english_proficient": "Reach Proficient English",
+      "english_superior": "Reach Superior English",
+      "work_overseas": "Have {years} of skilled work outside Australia",
+      "work_australia": "Have {years} of skilled work in Australia",
+      "work_total": "Have {years} of skilled work in total",
+      "education_bachelor": "Complete a bachelor's degree",
+      "education_doctorate": "Complete a doctorate",
+      "australian_study": "Study for 2 academic years in Australia",
+      "regional_study": "Study in a designated regional area",
+      "professional_year": "Complete a professional year in Australia",
+      "community_language": "Earn an accredited community language qualification",
+      "partner_english_competent": "Your partner reaches Competent English",
+      "partner_english_proficient": "Your partner reaches Proficient English",
+      "partner_english_superior": "Your partner reaches Superior English",
+      "partner_skilled": "Your partner gets a suitable skills assessment",
+      "visa_190": "Get a state nomination for subclass 190",
+      "visa_491": "Get a nomination or family sponsorship for subclass 491"
+    },
+    "check": {
+      "age_limit": {
+        "met": "You are under {age} when invited.",
+        "not_met": "You must be under {age} when invited."
+      },
+      "english_minimum": {
+        "met": "You have at least Competent English.",
+        "not_met": "You need at least Competent English. A passport from the UK, Ireland, the US, Canada or New Zealand also counts."
+      },
+      "occupation": {
+        "met": "Your occupation is on the list for this visa.",
+        "not_met": "Your occupation must be on the list for this visa.",
+        "unknown": "Check that your occupation is on the list for this visa."
+      },
+      "skills_assessment": {
+        "met": "You have a suitable skills assessment.",
+        "not_met": "You need a suitable skills assessment before you are invited.",
+        "unknown": "Check that you have a suitable and valid skills assessment."
+      },
+      "nomination_190": {
+        "met": "A state or territory has nominated you.",
+        "not_met": "A state or territory must nominate you.",
+        "unknown": "Subclass 190 needs a state or territory nomination."
+      },
+      "nomination_491": {
+        "met": "You have a nomination or a family sponsor.",
+        "not_met": "You need a nomination or an eligible family sponsor.",
+        "unknown": "Subclass 491 needs a nomination or an eligible family sponsor."
+      },
+      "invitation_deadline": {
+        "met": "You apply within {days} days of the invitation, by {date}.",
+        "not_met": "You must apply within {days} days of the invitation, by {date}."
+      },
+      "invitation_score": {
+        "met": "Your score reaches the {score} points stated in your invitation.",
+        "not_met": "Your score is below the {score} points stated in your invitation.",
+        "unknown": "We cannot tell whether your score meets the {score} points stated in your invitation. After a change in relationship, the department decides."
+      }
+    },
+    "overall": {
+      "met": "Your answers meet the pass mark and the conditions we check. You still need an invitation, and invitations are competitive.",
+      "not_met": "At least one requirement is not met yet.",
+      "unknown": "Some points still need an answer before you can tell where you stand."
+    },
+    "invite": {
+      "title": "I already have an invitation",
+      "date": "Invitation date",
+      "apply": "Date you plan to apply",
+      "score": "Points stated in the invitation",
+      "relationship": "My relationship has changed since then, and my partner points no longer apply",
+      "note": "Fill in all three to check the deadline and the score.",
+      "order": "The application date must be on or after the invitation date.",
+      "no_rules": "We hold rules for applications from 16 December 2026 only.",
+      "invalid": "Check the dates."
+    },
+    "trial": {
+      "title": "Try the rules that are not published yet",
+      "text": "The July 2027 test leaves these for later instruments. Pick a value to see its effect. It never enters your score above.",
+      "group": "If your state were in group",
+      "priority": "If you met the priority skills requirement",
+      "none": "Do not try",
+      "groupName": "Group {group}",
+      "result": "Hypothetical score: {score}",
+      "empty": "Pick a value to see a hypothetical score."
+    },
+    "assumption": {
+      "age_on_date": "Your age is counted on the expected invitation date, {date}.",
+      "age_given": "The age you entered is your age when invited.",
+      "dates_estimated": "You are invited and apply on {date}.",
+      "nomination_counted": "Nomination points count as if you already had the nomination or sponsorship.",
+      "authority_decides": "The assessing body and the department may count your work, study or qualifications differently.",
+      "other_conditions": "Health, character and other visa conditions are not checked here."
+    },
+    "mark": {
+      "title": "The July 2027 pass mark is not confirmed",
+      "text": "The instrument in force sets 65 and has no end date, but no pass mark has been announced for the new test. We will show one when it is published."
+    },
+    "invitation": {
+      "title": "Reaching the pass mark is not an invitation",
+      "text": "Australia invites the people it chooses from those who qualify. The score needed can be higher than the pass mark."
+    }
   }
 }

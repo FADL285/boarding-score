@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
+const localePath = useLocalePath()
 const routes = ['australia', 'canada', 'austria', 'germany'] as const
 
 useSeoMeta({ title: () => t('home.title'), description: () => t('home.lead') })
@@ -38,8 +39,16 @@ useSeoMeta({ title: () => t('home.title'), description: () => t('home.lead') })
           :key="route"
           class="border-t border-paper-line py-4 first:border-0"
         >
-          <h3 class="font-semibold">
-            {{ $t(`routes.${route}.name`) }}
+          <h3 class="flex flex-wrap items-center justify-between gap-x-4 font-semibold">
+            <NuxtLink
+              v-if="route === 'australia'"
+              :to="localePath('/australia')"
+              class="inline-flex min-h-11 items-center text-lg underline decoration-accent-mark decoration-2 underline-offset-4"
+            >{{ $t('australia.title') }}</NuxtLink>
+            <template v-else>
+              {{ $t(`routes.${route}.name`) }}
+              <span class="text-sm font-normal text-paper-dim">{{ $t('home.soon') }}</span>
+            </template>
           </h3>
           <p class="text-[15px] text-paper-dim">
             {{ $t(`routes.${route}.text`) }}

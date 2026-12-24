@@ -70,6 +70,36 @@ test('a refused birth date stays visible with its error', async ({ page }) => {
   await expect(birth).toBeVisible()
 })
 
+test('deleting the answers clears a refused birth date', async ({ page }) => {
+  await page.goto('/canada')
+  await page.getByText('Use my birth date instead').click()
+  const birth = page.getByLabel('Birth date', { exact: true })
+  await birth.fill('1990-05-10')
+  await birth.blur()
+  await birth.fill('2030-01-01')
+  await birth.blur()
+  await expect(page.getByText('Enter a birth date in the past.')).toBeVisible()
+  await page.getByRole('button', { name: 'Delete my answers' }).click()
+  await expect(page.getByText('Enter a birth date in the past.')).toHaveCount(0)
+  await expect(birth).toHaveValue('')
+})
+
+test('a change in another tab ends the undo, even when it is changed back', async ({ page, context }) => {
+  await page.goto('/canada')
+  await page.getByRole('button', { name: 'Get a provincial nomination' }).click()
+  const undo = page.getByRole('button', { name: 'Undo the last change' })
+  await expect(undo).toBeVisible()
+  const other = await context.newPage()
+  await other.goto('/canada')
+  await other.evaluate(() => {
+    const key = 'boarding-score:canada'
+    const tried = localStorage.getItem(key)!
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(tried), age: 41 }))
+    localStorage.setItem(key, tried)
+  })
+  await expect(undo).toHaveCount(0)
+})
+
 test('rounds under earlier rules are not compared', async ({ page }) => {
   await page.goto('/canada')
   await expect(page.getByRole('row').filter({ hasText: 'Round 461' })).toContainText('-163')

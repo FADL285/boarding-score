@@ -234,6 +234,13 @@ function setSavings(event: Event): void {
           v-model="spouseStudy"
           :label="$t('canada.q.spouseStudy')"
         />
+        <TickField
+          v-for="key in ['spouseSibling', 'spouseRelatives'] as const"
+          :key="key"
+          :model-value="answers[key]"
+          :label="$t(`canada.extras.${key}`)"
+          @update:model-value="emit('change', { [key]: $event })"
+        />
       </div>
     </template>
 

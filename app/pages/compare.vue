@@ -165,7 +165,7 @@ const nationalities = computed(() => {
               </div>
             </dl>
             <ul class="mt-3 space-y-1 text-muted">
-              <li><SourceNote :value="route" /></li>
+              <li><SourceLinks :sources="route.sources" /></li>
               <li
                 v-for="row in paySources(route)"
                 :key="`${row.id}-${row.from}`"

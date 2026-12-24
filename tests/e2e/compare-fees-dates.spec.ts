@@ -26,6 +26,8 @@ test('comparison filters by country and keeps the conditions folded with the bad
   await expect(route.getByText('Eligible occupation codes only')).toBeHidden()
   await route.getByText('Conditions and sources').click()
   await expect(route.getByText('Eligible occupation codes only')).toBeVisible()
+  await expect(route.locator('summary').getByText('Official')).toHaveCount(1)
+  await expect(route.locator('details > ul > li').first().getByText('Official')).toHaveCount(0)
 
   await page.getByLabel('Country').selectOption('Denmark')
   await expect(page.locator('[data-route="dk-pay"]')).toContainText('Not confirmed')

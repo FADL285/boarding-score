@@ -36,6 +36,12 @@ describe('MCP tools', () => {
     expect(data.assumedAnswers).toEqual({})
   })
 
+  it('asks each country about its own kind of nomination', async () => {
+    const about = async (route: string): Promise<string> => (await call('describe_route', { route })).data.inputs.properties.nomination.description
+    expect(await about('canada')).toBe('A province or territory has nominated me')
+    expect(await about('australia')).toContain('family sponsorship')
+  })
+
   it.each(routeIds)('describes, calculates and sources %s', async (route) => {
     const { data } = await call('describe_route', { route })
     expect(Object.keys(data.inputs.properties)).toEqual(Object.keys(routes[route].sample))

@@ -19,7 +19,7 @@ export type Route = {
 }
 type Country = 'australia' | 'canada' | 'austria' | 'germany'
 
-/** For answers whose question on the page is stored under another name, or does not say how to count. */
+/** For answers whose question on the page is stored under another name, or does not say how to count. A country in front limits one to that country. */
 const ownQuestions: Record<string, string> = {
   birthDate: 'Used in place of age when given. Prefer age, because a birth date is personal.',
   overseasMonths: 'Months of skilled work outside Australia, 24 for two years.',
@@ -30,7 +30,7 @@ const ownQuestions: Record<string, string> = {
   foreignYears: 'Full years of skilled work outside Canada.',
   canadianYears: 'Full years of skilled work in Canada.',
   spouseCanadianYears: 'Full years of the partner\'s skilled work in Canada.',
-  nomination: 'Nominated by a state, territory or province. For subclass 491, eligible family sponsorship counts too.',
+  australia_nomination: 'Nominated by a state or territory. For subclass 491, eligible family sponsorship counts too.',
   first: 'CLB levels in the first official language: speaking, listening, reading, writing. 3 means below 4.',
   second: 'CLB levels in the other official language: speaking, listening, reading, writing. Used only when secondTested is true.',
   secondTested: 'Whether the other official language was tested too.'
@@ -48,7 +48,7 @@ function schemaFor(country: Country, sample: object, { options, ranges }: Answer
         : Array.isArray(value)
           ? z.array(number).length(value.length)
           : typeof value === 'number' ? number : z.enum(options[key]!)
-    const question = [ownQuestions[key] ?? q[key] ?? extras?.[key], q[`${key}Note`]].filter(Boolean).join(' ')
+    const question = [ownQuestions[`${country}_${key}`] ?? ownQuestions[key] ?? q[key] ?? extras?.[key], q[`${key}Note`]].filter(Boolean).join(' ')
     return [key, field.describe(question).optional()] as const
   })
   return z.strictObject(Object.fromEntries(fields))

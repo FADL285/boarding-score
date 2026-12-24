@@ -40,5 +40,6 @@ describe('Diversity Visa state', () => {
     expect(dvState(period, '2027-01-10')).toBe('open')
     expect(dvState(period, '2027-02-10')).toBe('open')
     expect(dvState(period, '2027-02-11')).toBe('closed')
+    expect(dvState({ opens: '2027-01-10', closes: null }, '2027-01-10')).toBe('open')
   })
 })

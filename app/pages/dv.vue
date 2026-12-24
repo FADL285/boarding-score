@@ -33,7 +33,7 @@ useSeoMeta({ title: () => t('dv.title'), description: () => t('dv.lead') })
         class="mt-1 text-3xl leading-snug font-bold"
         :data-state="state"
       >
-        {{ $t(`dv.state.${state}`, { date: date ? day(date) : '' }) }}
+        {{ state === 'open' && !date ? $t('dv.state.open_undated') : $t(`dv.state.${state}`, { date: date ? day(date) : '' }) }}
       </p>
       <p class="mt-3">
         <SourceNote :value="status" />

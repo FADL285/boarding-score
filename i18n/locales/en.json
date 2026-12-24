@@ -1060,7 +1060,8 @@
     "state": {
       "open": "Open until {date}",
       "closed_until": "Closed. Opens on {date}",
-      "closed": "Closed, with no known date"
+      "closed": "Closed, with no known date",
+      "open_undated": "Open. No closing date announced"
     },
     "checked": "We could not read the State Department website, so this status comes from a law firm. Check the official site before you act.",
     "site": "Open the official site",

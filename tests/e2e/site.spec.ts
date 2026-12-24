@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const pages = ['/', '/australia', '/ar/australia', '/canada', '/ar/canada', '/austria', '/ar/austria', '/germany', '/ar/germany', '/compare', '/ar/compare', '/dates', '/ar/dates', '/fees', '/ar/fees', '/dv', '/ar/dv', '/connect', '/ar/connect', '/guides', '/ar/guides', '/guides/australia', '/ar/guides/australia', '/guides/canada', '/ar/guides/canada', '/guides/austria', '/ar/guides/austria', '/guides/germany', '/ar/guides/germany', '/guides/sources-and-scams', '/ar/guides/sources-and-scams', '/sources', '/ar/sources', '/terms', '/privacy', '/ar', '/ar/terms', '/ar/privacy', '/nothing-here', '/ar/nothing-here']
+const pages = ['/', '/australia', '/ar/australia', '/canada', '/ar/canada', '/austria', '/ar/austria', '/germany', '/ar/germany', '/compare', '/ar/compare', '/dates', '/ar/dates', '/fees', '/ar/fees', '/dv', '/ar/dv', '/connect', '/ar/connect', '/guides', '/ar/guides', '/guides/australia', '/ar/guides/australia', '/guides/canada', '/ar/guides/canada', '/guides/austria', '/ar/guides/austria', '/guides/germany', '/ar/guides/germany', '/guides/job-offer-europe', '/ar/guides/job-offer-europe', '/guides/sources-and-scams', '/ar/guides/sources-and-scams', '/sources', '/ar/sources', '/terms', '/privacy', '/ar', '/ar/terms', '/ar/privacy', '/nothing-here', '/ar/nothing-here']
 
 for (const path of pages) {
   test(`${path} works in both themes, loads nothing from outside and has no blocked script`, async ({ page }) => {

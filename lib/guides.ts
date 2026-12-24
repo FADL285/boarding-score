@@ -1,11 +1,12 @@
 import australia from '../data/australia.json'
 import austria from '../data/austria.json'
 import canada from '../data/canada.json'
+import compare from '../data/compare.json'
 import draws from '../data/draws.json'
 import germany from '../data/germany.json'
 import guideSources from '../data/guides.json'
 
-export const guideIds = ['australia', 'canada', 'austria', 'germany', 'sources-and-scams'] as const
+export const guideIds = ['australia', 'canada', 'austria', 'germany', 'job-offer-europe', 'sources-and-scams'] as const
 export type GuideId = typeof guideIds[number]
 export type GuideLanguage = 'en' | 'ar'
 
@@ -150,11 +151,24 @@ function germanyValues(): Record<string, Value> {
   }
 }
 
+function europeValues(): Record<string, Value> {
+  const route = (id: string): typeof compare[number] => compare.find(row => row.id === id)!
+  const { points } = route('at-shortage')
+  const denmark = route('dk-cas')
+  return {
+    at_mark: points!.needed,
+    at_maximum: points!.maximum,
+    dk_from: denmark.pay[0]!.from,
+    dk_countries: denmark.countries!.length
+  }
+}
+
 export const guides: Record<GuideId, Guide> = {
   'australia': { values: australiaValues(), sources: [...australia.versions, australia.versions[0]!.passMark, australia.invitationDays, australia.ielts] },
   'canada': { values: canadaValues(), sources: [canada.crs, ...Object.values(canada.programs), canada.funds, draws] },
   'austria': { values: austriaValues(), sources: [austria] },
   'germany': { values: germanyValues(), sources: [germany, germany.livingCosts] },
+  'job-offer-europe': { values: europeValues(), sources: guideSources.europe },
   'sources-and-scams': {
     values: { pass_mark: australia.versions[0]!.passMark.value },
     sources: guideSources.scams

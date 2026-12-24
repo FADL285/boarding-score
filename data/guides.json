@@ -15,5 +15,72 @@
       "sourceType": "official",
       "lastVerified": "2026-12-24"
     }
+  ],
+  "europe": [
+    {
+      "sources": [
+        "de_18g",
+        "de_18c",
+        "de_6",
+        "de_aufenthv_41"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-24"
+    },
+    {
+      "sources": [
+        "at_shortage"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-24"
+    },
+    {
+      "sources": [
+        "nl_hsm",
+        "nl_turkish"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-24"
+    },
+    {
+      "sources": [
+        "ie_csep",
+        "ie_ineligible"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-24"
+    },
+    {
+      "sources": [
+        "lu_bluecard"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-24"
+    },
+    {
+      "sources": [
+        "uk_overview",
+        "uk_job",
+        "uk_english",
+        "uk_change"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-24"
+    },
+    {
+      "sources": [
+        "se_employer",
+        "se_employee"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-24"
+    },
+    {
+      "sources": [
+        "dk_guide"
+      ],
+      "sourceType": "secondary",
+      "lastVerified": "2026-12-24"
+    }
   ]
 }

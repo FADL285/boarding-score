@@ -10,7 +10,13 @@ const other = computed(() => locales.value.find(item => item.code !== locale.val
   <header class="page flex flex-wrap items-center gap-x-1 py-3">
     <NuxtLink
       :to="localePath('/')"
-      class="me-auto inline-flex min-h-11 items-center text-xl font-bold"
+      class="me-auto inline-flex min-h-11 items-center gap-2 text-lg font-bold sm:gap-2.5 sm:text-xl"
+    ><img
+      src="/favicon.svg"
+      alt=""
+      width="32"
+      height="32"
+      class="size-7 rounded-[6px] sm:size-8 sm:rounded-[7px] ring-1 ring-white/25"
     >Boarding Score</NuxtLink>
     <nav
       :aria-label="$t('nav.label')"
@@ -27,7 +33,7 @@ const other = computed(() => locales.value.find(item => item.code !== locale.val
       :to="switchLocalePath(other.code)"
       :lang="other.language"
       :hreflang="other.language"
-      class="inline-flex min-h-11 items-center rounded-md px-3 hover:bg-elevated"
+      class="inline-flex min-h-11 items-center rounded-md px-2 hover:bg-elevated sm:px-3"
     >{{ other.name }}</NuxtLink>
     <ThemeToggle />
   </header>

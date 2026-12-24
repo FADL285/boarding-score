@@ -2,7 +2,12 @@
   "nav": {
     "skip": "Skip to content",
     "dark": "Switch to dark theme",
-    "light": "Switch to light theme"
+    "light": "Switch to light theme",
+    "label": "Main",
+    "compare": "Compare",
+    "dates": "Dates",
+    "fees": "Fees",
+    "dv": "US lottery"
   },
   "footer": {
     "label": "About this site",
@@ -13,7 +18,14 @@
     "title": "See your immigration points, and where each one comes from",
     "lead": "Points calculators for Australia, Canada, Austria and Germany. Every number links to its source and shows when it was last checked.",
     "routes": "Calculators",
-    "stub": "Each result is an estimate for planning. Only a government decides."
+    "stub": "Each result is an estimate for planning. Only a government decides.",
+    "more": "Before you choose",
+    "tools": {
+      "compare": "Job offer, lowest pay and jobs covered, for fifteen routes",
+      "dates": "What changes in the rules, and when",
+      "fees": "Government charges for your family, and savings to show",
+      "dv": "Whether registration is open"
+    }
   },
   "routes": {
     "australia": {
@@ -910,6 +922,217 @@
     "next": {
       "title": "After the first year",
       "text": "You then need another permit. If you have an offer for qualified work and no other work permit fits, the card can be extended once, by up to 2 years."
+    }
+  },
+  "country": {
+    "australia": "Australia",
+    "canada": "Canada",
+    "austria": "Austria",
+    "germany": "Germany",
+    "netherlands": "Netherlands",
+    "ireland": "Ireland",
+    "luxembourg": "Luxembourg",
+    "uk": "United Kingdom",
+    "sweden": "Sweden",
+    "denmark": "Denmark"
+  },
+  "compare": {
+    "title": "Compare work routes",
+    "lead": "Fifteen routes in ten countries, side by side: whether you need a job offer, the lowest pay each one accepts, and which jobs it covers.",
+    "filter": "Do you have a job offer?",
+    "all": "Show every route",
+    "without": "Not yet",
+    "count": "{count} of {all} routes",
+    "offer": {
+      "title": "Job offer",
+      "no": "Not needed",
+      "optional": "Not needed, but it can add points",
+      "later": "Needed for the card. You can enter first to look for a job.",
+      "yes": "Needed"
+    },
+    "pay": {
+      "title": "Lowest pay",
+      "year": "{amount} a year",
+      "month": "{amount} a month",
+      "from": "from {date}",
+      "none": "No set amount",
+      "agreement": "At least the legal or collective agreement pay for the job, and what the company usually pays above it",
+      "funds": "No pay rule. You show that you can cover your living costs.",
+      "level": {
+        "standard": "Standard",
+        "de_reduced": "Shortage jobs, recent graduates, and IT experience without a degree",
+        "nl_under30": "Under 30",
+        "nl_30": "30 or older",
+        "nl_reduced": "Recent graduates who qualify",
+        "ie_degree": "Listed job, with a relevant degree",
+        "ie_graduate": "Listed job, degree from the last 12 months",
+        "ie_no_degree": "Other jobs: more than this amount",
+        "uk_general": "Any job: this amount or the going rate for the job, whichever is higher",
+        "uk_software": "Example of a going rate: programmers, code 2134",
+        "se_exempt": "Listed jobs and some groups, such as recent students"
+      }
+    },
+    "jobs": "Who and which jobs",
+    "points": "{needed} points needed, out of {maximum}",
+    "calculate": "Work out your points",
+    "countries": "Open to citizens of",
+    "note": {
+      "title": "How to read this page",
+      "text": "Pay is before tax. Each row shows the amount in force today and any later one already published. Meeting the pay rule is one condition among several, so open the official page before you decide."
+    }
+  },
+  "dates": {
+    "title": "Dates that change the rules",
+    "lead": "What changes next in the routes we cover, and what changed recently.",
+    "next": "Coming up",
+    "past": "Recent",
+    "none": "Nothing dated is published yet.",
+    "today": "today",
+    "draws": {
+      "title": "Canadian invitation rounds",
+      "text": "The latest rounds sit beside your own score on the Canada page.",
+      "link": "Open the rounds"
+    },
+    "event": {
+      "ca_fees": "Permanent residence fees went up",
+      "sweden_pay": "Work permits need a higher share of the median salary",
+      "au_round": "Invitation round for subclass 189",
+      "ca_ranking": "Express Entry points change for Canadian work and job offers",
+      "au_announced": "The new points test is announced",
+      "au_technical": "Technical changes to the points test. No points change.",
+      "de_pay": "New pay thresholds for the EU Blue Card",
+      "nl_pay": "New pay thresholds for highly skilled migrants",
+      "dk_scheme": "The Collective Agreement Scheme opens",
+      "dk_pay": "A new amount for the Pay Limit Scheme",
+      "acs_fees": "The Australian Computer Society raises its skills assessment fees",
+      "au_interest": "You can add answers for the new points test to an expression of interest",
+      "au_last_day": "Last day to apply under the current points test, if you were invited under it",
+      "au_new_test": "The new points test applies to visa applications from this day"
+    }
+  },
+  "fees": {
+    "title": "Government fees and funds",
+    "lead": "What the government charges for each route, added up for your family, and the savings you have to show.",
+    "route": "Route",
+    "partner": "My spouse or partner is coming with me",
+    "children": "Children under 18 coming with you",
+    "total": "Government fees",
+    "atLeast": "At least this much. Some charges below are not confirmed.",
+    "complete": "All the charges listed below",
+    "maybe": "Only in some cases",
+    "stub": "Paid to the government, never to an agent who promises a visa.",
+    "not": {
+      "title": "Not in this total",
+      "text": "Skills or credential assessment, language tests, medical exams, police certificates, translations, insurance and travel. Each provider sets its own price."
+    },
+    "pacific": "Citizens of some Pacific countries pay less for the Australian visas.",
+    "funds": {
+      "title": "Savings to show",
+      "canada": "Family of {size}",
+      "canadaText": "Count your spouse or partner and dependent children even if they stay behind. You do not need this if you apply through the Canadian Experience Class, or if you may already work in Canada and have a valid job offer.",
+      "germany": "One person, each month in {year}",
+      "germanyText": "Net living costs for the Opportunity Card. The amount for a family is not confirmed.",
+      "austriaText": "The route asks for enough money to live on, but we have not confirmed an amount.",
+      "australiaText": "We have not confirmed a savings amount for these visas. A state may ask for one before it nominates you."
+    },
+    "charge": {
+      "visa": "Visa application",
+      "au_nomination": "State or territory nomination",
+      "au_english": "For each adult without functional English, before the visa is granted",
+      "ca_processing": "Processing",
+      "ca_residence": "Right of permanent residence",
+      "ca_biometrics": "Biometrics",
+      "at_visa": "Jobseeker visa",
+      "at_card": "Red-White-Red Card application",
+      "at_visa_family": "Visas for your family",
+      "at_card_family": "Residence permits for your family",
+      "de_visa": "National visa",
+      "de_visa_family": "Visas for your family",
+      "de_permit": "Residence permit issued in Germany"
+    }
+  },
+  "dv": {
+    "title": "US Diversity Visa lottery",
+    "lead": "This is a lottery, not a points route. No skill or score improves your chance, and nobody can sell you a better one.",
+    "program": "{program} registration",
+    "state": {
+      "open": "Open until {date}",
+      "closed_until": "Closed. Opens on {date}",
+      "closed": "Closed, with no known date"
+    },
+    "checked": "We could not read the State Department website, so this status comes from a law firm. Check the official site before you act.",
+    "site": "Open the official site",
+    "orders": {
+      "title": "Why the date is unclear",
+      "paused": "An appeals court paused an earlier order that would have opened registration by the end of December.",
+      "deadline": "In a separate case, another court told the government to open registration within 30 days. The government may still appeal."
+    },
+    "scam": {
+      "title": "Lottery scams",
+      "text": "Anyone offering to register you today is not using an open official form. Do not hand over your passport details or money for an early place, and do not trust an email that says you have won.",
+      "open": "Enter only on the official site. Do not pay anyone for a better chance, and do not trust an email that says you have won."
+    }
+  },
+  "route": {
+    "au-189": {
+      "name": "Skilled Independent visa, subclass 189",
+      "jobs": "Your occupation is on the list for this visa and has a positive skills assessment. You are under 45 when invited."
+    },
+    "au-190": {
+      "name": "Skilled Nominated visa, subclass 190",
+      "jobs": "A state or territory nominates you. Each one has its own occupations and conditions."
+    },
+    "au-491": {
+      "name": "Skilled Work Regional visa, subclass 491",
+      "jobs": "A state nominates you, or an eligible relative in a regional area sponsors you. You live and work in a regional area."
+    },
+    "ca-ee": {
+      "name": "Express Entry",
+      "jobs": "Skilled work of a listed level. Some invitation rounds choose certain occupations or French speakers."
+    },
+    "at-vhq": {
+      "name": "Red-White-Red Card, very highly qualified workers",
+      "jobs": "Any occupation. The job you find has to match your qualifications."
+    },
+    "at-shortage": {
+      "name": "Red-White-Red Card, shortage occupations",
+      "jobs": "Only occupations on the yearly shortage list, with completed training in that occupation."
+    },
+    "de-oc": {
+      "name": "Opportunity Card",
+      "jobs": "Any occupation. You enter to look for a job, with a recognised qualification or enough points."
+    },
+    "de-blue": {
+      "name": "EU Blue Card",
+      "jobs": "A degree that fits the job. For IT jobs, enough recent experience can replace the degree. The job lasts at least 6 months."
+    },
+    "nl-hsm": {
+      "name": "Highly skilled migrant",
+      "jobs": "Any occupation. Only an employer recognised by the immigration service can apply for you. The amounts leave out holiday allowance."
+    },
+    "ie-csep": {
+      "name": "Critical Skills Employment Permit",
+      "jobs": "Jobs on the critical skills list, or other jobs with higher pay. The offer lasts at least 2 years."
+    },
+    "lu-blue": {
+      "name": "EU Blue Card",
+      "jobs": "A highly qualified job, a contract of at least 6 months, and proof of the qualifications it needs."
+    },
+    "uk-sw": {
+      "name": "Skilled Worker visa",
+      "jobs": "Eligible occupation codes only, with a licensed sponsor and English at level B2. Lower pay can count in some cases."
+    },
+    "se-wp": {
+      "name": "Work permit",
+      "jobs": "Any occupation. Pay also has to follow the collective agreement or common practice for the job."
+    },
+    "dk-pay": {
+      "name": "Pay Limit Scheme",
+      "jobs": "Any occupation that reaches the pay limit."
+    },
+    "dk-cas": {
+      "name": "Collective Agreement Scheme",
+      "jobs": "Starts on 1 January 2027. The job is covered by a collective agreement and the employer is certified."
     }
   }
 }

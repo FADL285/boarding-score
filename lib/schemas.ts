@@ -186,3 +186,55 @@ export type Draws = z.infer<typeof drawsSchema>
 export type Source = z.infer<typeof sourcesSchema>[number]
 export type AustraliaRules = z.infer<typeof australiaSchema>
 export type AustraliaVersion = AustraliaRules['versions'][number]
+
+const currency = z.enum(['AUD', 'CAD', 'DKK', 'EUR', 'GBP', 'SEK'])
+const country = z.enum(['australia', 'canada', 'austria', 'germany', 'netherlands', 'ireland', 'luxembourg', 'uk', 'sweden', 'denmark'])
+const money = z.number().positive()
+
+export const compareSchema = z.array(z.strictObject({
+  id: z.string(),
+  country,
+  /** `later` lets you arrive first and find the job there. `optional` adds points or opens a program. */
+  jobOffer: z.enum(['no', 'optional', 'later', 'yes']),
+  calculator: z.enum(['australia', 'canada', 'austria', 'germany']).nullable(),
+  points: z.strictObject({ needed: points, maximum: points }).nullable(),
+  pay: z.array(z.strictObject({
+    id: z.string(),
+    amount: money.nullable(),
+    currency,
+    period: z.enum(['year', 'month']),
+    from: date.nullable(),
+    until: date.nullable(),
+    formula: z.string().optional(),
+    ...sourced
+  })),
+  ...sourced,
+  /** Nationalities the route is limited to. */
+  countries: z.array(z.string().length(2)).nullable()
+}))
+
+/** `none` means this person does not pay it. `null` means the amount is not confirmed. */
+const fee = money.nullable().or(z.literal('none'))
+
+export const feesSchema = z.array(z.strictObject({
+  id: z.string(),
+  currency,
+  charges: z.array(z.strictObject({ id: z.string(), main: fee, partner: fee, child: fee, maximum: money.nullable() })).min(1),
+  conditional: z.array(z.strictObject({ id: z.string(), amount: money })),
+  ...sourced
+}))
+
+export const timelineSchema = z.array(z.strictObject({ id: z.string(), date, country, ...sourced }))
+
+export const dvSchema = z.strictObject({
+  program: z.string(),
+  opens: date.nullable(),
+  closes: date.nullable(),
+  officialSite: z.url({ protocol: /^https$/ }),
+  orders: z.array(z.strictObject({ id: z.string(), date })),
+  ...sourced
+})
+
+export type RouteFees = z.infer<typeof feesSchema>[number]
+export type ComparedRoute = z.infer<typeof compareSchema>[number]
+export type DvStatus = z.infer<typeof dvSchema>

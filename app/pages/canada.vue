@@ -220,7 +220,10 @@ const reportUrl = `https://github.com/FADL285/boarding-score/issues/new?title=${
       </section>
     </div>
 
-    <section class="mt-12">
+    <section
+      id="rounds"
+      class="mt-12"
+    >
       <h2 class="text-2xl font-semibold">
         {{ $t('canada.draws.title') }}
       </h2>

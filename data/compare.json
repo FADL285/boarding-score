@@ -1,0 +1,524 @@
+[
+  {
+    "id": "au-189",
+    "country": "australia",
+    "jobOffer": "no",
+    "calculator": "australia",
+    "points": null,
+    "pay": [],
+    "sources": [
+      "au_regs",
+      "au_notice"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "countries": null
+  },
+  {
+    "id": "au-190",
+    "country": "australia",
+    "jobOffer": "no",
+    "calculator": "australia",
+    "points": null,
+    "pay": [],
+    "sources": [
+      "au_regs",
+      "au_notice"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "countries": null
+  },
+  {
+    "id": "au-491",
+    "country": "australia",
+    "jobOffer": "no",
+    "calculator": "australia",
+    "points": null,
+    "pay": [],
+    "sources": [
+      "au_regs",
+      "au_notice"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "countries": null
+  },
+  {
+    "id": "ca-ee",
+    "country": "canada",
+    "jobOffer": "optional",
+    "calculator": "canada",
+    "points": null,
+    "pay": [],
+    "sources": [
+      "ca_crs",
+      "ca_fsw"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "countries": null
+  },
+  {
+    "id": "at-vhq",
+    "country": "austria",
+    "jobOffer": "later",
+    "calculator": "austria",
+    "points": null,
+    "pay": [],
+    "sources": [
+      "at_vhq"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "countries": null
+  },
+  {
+    "id": "at-shortage",
+    "country": "austria",
+    "jobOffer": "yes",
+    "calculator": null,
+    "points": {
+      "needed": 55,
+      "maximum": 90
+    },
+    "pay": [],
+    "sources": [
+      "at_shortage"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "countries": null
+  },
+  {
+    "id": "de-oc",
+    "country": "germany",
+    "jobOffer": "no",
+    "calculator": "germany",
+    "points": null,
+    "pay": [],
+    "sources": [
+      "de_20a",
+      "de_20b"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "countries": null
+  },
+  {
+    "id": "de-blue",
+    "country": "germany",
+    "jobOffer": "yes",
+    "calculator": null,
+    "points": null,
+    "pay": [
+      {
+        "id": "standard",
+        "amount": 50700,
+        "currency": "EUR",
+        "period": "year",
+        "from": "2026-01-01",
+        "until": "2026-12-31",
+        "sources": [
+          "de_bluecard"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-23"
+      },
+      {
+        "id": "de_reduced",
+        "amount": 45934.2,
+        "currency": "EUR",
+        "period": "year",
+        "from": "2026-01-01",
+        "until": "2026-12-31",
+        "sources": [
+          "de_bluecard"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-23"
+      },
+      {
+        "id": "standard",
+        "amount": 53100,
+        "currency": "EUR",
+        "period": "year",
+        "from": "2027-01-01",
+        "until": null,
+        "sources": [
+          "de_18g",
+          "de_ceiling"
+        ],
+        "sourceType": "derived",
+        "lastVerified": "2026-12-24",
+        "formula": "106200 * 0.5"
+      },
+      {
+        "id": "de_reduced",
+        "amount": 48108.6,
+        "currency": "EUR",
+        "period": "year",
+        "from": "2027-01-01",
+        "until": null,
+        "sources": [
+          "de_18g",
+          "de_ceiling"
+        ],
+        "sourceType": "derived",
+        "lastVerified": "2026-12-24",
+        "formula": "106200 * 0.453"
+      }
+    ],
+    "sources": [
+      "de_18g"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "countries": null
+  },
+  {
+    "id": "nl-hsm",
+    "country": "netherlands",
+    "jobOffer": "yes",
+    "calculator": null,
+    "points": null,
+    "pay": [
+      {
+        "id": "nl_under30",
+        "amount": 4357,
+        "currency": "EUR",
+        "period": "month",
+        "from": "2026-01-01",
+        "until": "2026-12-31",
+        "sources": [
+          "nl_2026"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
+      },
+      {
+        "id": "nl_30",
+        "amount": 5942,
+        "currency": "EUR",
+        "period": "month",
+        "from": "2026-01-01",
+        "until": "2026-12-31",
+        "sources": [
+          "nl_2026"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
+      },
+      {
+        "id": "nl_reduced",
+        "amount": 3122,
+        "currency": "EUR",
+        "period": "month",
+        "from": "2026-01-01",
+        "until": "2026-12-31",
+        "sources": [
+          "nl_2026"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
+      },
+      {
+        "id": "nl_under30",
+        "amount": 4523,
+        "currency": "EUR",
+        "period": "month",
+        "from": "2027-01-01",
+        "until": "2027-12-31",
+        "sources": [
+          "nl_2027"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
+      },
+      {
+        "id": "nl_30",
+        "amount": 6168,
+        "currency": "EUR",
+        "period": "month",
+        "from": "2027-01-01",
+        "until": "2027-12-31",
+        "sources": [
+          "nl_2027"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
+      },
+      {
+        "id": "nl_reduced",
+        "amount": 3241,
+        "currency": "EUR",
+        "period": "month",
+        "from": "2027-01-01",
+        "until": "2027-12-31",
+        "sources": [
+          "nl_2027"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
+      }
+    ],
+    "sources": [
+      "nl_hsm"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "countries": null
+  },
+  {
+    "id": "ie-csep",
+    "country": "ireland",
+    "jobOffer": "yes",
+    "calculator": null,
+    "points": null,
+    "pay": [
+      {
+        "id": "ie_degree",
+        "amount": 40904,
+        "currency": "EUR",
+        "period": "year",
+        "from": null,
+        "until": null,
+        "sources": [
+          "ie_csep"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
+      },
+      {
+        "id": "ie_graduate",
+        "amount": 36848,
+        "currency": "EUR",
+        "period": "year",
+        "from": null,
+        "until": null,
+        "sources": [
+          "ie_csep"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
+      },
+      {
+        "id": "ie_no_degree",
+        "amount": 68911,
+        "currency": "EUR",
+        "period": "year",
+        "from": null,
+        "until": null,
+        "sources": [
+          "ie_csep"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
+      }
+    ],
+    "sources": [
+      "ie_csep"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "countries": null
+  },
+  {
+    "id": "lu-blue",
+    "country": "luxembourg",
+    "jobOffer": "yes",
+    "calculator": null,
+    "points": null,
+    "pay": [
+      {
+        "id": "standard",
+        "amount": 65652,
+        "currency": "EUR",
+        "period": "year",
+        "from": null,
+        "until": null,
+        "sources": [
+          "lu_bluecard"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
+      }
+    ],
+    "sources": [
+      "lu_bluecard"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "countries": null
+  },
+  {
+    "id": "uk-sw",
+    "country": "uk",
+    "jobOffer": "yes",
+    "calculator": null,
+    "points": null,
+    "pay": [
+      {
+        "id": "uk_general",
+        "amount": 41700,
+        "currency": "GBP",
+        "period": "year",
+        "from": null,
+        "until": null,
+        "sources": [
+          "uk_job"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
+      },
+      {
+        "id": "uk_software",
+        "amount": 54700,
+        "currency": "GBP",
+        "period": "year",
+        "from": null,
+        "until": null,
+        "sources": [
+          "uk_rates"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
+      }
+    ],
+    "sources": [
+      "uk_job",
+      "uk_english"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "countries": null
+  },
+  {
+    "id": "se-wp",
+    "country": "sweden",
+    "jobOffer": "yes",
+    "calculator": null,
+    "points": null,
+    "pay": [
+      {
+        "id": "standard",
+        "amount": 34470,
+        "currency": "SEK",
+        "period": "month",
+        "from": "2026-06-16",
+        "until": null,
+        "sources": [
+          "se_salary"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
+      },
+      {
+        "id": "se_exempt",
+        "amount": 28725,
+        "currency": "SEK",
+        "period": "month",
+        "from": "2026-06-16",
+        "until": null,
+        "sources": [
+          "se_salary"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
+      }
+    ],
+    "sources": [
+      "se_salary"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24",
+    "countries": null
+  },
+  {
+    "id": "dk-pay",
+    "country": "denmark",
+    "jobOffer": "yes",
+    "calculator": null,
+    "points": null,
+    "pay": [
+      {
+        "id": "standard",
+        "amount": 552000,
+        "currency": "DKK",
+        "period": "year",
+        "from": "2026-01-01",
+        "until": "2026-12-31",
+        "sources": [
+          "dk_pay"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-23"
+      },
+      {
+        "id": "standard",
+        "amount": 571000,
+        "currency": "DKK",
+        "period": "year",
+        "from": "2027-01-01",
+        "until": null,
+        "sources": [
+          "dk_kpmg"
+        ],
+        "sourceType": "secondary",
+        "lastVerified": "2026-12-24"
+      }
+    ],
+    "sources": [
+      "dk_pay"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-23",
+    "countries": null
+  },
+  {
+    "id": "dk-cas",
+    "country": "denmark",
+    "jobOffer": "yes",
+    "calculator": null,
+    "points": null,
+    "pay": [
+      {
+        "id": "standard",
+        "amount": 333000,
+        "currency": "DKK",
+        "period": "year",
+        "from": "2027-01-01",
+        "until": null,
+        "sources": [
+          "dk_scheme"
+        ],
+        "sourceType": "official",
+        "lastVerified": "2026-12-23"
+      }
+    ],
+    "sources": [
+      "dk_scheme",
+      "dk_guide"
+    ],
+    "sourceType": "secondary",
+    "lastVerified": "2026-12-24",
+    "countries": [
+      "AL",
+      "AU",
+      "BR",
+      "CA",
+      "CN",
+      "GB",
+      "IN",
+      "JP",
+      "ME",
+      "MK",
+      "MD",
+      "MY",
+      "RS",
+      "SG",
+      "UA",
+      "US"
+    ]
+  }
+]

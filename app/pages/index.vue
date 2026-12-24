@@ -1,13 +1,14 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const localePath = useLocalePath()
+const tools = ['compare', 'dates', 'fees', 'dv'] as const
 const routes = ['australia', 'canada', 'austria', 'germany'] as const
 
 useSeoMeta({ title: () => t('home.title'), description: () => t('home.lead') })
 </script>
 
 <template>
-  <div class="grid items-start gap-10 lg:grid-cols-[1fr_1.12fr] lg:gap-16">
+  <div class="grid items-start gap-10 lg:grid-cols-[1fr_1.12fr] lg:grid-rows-[auto_1fr] lg:gap-16">
     <div>
       <h1 class="text-3xl leading-tight font-semibold sm:text-4xl rtl:leading-snug">
         {{ $t('home.title') }}
@@ -15,16 +16,10 @@ useSeoMeta({ title: () => t('home.title'), description: () => t('home.lead') })
       <p class="mt-5 max-w-[58ch] text-lg text-muted">
         {{ $t('home.lead') }}
       </p>
-      <h2 class="mt-9 text-lg font-semibold">
-        {{ $t('scam.title') }}
-      </h2>
-      <p class="mt-1 max-w-[58ch] text-muted">
-        {{ $t('scam.text') }}
-      </p>
     </div>
 
     <section
-      class="ticket"
+      class="ticket lg:col-start-2 lg:row-span-2 lg:row-start-1"
       aria-labelledby="routes"
     >
       <h2
@@ -54,5 +49,32 @@ useSeoMeta({ title: () => t('home.title'), description: () => t('home.lead') })
         {{ $t('home.stub') }}
       </p>
     </section>
+
+    <div>
+      <h2 class="text-lg font-semibold">
+        {{ $t('home.more') }}
+      </h2>
+      <ul class="mt-1">
+        <li
+          v-for="tool in tools"
+          :key="tool"
+          class="border-b border-default py-2"
+        >
+          <NuxtLink
+            :to="localePath(`/${tool}`)"
+            class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+          >{{ $t(`${tool}.title`) }}</NuxtLink>
+          <p class="text-[15px] text-muted">
+            {{ $t(`home.tools.${tool}`) }}
+          </p>
+        </li>
+      </ul>
+      <h2 class="mt-9 text-lg font-semibold">
+        {{ $t('scam.title') }}
+      </h2>
+      <p class="mt-1 max-w-[58ch] text-muted">
+        {{ $t('scam.text') }}
+      </p>
+    </div>
   </div>
 </template>

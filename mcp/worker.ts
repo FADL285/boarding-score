@@ -38,7 +38,7 @@ function createServer(): McpServer {
   }, ({ route }) => answer({ inputs: z.toJSONSchema(routes[route].schema), sample: routes[route].sample, texts: routes[route].texts }))
 
   server.registerTool('calculate', {
-    description: 'Calculate points and check conditions as of today. Call describe_route first. Any answer left out takes its sample value and is listed under assumedAnswers, so ask the person about those.',
+    description: 'Calculate points and check conditions as of today. Call describe_route first. Any answer left out takes its sample value and is listed under assumedAnswers, so ask the person about those. A birth date left out is not listed: age is used alone, and birthdays get no calendar date.',
     inputSchema: z.strictObject({
       ...routeInput,
       answers: z.record(z.string(), z.unknown()),

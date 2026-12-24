@@ -19,13 +19,17 @@ export type Route = {
 }
 type Country = 'australia' | 'canada' | 'austria' | 'germany'
 
-/** For answers whose question on the page is not stored under the same name. */
+/** For answers whose question on the page is stored under another name, or does not say how to count. */
 const ownQuestions: Record<string, string> = {
   birthDate: 'Used in place of age when given. Prefer age, because a birth date is personal.',
-  overseasMonths: texts.australia.q.overseas,
-  australianMonths: texts.australia.q.australian,
-  level1Months: texts.australia.q.level1,
-  level2Months: texts.australia.q.level2,
+  overseasMonths: 'Months of skilled work outside Australia, 24 for two years.',
+  australianMonths: 'Months of skilled work in Australia, 24 for two years.',
+  level1Months: 'Months of the counted work at level 1, 24 for two years.',
+  level2Months: 'Months of the counted work at level 2, 24 for two years.',
+  halfYears: 'Half years of work experience, 4 for two years.',
+  foreignYears: 'Full years of skilled work outside Canada.',
+  canadianYears: 'Full years of skilled work in Canada.',
+  spouseCanadianYears: 'Full years of the partner\'s skilled work in Canada.',
   nomination: 'Nominated by a state, territory or province. For subclass 491, eligible family sponsorship counts too.',
   first: 'CLB levels in the first official language: speaking, listening, reading, writing. 3 means below 4.',
   second: 'CLB levels in the other official language: speaking, listening, reading, writing. Used only when secondTested is true.',
@@ -44,7 +48,7 @@ function schemaFor(country: Country, sample: object, { options, ranges }: Answer
         : Array.isArray(value)
           ? z.array(number).length(value.length)
           : typeof value === 'number' ? number : z.enum(options[key]!)
-    const question = [q[key] ?? extras?.[key] ?? ownQuestions[key], q[`${key}Note`]].filter(Boolean).join(' ')
+    const question = [ownQuestions[key] ?? q[key] ?? extras?.[key], q[`${key}Note`]].filter(Boolean).join(' ')
     return [key, field.describe(question).optional()] as const
   })
   return z.strictObject(Object.fromEntries(fields))

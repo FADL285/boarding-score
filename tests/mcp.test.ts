@@ -39,7 +39,11 @@ describe('MCP tools', () => {
   it.each(routeIds)('describes, calculates and sources %s', async (route) => {
     const { data } = await call('describe_route', { route })
     expect(Object.keys(data.inputs.properties)).toEqual(Object.keys(routes[route].sample))
-    for (const [key, input] of Object.entries<{ description?: string }>(data.inputs.properties)) expect(input.description, key).toBeTruthy()
+    for (const [key, input] of Object.entries<{ description?: string }>(data.inputs.properties)) {
+      expect(input.description, key).toBeTruthy()
+      if (/months/i.test(key)) expect(input.description, key).toMatch(/months/i)
+      if (/years/i.test(key)) expect(input.description, key).toMatch(/years/i)
+    }
     const result = await call('calculate', { route, answers: { age: 31 } })
     expect(result.data.assumedAnswers).not.toHaveProperty('age')
     expect(Object.keys(result.data.assumedAnswers).length).toBeGreaterThan(5)

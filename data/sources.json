@@ -399,9 +399,16 @@
     "official": true
   },
   {
+    "id": "us_fr_passport",
+    "title": "Diversity visa passport and fee rule, 91 FR 11891 (PDF)",
+    "publisher": "US Federal Register, 11 March 2026",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-03-11/pdf/2026-04737.pdf",
+    "official": true
+  },
+  {
     "id": "us_dv_orders",
     "title": "DV-2027 registration: court orders",
-    "publisher": "Immigration law firm article, updated 21 December 2026",
+    "publisher": "Immigration law firm article, updated 24 December 2026",
     "url": "https://immigrationvisaattorney.com/dv-2027-registration-court-order/",
     "official": false
   },

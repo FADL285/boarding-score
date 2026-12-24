@@ -236,6 +236,8 @@ export const dvSchema = z.strictObject({
   orders: z.array(z.strictObject({ id: z.string(), date, ...sourced })),
   entry: z.strictObject({
     fee: z.strictObject({ currency: z.string(), amount: z.number() }),
+    /** The day the passport rule took effect. */
+    passportFrom: date,
     visas: z.int(),
     /** The most visas one country can receive in a year, as a percentage. */
     countryShare: z.int(),

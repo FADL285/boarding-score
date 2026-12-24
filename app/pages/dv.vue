@@ -11,6 +11,7 @@ const state = computed(() => dvState(status, today.value))
 const rules = ['birth', 'school', 'passport', 'once', 'fee', 'after'] as const
 const numbers = computed(() => ({
   amount: money(status.entry.fee.amount, status.entry.fee.currency),
+  from: day(status.entry.passportFrom),
   visas: status.entry.visas.toLocaleString('en-GB'),
   share: status.entry.countryShare
 }))

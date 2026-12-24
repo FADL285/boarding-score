@@ -5,6 +5,15 @@
   "officialSite": "https://dvprogram.state.gov/",
   "orders": [
     {
+      "id": "second_pause",
+      "date": "2026-12-23",
+      "sources": [
+        "us_dv_orders"
+      ],
+      "sourceType": "secondary",
+      "lastVerified": "2026-12-24"
+    },
+    {
       "id": "paused",
       "date": "2026-12-18",
       "sources": [
@@ -42,9 +51,11 @@
       "currency": "USD",
       "amount": 1
     },
+    "passportFrom": "2026-04-10",
     "visas": 55000,
     "countryShare": 7,
     "sources": [
+      "us_fr_passport",
       "us_ina_203",
       "us_ina_201",
       "us_ina_202",

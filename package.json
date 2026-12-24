@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "nuxt generate && node scripts/og.mjs && node scripts/headers.mjs",
+    "build": "nuxt generate && node scripts/headers.mjs && node scripts/og.mjs",
     "build:mcp": "wrangler deploy --dry-run --config mcp/wrangler.jsonc --outdir .output/mcp",
     "dev": "nuxt dev",
     "preview": "wrangler pages dev",

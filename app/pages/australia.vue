@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useMounted } from '@vueuse/core'
+import { australiaRules } from '~~/lib/australia'
 import type { AustraliaAnswers } from '~~/lib/australia'
 import type { Factor } from '~~/lib/types'
 
@@ -184,6 +185,17 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
         </div>
       </div>
     </div>
+
+    <ExplainScore
+      class="mt-12"
+      country="australia"
+      :results="tests.map(({ version, assessment }) => ({ name: $t(`australia.version.${version.id}`), assessment }))"
+      :answers="answers"
+      :rules="australiaRules"
+      :today="today"
+      :checks="checks"
+      :raises="raises"
+    />
 
     <section class="mt-12">
       <h2 class="text-2xl font-semibold">

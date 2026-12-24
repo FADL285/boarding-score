@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
-const sections = ['answers', 'hosting', 'third'] as const
+const sections = ['answers', 'ai', 'hosting', 'third'] as const
 
 useSeoMeta({ title: () => t('privacy.title'), description: () => t('privacy.lead') })
 </script>

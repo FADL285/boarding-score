@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useEventListener } from '@vueuse/core'
 import { maxQuestion } from '~~/lib/ai'
 import { askBrowserModel, browserModelProblem, browserModelState } from '~~/lib/browser-model'
 import type { BrowserModelProblem } from '~~/lib/browser-model'
@@ -22,6 +23,12 @@ onMounted(async () => {
   state.value = await browserModelState()
 })
 onUnmounted(() => work.value?.abort())
+// Another tab deleted everything. A null key means that all storage was cleared.
+useEventListener('storage', ({ key }) => {
+  if (key !== deletedItem && key !== null) return
+  work.value?.abort()
+  question.value = asked.value = reply.value = ''
+})
 
 async function send(): Promise<void> {
   const text = question.value.trim()

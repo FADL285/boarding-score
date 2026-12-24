@@ -78,11 +78,28 @@ for (const [fails, message] of [['QuotaExceededError', 'too long for this model'
   })
 }
 
-test('the browser model is hidden in Arabic and on a device that cannot run it', async ({ page }) => {
+test('deleting everything in another tab stops the question and clears it', async ({ page, context }) => {
+  await pretend(page, { state: 'downloadable', waits: true })
+  await page.goto('/germany')
+  await area(page).getByLabel('Your question for this model').fill('What next?')
+  await area(page).getByRole('button', { name: 'Download the model and ask' }).click()
+  await expect(area(page).getByRole('button', { name: 'Stop' })).toBeVisible()
+
+  const other = await context.newPage()
+  await other.goto('/connect')
+  await other.getByRole('button', { name: 'Delete everything' }).click()
+  await expect(area(page).getByRole('button', { name: 'Stop' })).toBeHidden()
+  await expect(area(page).getByLabel('Your question for this model')).toHaveValue('')
+})
+
+test('the browser model is hidden in Arabic', async ({ page }) => {
   await pretend(page, { state: 'available' })
   await page.goto('/ar/canada')
   await expect(page.locator('[data-ask]')).toBeVisible()
   await expect(area(page)).toHaveCount(0)
+})
+
+test('the browser model is hidden on a device that cannot run it', async ({ page }) => {
   await pretend(page, { state: 'unavailable' })
   await page.goto('/canada')
   await expect(page.locator('[data-ask]')).toBeVisible()

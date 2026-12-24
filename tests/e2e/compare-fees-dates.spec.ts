@@ -85,3 +85,12 @@ test('lottery page gives the state and the official site', async ({ page }) => {
   await expect(page.locator('[data-state="closed"]')).toHaveText('Closed, with no known date')
   await expect(page.getByRole('link', { name: 'Open the official site' })).toHaveAttribute('href', 'https://dvprogram.state.gov/')
 })
+
+test('lottery page says who can enter, with the numbers from the data', async ({ page }) => {
+  await page.goto('/dv')
+  const rules = page.locator('section', { has: page.getByRole('heading', { name: 'Who can enter' }) })
+  await expect(rules).toContainText('USD 1')
+  await expect(rules).toContainText('at most 55,000 visas a year')
+  await expect(rules).toContainText('more than 7% of them')
+  await expect(rules).toContainText('Secondary')
+})

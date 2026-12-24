@@ -4,10 +4,16 @@ import { dvState } from '~~/lib/fees'
 import type { DvStatus } from '~~/lib/schemas'
 
 const { t } = useI18n()
-const { day } = useFormats()
+const { day, money } = useFormats()
 const today = useToday()
 const status = data as DvStatus
 const state = computed(() => dvState(status, today.value))
+const rules = ['birth', 'school', 'passport', 'once', 'fee', 'after'] as const
+const numbers = computed(() => ({
+  amount: money(status.entry.fee.amount, status.entry.fee.currency),
+  visas: status.entry.visas.toLocaleString('en-GB'),
+  share: status.entry.countryShare
+}))
 const date = computed(() => state.value === 'open' ? status.closes : status.opens)
 
 usePageMeta(() => t('dv.title'), () => t('dv.lead'))
@@ -53,31 +59,58 @@ usePageMeta(() => t('dv.title'), () => t('dv.lead'))
     </section>
     <section>
       <h2 class="text-2xl font-semibold">
-        {{ $t('dv.scam.title') }}
+        {{ $t('dv.entry.title') }}
       </h2>
-      <p class="mt-2 text-muted">
-        {{ $t(state === 'open' ? 'dv.scam.open' : 'dv.scam.text') }}
-      </p>
-    </section>
-    <section v-if="state === 'closed'">
-      <h2 class="text-2xl font-semibold">
-        {{ $t('dv.orders.title') }}
-      </h2>
-      <ul class="mt-1">
-        <li
-          v-for="order in status.orders"
-          :key="order.id"
+      <dl class="mt-1">
+        <div
+          v-for="rule in rules"
+          :key="rule"
           class="border-b border-default py-3"
         >
-          <time
-            :datetime="order.date"
-            class="font-semibold"
-          >{{ day(order.date) }}</time>
-          <p class="text-muted">
-            {{ $t(`dv.orders.${order.id}`) }}
-          </p>
-        </li>
-      </ul>
+          <dt class="font-semibold">
+            {{ $t(`dv.entry.${rule}.title`) }}
+          </dt>
+          <dd class="text-muted">
+            {{ $t(`dv.entry.${rule}.text`, numbers) }}
+          </dd>
+        </div>
+      </dl>
+      <p class="mt-3">
+        {{ $t('dv.entry.note') }}
+      </p>
+      <p class="mt-3 text-muted">
+        <SourceNote :value="status.entry" />
+      </p>
     </section>
+    <div class="space-y-8">
+      <section>
+        <h2 class="text-2xl font-semibold">
+          {{ $t('dv.scam.title') }}
+        </h2>
+        <p class="mt-2 text-muted">
+          {{ $t(state === 'open' ? 'dv.scam.open' : 'dv.scam.text') }}
+        </p>
+      </section>
+      <section v-if="state === 'closed'">
+        <h2 class="text-2xl font-semibold">
+          {{ $t('dv.orders.title') }}
+        </h2>
+        <ul class="mt-1">
+          <li
+            v-for="order in status.orders"
+            :key="order.id"
+            class="border-b border-default py-3"
+          >
+            <time
+              :datetime="order.date"
+              class="font-semibold"
+            >{{ day(order.date) }}</time>
+            <p class="text-muted">
+              {{ $t(`dv.orders.${order.id}`) }}
+            </p>
+          </li>
+        </ul>
+      </section>
+    </div>
   </div>
 </template>

@@ -18,8 +18,10 @@ const routes = computed(() => all
   .filter(route => filter.value === 'all' || route.jobOffer !== 'yes')
   .map(route => ({ ...route, pay: route.pay.filter(row => !row.until || row.until >= today.value) })))
 
-/** Routes without an amount of their own say what applies in its place. */
-const payText = (id: string): string => t(id === 'at-shortage' ? 'compare.pay.agreement' : id === 'de-oc' ? 'compare.pay.funds' : 'compare.pay.none')
+/** Routes without an amount of their own say what applies in its place. One whose amounts have all ended is waiting for a new one. */
+const payText = (id: string): string => t(all.find(route => route.id === id)!.pay.length
+  ? 'unconfirmed'
+  : id === 'at-shortage' ? 'compare.pay.agreement' : id === 'de-oc' ? 'compare.pay.funds' : 'compare.pay.none')
 const payRow = (row: ComparedRoute['pay'][number]): string => {
   const amount = row.amount === null ? t('unconfirmed') : t(`compare.pay.${row.period}`, { amount: money(row.amount, row.currency) })
   return row.from && row.from > today.value ? `${amount}, ${t('compare.pay.from', { date: day(row.from) })}` : amount

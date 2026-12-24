@@ -25,6 +25,13 @@ test('comparison drops an amount after its last day', async ({ page }) => {
   await expect(blueCard).not.toContainText('from 1 January')
 })
 
+test('comparison does not call a pay rule absent when its last amount has ended', async ({ page }) => {
+  await page.clock.setFixedTime('2028-01-02T12:00:00Z')
+  await page.goto('/compare')
+  await expect(page.locator('[data-route="nl-hsm"]')).toContainText('Not confirmed')
+  await expect(page.locator('[data-route="au-189"]')).toContainText('No set amount')
+})
+
 test('fees follow the family, survive a reload and can be deleted', async ({ page }) => {
   await page.goto('/fees')
   const total = page.locator('[data-total]')

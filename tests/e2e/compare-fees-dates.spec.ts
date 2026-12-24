@@ -72,6 +72,17 @@ test('fees follow the family, survive a reload and can be deleted', async ({ pag
   await expect(total).toContainText('AUD 6,135')
 })
 
+test('state nomination fees show on the nominated visas only', async ({ page }) => {
+  await page.goto('/fees')
+  const states = page.locator('[data-states]')
+  await expect(states).toBeHidden()
+  await page.getByRole('main').getByText('Australia 190', { exact: true }).click()
+  await expect(states.locator('dl > div', { hasText: 'Victoria' })).toContainText('AUD 180')
+  await expect(states.locator('dl > div', { hasText: 'Victoria' })).toContainText('AUD 60')
+  await expect(states.locator('dl > div', { hasText: 'New South Wales' })).toContainText('Not confirmed')
+  await expect(page.locator('[data-total]')).toContainText('AUD 6,140')
+})
+
 test('dates move from coming up to past', async ({ page }) => {
   await page.goto('/dates')
   const next = page.locator('[data-group="next"]')

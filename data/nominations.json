@@ -1,0 +1,82 @@
+[
+  {
+    "id": "vic",
+    "fee": 180,
+    "interest": 60,
+    "sources": [
+      "au_vic"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "wa",
+    "fee": 200,
+    "interest": null,
+    "sources": [
+      "au_wa"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "nt",
+    "fee": 300,
+    "interest": null,
+    "sources": [
+      "au_nt"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "act",
+    "fee": 325,
+    "interest": 25,
+    "sources": [
+      "au_act"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "tas",
+    "fee": 387,
+    "interest": null,
+    "sources": [
+      "au_tas"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "sa",
+    "fee": 394,
+    "interest": null,
+    "sources": [
+      "au_sa"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "qld",
+    "fee": 573,
+    "interest": null,
+    "sources": [
+      "au_qld"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "nsw",
+    "fee": null,
+    "interest": null,
+    "sources": [
+      "au_nsw"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  }
+]

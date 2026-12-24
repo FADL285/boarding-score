@@ -252,13 +252,6 @@
     "official": true
   },
   {
-    "id": "de_ceiling",
-    "title": "Social insurance ceilings for 2027, document 576/26",
-    "publisher": "German Bundesrat",
-    "url": "https://dserver.bundestag.de/brd/2026/0576-26.pdf",
-    "official": true
-  },
-  {
     "id": "nl_2026",
     "title": "Required amounts, income requirements",
     "publisher": "Immigration and Naturalisation Service, Netherlands",
@@ -385,13 +378,6 @@
     "official": false
   },
   {
-    "id": "dk_guide",
-    "title": "Work permit scheme 2027 guide",
-    "publisher": "DanishSteps",
-    "url": "https://danishsteps.dk/guides/work/new-work-permit-scheme-2027/",
-    "official": false
-  },
-  {
     "id": "acs_fees",
     "title": "Fees and payment",
     "publisher": "Australian Computer Society, assessing authority",
@@ -418,13 +404,6 @@
     "publisher": "US Federal Register, 11 March 2026",
     "url": "https://www.govinfo.gov/content/pkg/FR-2026-03-11/pdf/2026-04737.pdf",
     "official": true
-  },
-  {
-    "id": "us_dv_orders",
-    "title": "DV-2027 registration: court orders",
-    "publisher": "Immigration law firm article, updated 24 December 2026",
-    "url": "https://immigrationvisaattorney.com/dv-2027-registration-court-order/",
-    "official": false
   },
   {
     "id": "us_ina_203",
@@ -481,5 +460,138 @@
     "publisher": "Office of the Migration Agents Registration Authority, Australia",
     "url": "https://www.mara.gov.au/",
     "official": true
+  },
+  {
+    "id": "au_189",
+    "title": "Skilled Independent visa, subclass 189: documents",
+    "publisher": "Department of Home Affairs",
+    "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/skilled-independent-189/points-tested",
+    "official": true
+  },
+  {
+    "id": "au_190",
+    "title": "Skilled Nominated visa, subclass 190: documents",
+    "publisher": "Department of Home Affairs",
+    "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/skilled-nominated-190",
+    "official": true
+  },
+  {
+    "id": "au_491",
+    "title": "Skilled Work Regional visa, subclass 491: documents",
+    "publisher": "Department of Home Affairs",
+    "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/skilled-work-regional-provisional-491/application",
+    "official": true
+  },
+  {
+    "id": "au_wa",
+    "title": "State nominated migration program",
+    "publisher": "Government of Western Australia",
+    "url": "https://migration.wa.gov.au/our-services-support/state-nominated-migration-program",
+    "official": true
+  },
+  {
+    "id": "au_vic",
+    "title": "Skilled migration visa fees",
+    "publisher": "Victorian Government, Live in Melbourne",
+    "url": "https://liveinmelbourne.vic.gov.au/migrate/skilled-migration-visas/fees",
+    "official": true
+  },
+  {
+    "id": "au_nt",
+    "title": "Common questions about visa nominations",
+    "publisher": "Northern Territory Government",
+    "url": "https://australiasnorthernterritory.com.au/move/migrate-to-work/common-questions-for-nt-government-visa-nominations",
+    "official": true
+  },
+  {
+    "id": "au_act",
+    "title": "ACT Migration application fees",
+    "publisher": "ACT Government",
+    "url": "https://www.act.gov.au/migration/resources/act-migration-application-fees",
+    "official": true
+  },
+  {
+    "id": "au_tas",
+    "title": "Apply for nomination",
+    "publisher": "Migration Tasmania",
+    "url": "https://www.migration.tas.gov.au/skilled_migration/skilled-workers-and-graduates-living-in-Tasmania/how-to-apply/the_process2/apply_for_nomination_migration_tasmania",
+    "official": true
+  },
+  {
+    "id": "au_sa",
+    "title": "Skilled migrants: nomination fees",
+    "publisher": "Government of South Australia",
+    "url": "https://migration.sa.gov.au/before-applying/visa-options-and-pathways/skilled-migrants",
+    "official": true
+  },
+  {
+    "id": "au_qld",
+    "title": "Application fees",
+    "publisher": "Migration Queensland",
+    "url": "https://www.migration.qld.gov.au/nomination-process/application-process/application-fees",
+    "official": true
+  },
+  {
+    "id": "au_nsw",
+    "title": "Skilled Nominated visa, subclass 190",
+    "publisher": "NSW Government",
+    "url": "https://www.nsw.gov.au/visas-and-migration/skilled-visas/skilled-nominated-visa-subclass-190",
+    "official": true
+  },
+  {
+    "id": "ca_times",
+    "title": "Current processing times",
+    "publisher": "Immigration, Refugees and Citizenship Canada",
+    "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/check-processing-times.html",
+    "official": true
+  },
+  {
+    "id": "de_cairo",
+    "title": "Opportunity Card visa: documents (German)",
+    "publisher": "German Embassy Cairo",
+    "url": "https://kairo.diplo.de/eg-de/service/05-visaeinreise/2571790-2571790",
+    "official": true
+  },
+  {
+    "id": "de_bluecard_2027",
+    "title": "EU Blue Card minimum salaries for 2027, BAnz AT 22.12.2026 B2 (PDF)",
+    "publisher": "German Federal Ministry of the Interior",
+    "url": "https://www.bundesanzeiger.de/pub/publication/A27XnceQ8Ml0GZYYyQ9/content/A27XnceQ8Ml0GZYYyQ9/BAnz%20AT%2022.12.2026%20B2.pdf",
+    "official": true
+  },
+  {
+    "id": "dk_act",
+    "title": "Collective agreement scheme, act as adopted, LSV 16 (PDF)",
+    "publisher": "Danish legal information system, Retsinformation",
+    "url": "https://www.retsinformation.dk/api/pdf/257494",
+    "official": true
+  },
+  {
+    "id": "dk_bill",
+    "title": "Collective agreement scheme, bill with remarks, LSF 16 (PDF)",
+    "publisher": "Danish legal information system, Retsinformation",
+    "url": "https://www.retsinformation.dk/api/pdf/256840",
+    "official": true
+  },
+  {
+    "id": "us_kuznetsova_stay",
+    "title": "Kuznetsova v. Rubio, order of 18 December 2026 (PDF)",
+    "publisher": "US Court of Appeals for the Ninth Circuit, copy on CourtListener",
+    "url": "https://storage.courtlistener.com/recap/gov.uscourts.ca9.3c85d541-04ea-4bd2-832f-c62595239f28/gov.uscourts.ca9.3c85d541-04ea-4bd2-832f-c62595239f28.14.0.pdf",
+    "official": false
+  },
+  {
+    "id": "us_ivannikov",
+    "title": "Ivannikov v. Rubio, order of 17 December 2026 (PDF)",
+    "publisher": "US District Court, Central District of California, copy on CourtListener",
+    "url": "https://storage.courtlistener.com/recap/gov.uscourts.cacd.1045954/gov.uscourts.cacd.1045954.20.0.pdf",
+    "official": false
+  },
+  {
+    "id": "us_ivannikov_stay",
+    "title": "Ivannikov v. Rubio, order of 23 December 2026 (PDF)",
+    "publisher": "US Court of Appeals for the Ninth Circuit, copy on CourtListener",
+    "url": "https://storage.courtlistener.com/recap/gov.uscourts.ca9.410a9eb4-8d6d-47d2-88e0-c2c61bfa5179/gov.uscourts.ca9.410a9eb4-8d6d-47d2-88e0-c2c61bfa5179.12.0.pdf",
+    "official": false
   }
 ]

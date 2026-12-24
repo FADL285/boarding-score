@@ -65,10 +65,9 @@
     "date": "2027-01-01",
     "country": "germany",
     "sources": [
-      "de_18g",
-      "de_ceiling"
+      "de_bluecard_2027"
     ],
-    "sourceType": "derived",
+    "sourceType": "official",
     "lastVerified": "2026-12-24"
   },
   {
@@ -86,10 +85,10 @@
     "date": "2027-01-01",
     "country": "denmark",
     "sources": [
-      "dk_scheme"
+      "dk_act"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-23"
+    "lastVerified": "2026-12-24"
   },
   {
     "id": "dk_pay",

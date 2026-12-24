@@ -1082,6 +1082,21 @@
       "de_visa": "National visa",
       "de_visa_family": "Visas for your family",
       "de_permit": "Residence permit issued in Germany"
+    },
+    "byState": "Set by the state",
+    "atLeastState": "At least this much. The state that nominates you adds its own fee.",
+    "states": {
+      "title": "What each state charges to nominate you",
+      "text": "You pay this to the state or territory you apply to, for subclass 190 or 491. Amounts are before the 10% tax (GST), which usually applies when you pay from inside Australia. The fee pages of South Australia and Western Australia do not say whether their amount already includes it.",
+      "interest": "plus {amount} earlier, to register your interest",
+      "act": "Australian Capital Territory",
+      "nsw": "New South Wales",
+      "nt": "Northern Territory",
+      "qld": "Queensland",
+      "sa": "South Australia",
+      "tas": "Tasmania",
+      "vic": "Victoria",
+      "wa": "Western Australia"
     }
   },
   "dv": {
@@ -1102,7 +1117,7 @@
       "paused": "An appeals court paused an earlier order that would have opened registration by the end of December.",
       "deadline": "In a separate case, another court told the government to open registration within 30 days. That order is now paused.",
       "stay": "An appeals court paused an order that required registration to open by 1 November. That let registration stay closed during the appeal.",
-      "second_pause": "An appeals court paused this order too. While both pauses last, no court deadline to open registration applies."
+      "second_pause": "An appeals court paused this order too. While both pauses last, no court deadline to open registration applies. The last papers on whether the pauses continue are due on 12 January 2027."
     },
     "scam": {
       "title": "Lottery scams",
@@ -1205,7 +1220,7 @@
     },
     "dk-cas": {
       "name": "Collective Agreement Scheme",
-      "jobs": "Starts on 1 January 2027. The job is covered by a collective agreement and the employer is certified."
+      "jobs": "Starts on 1 January 2027. The job is covered by a collective agreement and the employer is certified. The countries are the ones in the bill. The minister publishes the binding list, and we have not found it yet."
     }
   },
   "explain": {

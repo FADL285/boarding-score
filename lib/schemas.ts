@@ -226,6 +226,9 @@ export const feesSchema = z.array(z.strictObject({
   ...sourced
 }))
 
+/** What a state charges to nominate someone, before GST. `interest` is charged earlier, to register interest. */
+export const nominationsSchema = z.array(z.strictObject({ id: z.string(), fee: money.nullable(), interest: money.nullable(), ...sourced }))
+
 export const timelineSchema = z.array(z.strictObject({ id: z.string(), date, country, ...sourced }))
 
 export const dvSchema = z.strictObject({

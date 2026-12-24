@@ -7,12 +7,13 @@ import draws from '../data/draws.json'
 import dv from '../data/dv.json'
 import fees from '../data/fees.json'
 import germany from '../data/germany.json'
+import nominations from '../data/nominations.json'
 import sources from '../data/sources.json'
 import timeline from '../data/timeline.json'
 import ar from '../i18n/locales/ar.json'
 import en from '../i18n/locales/en.json'
 import { addDays } from '../lib/core'
-import { australiaSchema, austriaSchema, canadaSchema, compareSchema, drawsSchema, dvSchema, feesSchema, germanySchema, sourcesSchema, timelineSchema } from '../lib/schemas'
+import { australiaSchema, austriaSchema, canadaSchema, compareSchema, drawsSchema, dvSchema, feesSchema, germanySchema, nominationsSchema, sourcesSchema, timelineSchema } from '../lib/schemas'
 
 type Sourced = { sources: string[], sourceType: string, lastVerified: string }
 
@@ -31,6 +32,7 @@ describe('rule data', () => {
     drawsSchema.parse(draws)
     compareSchema.parse(compare)
     feesSchema.parse(fees)
+    nominationsSchema.parse(nominations)
     timelineSchema.parse(timeline)
     dvSchema.parse(dv)
   })
@@ -38,7 +40,7 @@ describe('rule data', () => {
   it('names real sources, and calls a value official only when all of them are', () => {
     const known = new Map(sources.map(source => [source.id, source]))
     expect(known.size).toBe(sources.length)
-    const values = sourcedValues([australia, austria, canada, compare, draws, dv, fees, germany, timeline])
+    const values = sourcedValues([australia, austria, canada, compare, draws, dv, fees, germany, nominations, timeline])
     expect(values.length).toBeGreaterThan(5)
     for (const value of values) {
       for (const id of value.sources) {

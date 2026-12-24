@@ -28,8 +28,7 @@ jobs:
         if: startsWith(github.head_ref, 'data/')
         run: |
           git fetch --depth=1 origin "$BASE"
-          git diff --name-only FETCH_HEAD HEAD > "$RUNNER_TEMP/changed"
-          ! grep -v '^data/' "$RUNNER_TEMP/changed"
+          git diff --no-renames --stat --exit-code FETCH_HEAD HEAD -- . ':(exclude)data/'
         env:
           BASE: ${{ github.base_ref }}
       - run: pnpm lint

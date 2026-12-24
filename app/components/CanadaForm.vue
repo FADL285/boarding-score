@@ -43,7 +43,7 @@ const spouseStudy = field('spouseStudy')
 const familySize = field('familySize')
 const canWorkInCanada = field('canWorkInCanada')
 
-const known = computed(() => options('known', canadaOptions.known))
+const known = computed(() => canadaOptions.known.map(value => ({ value, label: t(`calc.known.${value}`) })))
 const other = computed(() => props.answers.language === 'english' ? 'french' : 'english')
 
 function setSavings(event: Event): void {

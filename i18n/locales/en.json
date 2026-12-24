@@ -13,8 +13,7 @@
     "title": "See your immigration points, and where each one comes from",
     "lead": "Points calculators for Australia, Canada, Austria and Germany. Every number links to its source and shows when it was last checked.",
     "routes": "Calculators",
-    "stub": "Australia and Canada are ready. The others open here when their rules have been checked against the official pages.",
-    "soon": "In progress"
+    "stub": "Each result is an estimate for planning. Only a government decides."
   },
   "routes": {
     "australia": {
@@ -118,7 +117,8 @@
       "range": "{points}, or up to {possible}",
       "cap": "{raw} before the shared limit of {cap}",
       "none": "Not counted",
-      "report": "Report a wrong number"
+      "report": "Report a wrong number",
+      "points": "Points"
     },
     "raise": {
       "title": "What would raise your score",
@@ -140,6 +140,20 @@
       "label": "Birth date",
       "error": "Enter a birth date in the past.",
       "note": "We then work out your age on each date. It stays in this browser."
+    },
+    "barcodeMark": "Each line is one point. The tall line marks the pass mark, {mark}.",
+    "upToAnswers": "Up to {possible} once your open answers are known",
+    "notNeeded": "No points needed",
+    "conditions": "Conditions we check",
+    "overall": {
+      "met": "All met",
+      "not_met": "Not all met",
+      "unknown": "Some still open"
+    },
+    "known": {
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "I am not sure"
     }
   },
   "australia": {
@@ -348,9 +362,8 @@
   },
   "canada": {
     "title": "Canada Express Entry calculator",
-    "lead": "Your ranking score (CRS) under the rules in force since 3\u00a0November\u00a02026, and which of the three federal programs you can enter through.",
+    "lead": "Your ranking score (CRS) under the rules in force since 3 November 2026, and which of the three federal programs you can enter through.",
     "short": "CRS",
-    "points": "Points",
     "ranking": "Ranking score (CRS)",
     "noMark": "Out of {max}. There is no pass mark: the score ranks you against other candidates.",
     "barcode": "Each line is about ten points.",
@@ -436,11 +449,6 @@
       "listening": "Listening",
       "reading": "Reading",
       "writing": "Writing"
-    },
-    "known": {
-      "yes": "Yes",
-      "no": "No",
-      "unknown": "I am not sure"
     },
     "teer": {
       "0-1": "TEER 0 or 1",
@@ -629,6 +637,277 @@
     "changed": {
       "title": "The rules changed on 3 November 2026",
       "text": "High-wage work and job offers now earn points, and an LMIA is no longer needed. Rounds before that date used the earlier scoring."
+    }
+  },
+  "austria": {
+    "title": "Austria Red-White-Red Card points calculator",
+    "lead": "Points for very highly qualified workers. You need 70 of 100, to come and look for work or to take a job you have been offered.",
+    "conditions": "What you need besides points",
+    "q": {
+      "route": "What are you applying for?",
+      "routeNote": "Both use the same points table. The visa lets you stay 6 months to look for work.",
+      "age": "Your age",
+      "degree": "Your highest qualification",
+      "degreeNote": "The programme must have a minimum length of 4 years.",
+      "salary": "Gross pay last year as a senior manager",
+      "salaryNote": "Counts only at a company listed on a stock exchange, or one the Austrian foreign trade office has reported on favourably.",
+      "extras": "Also true for you",
+      "halfYears": "Work experience",
+      "workNote": "Count only work that matches your qualification or your senior management position. Each half-year counts.",
+      "workInAustria": "I have worked in Austria for at least 6 months",
+      "language": "Your German or English, whichever is better",
+      "languageNote": "Levels above A2 give the same points as A2. The certificate must not be older than 5 years.",
+      "otherLanguages": "Other languages, at level B1 or higher",
+      "studies": "Studies in Austria",
+      "offer": "Do you have a job offer in Austria that matches your qualification?",
+      "offerNote": "It must be a specific offer from an employer.",
+      "pay": "Is the pay adequate for that job?",
+      "payNote": "The Austrian employment service (AMS) checks this.",
+      "general": "Do you meet the general conditions for a residence permit?",
+      "generalNote": "The official page explains them. This card does not ask for proof of accommodation or income.",
+      "accommodation": "Can you show accommodation in Austria?",
+      "accommodationNote": "It must be of the usual local standard.",
+      "insurance": "Do you have health insurance that covers all risks?",
+      "insuranceNote": "You must show proof when you apply.",
+      "livingCosts": "Can you show enough money to live on?",
+      "livingCostsNote": "The page we checked gives no amount. Ask the Austrian embassy or consulate."
+    },
+    "route": {
+      "card": "Red-White-Red Card, with a job offer",
+      "visa": "Job-seeker visa"
+    },
+    "degree": {
+      "none": "None of these",
+      "degree": "University degree",
+      "mint": "Degree in mathematics, informatics, natural sciences or technology",
+      "doctorate": "PhD or post-doctoral qualification"
+    },
+    "salary": {
+      "none": "Does not apply",
+      "50": "€50,000 to 60,000",
+      "60": "€60,000 to 70,000",
+      "70": "More than €70,000"
+    },
+    "extras": {
+      "research": "Research and innovation: patent applications or publications",
+      "awards": "Recognised prizes",
+      "french": "French",
+      "spanish": "Spanish",
+      "bosnian": "Bosnian, Croatian or Serbian"
+    },
+    "language": {
+      "none": "Below A1, or no certificate",
+      "a1": "A1",
+      "a2": "A2 or higher"
+    },
+    "studies": {
+      "none": "None",
+      "half": "Half of a degree programme",
+      "completed": "A completed diploma programme, or both a bachelor's and a master's"
+    },
+    "factor": {
+      "qualifications": "Qualifications and skills",
+      "degree": "Degree",
+      "salary": "Senior management pay",
+      "research": "Research and innovation",
+      "awards": "Prizes",
+      "work": "Work experience",
+      "work_total": "All half-years",
+      "work_austria": "6 months in Austria",
+      "language": "Languages",
+      "language_main": "German or English",
+      "french": "French",
+      "spanish": "Spanish",
+      "bosnian": "Bosnian, Croatian or Serbian",
+      "age": "Age",
+      "studies": "Studies in Austria"
+    },
+    "check": {
+      "points": {
+        "met": "You have {score} points. The minimum is {mark}.",
+        "not_met": "You have {score} points and need {mark}."
+      },
+      "offer": {
+        "met": "You have a matching job offer.",
+        "not_met": "The card needs a matching job offer. Without one, look at the job-seeker visa.",
+        "unknown": "Check that you have a job offer that matches your qualification."
+      },
+      "pay": {
+        "met": "The pay is adequate for the job.",
+        "not_met": "The pay must be adequate for the job.",
+        "unknown": "Check that the pay is adequate for the job."
+      },
+      "general": {
+        "met": "You meet the general conditions for a residence permit.",
+        "not_met": "You must meet the general conditions for a residence permit.",
+        "unknown": "Check the general conditions for a residence permit."
+      },
+      "accommodation": {
+        "met": "You can show accommodation in Austria.",
+        "not_met": "You must show accommodation in Austria.",
+        "unknown": "You must show accommodation in Austria."
+      },
+      "insurance": {
+        "met": "You have full health insurance.",
+        "not_met": "You need health insurance that covers all risks.",
+        "unknown": "Check that your health insurance covers all risks."
+      },
+      "livingCosts": {
+        "met": "You can show enough money to live on.",
+        "not_met": "You must show enough money to live on.",
+        "unknown": "Check how much money you must show."
+      }
+    },
+    "change": {
+      "degree": "Complete a university degree of at least 4 years",
+      "doctorate": "Complete a PhD",
+      "research": "Have patent applications or publications",
+      "awards": "Receive a recognised prize",
+      "work_total": "Work 1 more year in your field",
+      "work_austria": "Work in Austria for 6 months",
+      "language": "Reach A2 in German or English",
+      "french": "Reach B1 in French",
+      "spanish": "Reach B1 in Spanish",
+      "bosnian": "Reach B1 in Bosnian, Croatian or Serbian",
+      "studies": "Complete a degree in Austria"
+    },
+    "assumption": {
+      "age_on_date": "Your age is counted on {date}.",
+      "age_given": "We use the age you entered.",
+      "work_matches": "All the work you entered matches your qualification. Work before or during your studies may not count.",
+      "work_austria_added": "The 10 points for 6 months in Austria are added to the points for each half-year. The official page lists both but does not say how they combine.",
+      "authority_decides": "The Austrian employment service (AMS) decides the points."
+    },
+    "about": {
+      "title": "The visa and the card",
+      "text": "The visa lets you spend 6 months in Austria looking for work. Once you have a matching job offer, you apply for the Red-White-Red Card. If you already have an offer, apply for the card directly."
+    },
+    "next": {
+      "title": "What the card gives you",
+      "text": "It is usually issued for 24 months and tied to your employer. After 21 months of qualifying work you can apply for the Red-White-Red Card plus, which lets you work for any employer."
+    }
+  },
+  "germany": {
+    "title": "Germany Opportunity Card calculator",
+    "lead": "Whether you need points at all, and how many you have. The card lets you stay in Germany for up to a year to look for work.",
+    "conditions": "What you need",
+    "funds": "Living costs:",
+    "q": {
+      "qualification": "Your qualification",
+      "qualificationNote": "If it is German or fully recognised in Germany, you count as a skilled worker and need no points.",
+      "age": "Your age",
+      "german": "Your German",
+      "english": "Your English",
+      "experience": "Work related to your qualification",
+      "experienceNote": "Count only work after you qualified.",
+      "shortage": "Is your qualification in a shortage occupation?",
+      "shortageNote": "The law lists managers in production, IT and professional services, scientists and engineers, doctors, nurses and midwives, vets, other health professionals, teachers and IT specialists.",
+      "extras": "Also true for you",
+      "livingCosts": "Can you cover your living costs in Germany?",
+      "livingCostsNote": "Health insurance is part of this. You may work up to 20 hours a week on the card.",
+      "location": "Where will you apply from?"
+    },
+    "qualification": {
+      "recognised": "German, or fully recognised in Germany",
+      "partial": "Partly recognised, or measures needed first",
+      "degree": "Foreign degree, recognised by the state where I earned it",
+      "vocational": "Foreign vocational training of at least 2 years, recognised by that state",
+      "chamber": "Vocational qualification from a German chamber of commerce abroad",
+      "none": "None of these"
+    },
+    "german": {
+      "none": "Below A1",
+      "a1": "A1",
+      "a2": "A2",
+      "b1": "B1",
+      "b2": "B2 or higher"
+    },
+    "english": {
+      "below": "Below B2",
+      "b2": "B2",
+      "c1": "C1 or higher"
+    },
+    "experience": {
+      "none": "Less than 2 years",
+      "two": "At least 2 years in the last 5",
+      "five": "At least 5 years in the last 7"
+    },
+    "location": {
+      "abroad": "From outside Germany",
+      "permit": "In Germany, with a residence permit for study, training or work",
+      "other": "In Germany, with another status"
+    },
+    "extras": {
+      "stay": "I lived in Germany legally for at least 6 months without a break in the last 5 years",
+      "spouse": "My spouse or registered partner also qualifies for the card, applies at the same office and moves with me"
+    },
+    "factor": {
+      "partial_recognition": "Partial recognition",
+      "german": "German",
+      "english": "English at C1",
+      "experience": "Work experience",
+      "shortage": "Shortage occupation",
+      "age": "Age",
+      "stay": "Earlier stay in Germany",
+      "spouse": "Spouse who also qualifies"
+    },
+    "check": {
+      "skilled": {
+        "met": "You count as a skilled worker, so you need no points."
+      },
+      "qualification": {
+        "met": "You have an accepted qualification.",
+        "not_met": "You need a degree or at least 2 years of vocational training, recognised by the state where you earned it."
+      },
+      "language": {
+        "met": "You have German A1 or English B2.",
+        "not_met": "You need at least German A1 or English B2."
+      },
+      "points": {
+        "met": "You have {score} points. The minimum is {mark}.",
+        "not_met": "You have {score} points and need {mark}.",
+        "unknown": "You have {score} points and need {mark}. Your open answer could add more."
+      },
+      "living_costs": {
+        "met": "You can cover your living costs. The amount for {year} is €{amount} a month after tax.",
+        "not_met": "You must cover your living costs: €{amount} a month after tax in {year}.",
+        "unknown": "You must cover your living costs: €{amount} a month after tax in {year}."
+      },
+      "living_costs_unconfirmed": {
+        "met": "You can cover your living costs. The amount for {year} is not confirmed.",
+        "not_met": "You must cover your living costs. The amount for {year} is not confirmed.",
+        "unknown": "You must cover your living costs. The amount for {year} is not confirmed."
+      },
+      "permit": {
+        "met": "You hold a permit that lets you apply inside Germany.",
+        "not_met": "Inside Germany, you can apply only if you hold a permit for study, training or work."
+      }
+    },
+    "change": {
+      "german_a2": "Reach A2 in German",
+      "german_b1": "Reach B1 in German",
+      "german_b2": "Reach B2 in German",
+      "english_c1": "Reach C1 in English",
+      "experience_two": "Have 2 years of related work in the last 5",
+      "experience_five": "Have 5 years of related work in the last 7",
+      "partial_recognition": "Get a notice of partial recognition",
+      "stay": "Live in Germany legally for 6 months"
+    },
+    "assumption": {
+      "age_on_date": "Your age is counted on {date}. The law counts it on the day you apply.",
+      "age_given": "We use the age you entered.",
+      "age_boundary": "The law gives these points up to age {age}. We count the whole year you are {age}. How each office treats the months after that birthday is not confirmed.",
+      "experience_related": "All the work you entered is related to your qualification and came after it.",
+      "spouse_applies": "Your spouse meets every condition for the card too.",
+      "authority_decides": "The German mission or immigration office makes the decision."
+    },
+    "about": {
+      "title": "What the card allows",
+      "text": "You can work up to 20 hours a week while you look, and try out a job for up to two weeks. It does not let you stay for good by itself."
+    },
+    "next": {
+      "title": "After the first year",
+      "text": "You then need another permit. If you have an offer for qualified work and no other work permit fits, the card can be extended once, by up to 2 years."
     }
   }
 }

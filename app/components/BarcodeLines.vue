@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const props = defineProps<{ groups: number[], mark: number | null }>()
 const gap = 1
+/** Keeps a short score looking like a barcode instead of a few wide blocks. */
+const narrowest = 40
 
 /** One line per point, with a gap between factors. */
 const lines = computed(() => {
@@ -12,7 +14,7 @@ const lines = computed(() => {
 })
 const end = computed(() => (lines.value.at(-1) ?? -1) + 1)
 const markAt = computed(() => props.mark === null ? null : lines.value[props.mark - 1] ?? end.value + props.mark - lines.value.length)
-const width = computed(() => Math.max(end.value, (markAt.value ?? 0) + 1))
+const width = computed(() => Math.max(narrowest, end.value, (markAt.value ?? 0) + 1))
 </script>
 
 <template>

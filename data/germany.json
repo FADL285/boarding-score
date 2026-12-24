@@ -1,0 +1,69 @@
+{
+  "id": "de-oc",
+  "sources": [
+    "de_20a",
+    "de_20b",
+    "de_annex"
+  ],
+  "sourceType": "official",
+  "lastVerified": "2026-12-24",
+  "threshold": 6,
+  "points": {
+    "partialRecognition": 4,
+    "german": [
+      {
+        "level": "a2",
+        "points": 1
+      },
+      {
+        "level": "b1",
+        "points": 2
+      },
+      {
+        "level": "b2",
+        "points": 3
+      }
+    ],
+    "englishC1": 1,
+    "experience": [
+      {
+        "level": "two",
+        "points": 2
+      },
+      {
+        "level": "five",
+        "points": 3
+      }
+    ],
+    "shortage": 1,
+    "age": [
+      {
+        "max": 35,
+        "points": 2
+      },
+      {
+        "max": 40,
+        "points": 1
+      }
+    ],
+    "stay": 1,
+    "spouse": 1
+  },
+  "livingCosts": {
+    "sources": [
+      "de_oc"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-23",
+    "monthly": [
+      {
+        "year": 2026,
+        "amount": 1091
+      },
+      {
+        "year": 2027,
+        "amount": null
+      }
+    ]
+  }
+}

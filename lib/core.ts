@@ -1,4 +1,4 @@
-import type { Bounds, Check, Factor, Outcome, Threshold } from './types'
+import type { Bounds, Check, Factor, Message, Outcome, Threshold } from './types'
 
 export class DatesRefused extends Error {
   constructor(readonly code: 'invalid' | 'order' | 'no_rules') {
@@ -93,4 +93,33 @@ export function readAnswers<Answers extends object>(sample: Answers, { options, 
     if (valid) answers[key] = value
   }
   return answers as Answers
+}
+
+export function factor(id: string, sources: string[], points: number, extra: Partial<Factor> = {}): Factor {
+  return { id, compareKey: id, combine: 'sum', raw: points, points, possible: points, cap: null, unresolved: [], children: [], sources, ...extra }
+}
+
+export function capped(id: string, sources: string[], cap: number, children: Factor[]): Factor {
+  const raw = children.reduce((sum, child) => sum + child.points, 0)
+  const points = Math.min(raw, cap)
+  return factor(id, sources, points, { combine: 'capped_sum', raw, cap, possible: points, children })
+}
+
+export function sum(id: string, sources: string[], children: Factor[]): Factor {
+  return factor(id, sources, children.reduce((total, child) => total + child.points, 0), { children })
+}
+
+export const known = ['yes', 'no', 'unknown'] as const
+export type Known = typeof known[number]
+
+export function asked(answer: Known): Outcome {
+  return answer === 'yes' ? 'met' : answer === 'no' ? 'not_met' : 'unknown'
+}
+
+export function when(condition: boolean): Outcome {
+  return condition ? 'met' : 'not_met'
+}
+
+export function check(id: string, outcome: Outcome, sources: string[], params?: Message['params']): Check {
+  return { id, outcome, sources, reason: { id: `${id}.${outcome}`, params } }
 }

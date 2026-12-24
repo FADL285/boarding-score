@@ -148,6 +148,39 @@ export const drawsSchema = z.strictObject({
   }))
 })
 
+const byBand = z.array(z.strictObject({ level: z.string(), points }))
+
+export const austriaSchema = z.strictObject({
+  id: z.literal('at-vhq'),
+  ...sourced,
+  threshold: points,
+  maximum: points,
+  qualifications: z.strictObject({ max: points, degree: byBand, salary: z.array(z.strictObject({ band: z.enum(['50', '60', '70']), points })), research: points, awards: points }),
+  work: z.strictObject({ max: points, halfYear: points, inAustria: points }),
+  language: z.strictObject({ max: points, main: byBand, other: points }),
+  age: z.array(z.strictObject({ under: points, points })),
+  studies: byBand
+})
+
+export const germanySchema = z.strictObject({
+  id: z.literal('de-oc'),
+  ...sourced,
+  threshold: points,
+  points: z.strictObject({
+    partialRecognition: points,
+    german: byBand,
+    englishC1: points,
+    experience: byBand,
+    shortage: points,
+    age: z.array(z.strictObject({ max: points, points })),
+    stay: points,
+    spouse: points
+  }),
+  livingCosts: z.strictObject({ ...sourced, monthly: z.array(z.strictObject({ year: z.number().int(), amount: points.nullable() })) })
+})
+
+export type AustriaRules = z.infer<typeof austriaSchema>
+export type GermanyRules = z.infer<typeof germanySchema>
 export type CanadaRules = z.infer<typeof canadaSchema>
 export type Draws = z.infer<typeof drawsSchema>
 export type Source = z.infer<typeof sourcesSchema>[number]

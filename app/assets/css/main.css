@@ -80,6 +80,11 @@
     font-weight: 600;
     margin-block: 2rem .5rem;
   }
+
+  p + p, li + li { margin-top: .75rem; }
+  ul, ol { margin-block: .75rem; padding-inline-start: 1.4rem; }
+  ul { list-style: disc; }
+  ol { list-style: decimal; }
 }
 
 /* White paper with a notch on each side at the tear line. */

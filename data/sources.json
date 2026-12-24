@@ -334,5 +334,26 @@
     "publisher": "Immigration law firm article, updated 21 December 2026",
     "url": "https://immigrationvisaattorney.com/dv-2027-registration-court-order/",
     "official": false
+  },
+  {
+    "id": "ca_scams",
+    "title": "Online and telephone immigration scams",
+    "publisher": "Immigration, Refugees and Citizenship Canada",
+    "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/protect-fraud/internet-email-telephone.html",
+    "official": true
+  },
+  {
+    "id": "ca_representatives",
+    "title": "Find out if your representative is authorized",
+    "publisher": "Immigration, Refugees and Citizenship Canada",
+    "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigration-citizenship-representative/choose/authorized.html",
+    "official": true
+  },
+  {
+    "id": "au_agents",
+    "title": "Office of the Migration Agents Registration Authority",
+    "publisher": "Office of the Migration Agents Registration Authority, Australia",
+    "url": "https://www.mara.gov.au/",
+    "official": true
   }
 ]

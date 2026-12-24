@@ -24,7 +24,8 @@
       "compare": "Job offer, lowest pay and jobs covered, for fifteen routes",
       "dates": "What changes in the rules, and when",
       "fees": "Government charges for your family, and savings to show",
-      "dv": "Whether registration is open"
+      "dv": "Whether registration is open",
+      "guides": "How each points system works, in plain words"
     }
   },
   "routes": {
@@ -66,7 +67,7 @@
     },
     "licence": {
       "title": "Reuse",
-      "text": "The code is open source under the MIT licence. Official texts keep their own terms."
+      "text": "The code is open source under the MIT licence. Our data and guides are under CC BY 4.0. Official texts keep their own terms."
     }
   },
   "privacy": {
@@ -1263,5 +1264,36 @@
       "empty": "The model sent no answer. Try other words or another model.",
       "failed": "The company could not answer. Try again, or choose another model."
     }
+  },
+  "guides": {
+    "title": "Guides",
+    "lead": "How each points system works, and how to tell a real source from a false offer.",
+    "sources": "Sources",
+    "calculator": "Open the calculator",
+    "compare": "Compare routes",
+    "all": "All guides"
+  },
+  "sources": {
+    "title": "Sources and method",
+    "lead": "Every page our numbers come from, and how we use it.",
+    "read": {
+      "title": "How we read a rule",
+      "text": "We copy each number from the page or law that sets it, and keep the date we checked it. We prefer the text of the law. We use other publishers only when the official page does not open for us, and we label those numbers \"Secondary\"."
+    },
+    "unknown": {
+      "title": "When we do not know",
+      "text": "If a government has not published a value, we write \"Not confirmed\". The score then shows what you are sure to have and names the part that is still open."
+    },
+    "calculate": {
+      "title": "How we calculate",
+      "text": "The points are added on your device by the same code that our tests check against the official tables. The AI features explain a result. They never calculate it."
+    },
+    "update": {
+      "title": "How we update",
+      "text": "When a rule changes, we add a new version with its own start date. Someone checks each change against the official page before it goes live."
+    },
+    "list": "All sources",
+    "mistake": "Found a mistake? Report it on GitHub, with a link to the official page. Please leave out your own case details, because reports are public.",
+    "report": "Report a mistake"
   }
 }

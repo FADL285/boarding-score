@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const pages = ['/', '/australia', '/ar/australia', '/canada', '/ar/canada', '/austria', '/ar/austria', '/germany', '/ar/germany', '/compare', '/ar/compare', '/dates', '/ar/dates', '/fees', '/ar/fees', '/dv', '/ar/dv', '/connect', '/ar/connect', '/terms', '/privacy', '/ar', '/ar/terms', '/ar/privacy', '/nothing-here', '/ar/nothing-here']
+const pages = ['/', '/australia', '/ar/australia', '/canada', '/ar/canada', '/austria', '/ar/austria', '/germany', '/ar/germany', '/compare', '/ar/compare', '/dates', '/ar/dates', '/fees', '/ar/fees', '/dv', '/ar/dv', '/connect', '/ar/connect', '/guides', '/ar/guides', '/guides/australia', '/ar/guides/australia', '/guides/canada', '/ar/guides/canada', '/guides/austria', '/ar/guides/austria', '/guides/germany', '/ar/guides/germany', '/guides/sources-and-scams', '/ar/guides/sources-and-scams', '/sources', '/ar/sources', '/terms', '/privacy', '/ar', '/ar/terms', '/ar/privacy', '/nothing-here', '/ar/nothing-here']
 
 for (const path of pages) {
   test(`${path} works in both themes, loads nothing from outside and has no blocked script`, async ({ page }) => {
@@ -63,4 +63,18 @@ test('an injected inline script is blocked', async ({ page }) => {
     document.head.append(script)
   })
   expect(await page.evaluate(() => 'injected' in window)).toBe(false)
+})
+
+test('guides open from the home page, show the rule values and lead to the calculator', async ({ page }) => {
+  await page.goto('/ar')
+  await page.getByRole('link', { name: 'الأدلة' }).first().click()
+  await page.getByRole('link', { name: 'كيف يعمل نظام النقاط في أستراليا' }).click()
+  await expect(page.getByText('حد النجاح هو 65')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'حد النجاح: غير مؤكد' })).toBeVisible()
+  await page.getByRole('link', { name: 'افتح الحاسبة' }).click()
+  await expect(page).toHaveURL(/\/ar\/australia$/)
+})
+
+test('an unknown guide is a missing page', async ({ page }) => {
+  expect((await page.goto('/guides/nothing-here'))?.status()).toBe(404)
 })

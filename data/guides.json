@@ -85,6 +85,8 @@
   ],
   "canada": [
     {
+      "profileMonths": 12,
+      "applyDays": 60,
       "sources": [
         "ca_documents",
         "ca_language",

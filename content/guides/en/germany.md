@@ -36,11 +36,11 @@ You may work up to twenty hours a week on the card, and try out a job for up to 
 
 ## What you will have to prove
 
-Each condition above needs its own proof, so collect these early:
+What you need depends on your path, so collect what applies to you early:
 
 - Your qualification, and that the state where you earned it recognises it. If Germany has recognised it, fully or in part, you need that decision.
-- Your German or English level.
-- Your work after you qualified, with dates that show it falls inside the period that counts.
+- On the path with points, your German or English level.
+- If you claim points for work, your jobs after you qualified, with dates that show they fall inside the period that counts.
 - The money for your living costs.
 
 We could not read the official checklist. The German mission where you apply gives the full list, with its rules on forms and translations, so ask for it before you pay for anything.

@@ -90,6 +90,8 @@ function canadaValues(): Record<string, Value> {
     trades_speaking: programs.trades.minLanguage.speaking,
     trades_reading: programs.trades.minLanguage.reading,
     funds_one: funds.amounts[0]!,
+    profile_months: guideSources.canada[0]!.profileMonths,
+    apply_days: guideSources.canada[0]!.applyDays,
     round_number: round.number,
     round_date: round.date,
     round_invitations: round.invitations,

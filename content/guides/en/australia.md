@@ -51,7 +51,7 @@ Your points are only a claim until you prove them, so collect the proof before y
 - A suitable skills assessment for your occupation. Each occupation has its own assessing authority, with its own documents, fee and waiting time.
 - Your English test result.
 - Your degrees, and your work with dates and duties.
-- For partner points, your partner's own assessment and English result, or proof of citizenship or permanent residence.
+- For partner points, proof of what you claim: your partner's English result, their skills assessment if those points need it, or their citizenship or permanent residence.
 
 We could not read the Home Affairs site, so check its document list for your visa before you apply.
 

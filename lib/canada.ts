@@ -1,12 +1,12 @@
 import data from '../data/canada.json'
-import { DatesRefused, addUp, ageOn, all, any, best, birthday, compare, isDate, readAnswers } from './core'
+import { DatesRefused, addUp, ageOn, all, any, asked, best, birthday, capped, check, compare, factor, isDate, known, readAnswers, sum, when } from './core'
+import type { Known } from './core'
 import type { CanadaRules } from './schemas'
-import type { AgeChange, Assessment, Bounds, Check, Factor, Message, Outcome, PointsScore, Suggestion } from './types'
+import type { AgeChange, Assessment, Bounds, Check, Factor, Message, PointsScore, Suggestion } from './types'
 
 export const canadaRules = data as CanadaRules
 const { crs, programs, funds } = canadaRules
 
-const known = ['yes', 'no', 'unknown'] as const
 const credentials = ['none', 'secondary', 'one_year', 'two_years', 'bachelor', 'two_credentials', 'master', 'doctorate'] as const
 /** Percent of the median wage. A dot in these ids would break translation keys. */
 const highWage = ['none', '130', '150', '200'] as const
@@ -26,7 +26,6 @@ export const canadaOptions = {
 } as const
 
 type Options = typeof canadaOptions
-type Known = Options['known'][number]
 type Credential = Options['education'][number]
 /** CLB or NCLC levels for speaking, listening, reading and writing. 3 stands for anything below 4, and 10 for 10 or more. */
 export type Abilities = [number, number, number, number]
@@ -124,19 +123,6 @@ const answerRules = {
 
 export function readCanadaAnswers(stored: unknown): CanadaAnswers {
   return readAnswers(canadaSample, answerRules, stored)
-}
-
-const factor = (id: string, sources: string[], points: number, extra: Partial<Factor> = {}): Factor =>
-  ({ id, compareKey: id, combine: 'sum', raw: points, points, possible: points, cap: null, unresolved: [], children: [], sources, ...extra })
-
-function capped(id: string, sources: string[], cap: number, children: Factor[]): Factor {
-  const raw = children.reduce((sum, child) => sum + child.points, 0)
-  const points = Math.min(raw, cap)
-  return factor(id, sources, points, { combine: 'capped_sum', raw, cap, possible: points, children })
-}
-
-function sum(id: string, sources: string[], children: Factor[]): Factor {
-  return factor(id, sources, children.reduce((total, child) => total + child.points, 0), { children })
 }
 
 const least = (levels: Abilities): number => Math.min(...levels)
@@ -240,10 +226,6 @@ export function canadaFunds(answers: CanadaAnswers): { size: number, amount: num
 
 function eligibilityFor(answers: CanadaAnswers, grid: PointsScore): Check {
   const { worker, experience, trades } = programs
-  const check = (id: string, outcome: Outcome, sources: string[], params?: Message['params']): Check =>
-    ({ id, outcome, sources, reason: { id: `${id}.${outcome}`, params } })
-  const when = (condition: boolean): Outcome => condition ? 'met' : 'not_met'
-  const asked = (answer: Known): Outcome => answer === 'yes' ? 'met' : answer === 'no' ? 'not_met' : 'unknown'
 
   const general = [
     check('outside_quebec', asked(answers.outsideQuebec), worker.sources),

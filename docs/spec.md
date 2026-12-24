@@ -210,7 +210,7 @@ All tables are copied from the linked official pages when the data is written. T
 **Austria, Very Highly Qualified.** 70 of 100, following the [official table](https://www.migration.gv.at/en/types-of-immigration/permanent-immigration/very-highly-qualified-workers/).
 
 - Category limits: special qualifications 40, work 20, language 10, age 20, studies in Austria 10.
-- Includes senior salary, research, awards, 10 points for six months of work in Austria, and French, Spanish or Bosnian-Croatian-Serbian at B1. German or English above A2 counts as A2. Age bands are under 35, under 40 and under 45.
+- Includes senior salary, research, awards, 10 points for six months of work in Austria, and French, Spanish or Bosnian-Croatian-Serbian at B1. German or English above A2 counts as A2. The official page does not say whether the 10 points for work in Austria add to the half-year points; we add them, up to the limit of 20, and say so. Age bands are under 35, under 40 and under 45.
 - The job-seeker visa and the Red-White-Red Card are two routes that share one points table. The job-seeker visa also needs accommodation, insurance and living costs. The Red-White-Red Card also needs a matching job offer, adequate pay and the general residence conditions, with their published exceptions.
 
 **Germany, Opportunity Card.** Following sections [20a](https://www.gesetze-im-internet.de/aufenthg_2004/__20a.html) and [20b](https://www.gesetze-im-internet.de/aufenthg_2004/__20b.html) of the Residence Act and its annex.
@@ -220,7 +220,7 @@ All tables are copied from the linked official pages when the data is written. T
 - Otherwise: a state-recognised degree or vocational qualification of at least two years, or a qualifying one from a German chamber abroad, German A1 or English B2, and 6 points. A notice of partial recognition replaces the qualification condition.
 - Points: partial recognition 4; German A2 1, B1 2, B2 3; English C1 1; five years of related work after qualifying, in the last seven, 3, or else two in the last five 2; shortage occupation 1; age up to 35 2, up to 40 1; six months of continuous lawful stay in the last five years 1; spouse or registered partner who also qualifies, applies at the same office and moves together 1.
 - Someone already in Germany needs one of the residence titles listed in section 20a.
-- The law says "not older than 35" and "not older than 40". A reviewer reports that the Foreign Office visa handbook, page 187, ends each band on the birthday itself. That page is read by a person before the data is written; until then ages 35 and 40 carry an assumption.
+- The law says "not older than 35" and "not older than 40". A reviewer reports that the Foreign Office visa handbook, page 187, ends each band on the birthday itself. No one has read that page yet, so ages 35 and 40 carry an assumption on the page.
 
 ### Comparison, fees and timeline
 

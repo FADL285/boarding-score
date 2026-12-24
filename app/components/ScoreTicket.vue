@@ -5,7 +5,7 @@ defineOptions({ inheritAttrs: false })
 const props = defineProps<{
   to: string
   /** Shown in the slim bar and read out once changes settle. */
-  scores: { id: string, label: string, value: number }[]
+  scores: { id: string, label: string, value: number | string }[]
   /** Barcode lines per factor. */
   lines: number[]
   mark: number | null
@@ -40,11 +40,15 @@ const announced = refDebounced(computed(() => props.scores.map(({ label, value }
     </div>
     <slot />
     <BarcodeLines
+      v-if="lines.length"
       class="mt-5"
       :groups="lines"
       :mark="mark"
     />
-    <p class="mt-2 text-sm text-paper-dim">
+    <p
+      v-if="caption"
+      class="mt-2 text-sm text-paper-dim"
+    >
       {{ caption }}
     </p>
     <p class="ticket-stub flex items-center text-sm leading-snug">

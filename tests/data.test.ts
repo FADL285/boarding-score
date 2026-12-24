@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import australia from '../data/australia.json'
+import austria from '../data/austria.json'
 import canada from '../data/canada.json'
 import draws from '../data/draws.json'
+import germany from '../data/germany.json'
 import sources from '../data/sources.json'
 import { addDays } from '../lib/core'
-import { australiaSchema, canadaSchema, drawsSchema, sourcesSchema } from '../lib/schemas'
+import { australiaSchema, austriaSchema, canadaSchema, drawsSchema, germanySchema, sourcesSchema } from '../lib/schemas'
 
 type Sourced = { sources: string[], sourceType: string, lastVerified: string }
 
@@ -17,14 +19,16 @@ describe('rule data', () => {
   it('matches the schemas', () => {
     sourcesSchema.parse(sources)
     australiaSchema.parse(australia)
+    austriaSchema.parse(austria)
     canadaSchema.parse(canada)
+    germanySchema.parse(germany)
     drawsSchema.parse(draws)
   })
 
   it('names real sources, and calls a value official only when all of them are', () => {
     const known = new Map(sources.map(source => [source.id, source]))
     expect(known.size).toBe(sources.length)
-    const values = sourcedValues([australia, canada, draws])
+    const values = sourcedValues([australia, austria, canada, draws, germany])
     expect(values.length).toBeGreaterThan(5)
     for (const value of values) {
       for (const id of value.sources) {

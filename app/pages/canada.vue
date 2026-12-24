@@ -2,7 +2,7 @@
 import draws from '~~/data/draws.json'
 import { canadaRules } from '~~/lib/canada'
 import type { CanadaAnswers } from '~~/lib/canada'
-import type { Check, Factor } from '~~/lib/types'
+import type { Check } from '~~/lib/types'
 
 const { t } = useI18n()
 const { years, day, signed, amount } = useFormats()
@@ -45,7 +45,6 @@ const rules = { worker: canadaRules.programs.worker, experience: canadaRules.pro
 
 const reasonText = ({ id, params }: { id: string, params?: Record<string, string | number> }) =>
   t(`canada.check.${id}`, { ...params, ...(typeof params?.amount === 'number' ? { amount: amount(params.amount) } : {}) })
-const parts = (factor: Factor) => factor.children.filter(child => child.points > 0)
 
 const reportUrl = `https://github.com/FADL285/boarding-score/issues/new?title=${encodeURIComponent(`Wrong number: Canada, ${canadaRules.crs.id}`)}&body=${encodeURIComponent(`Rule and source: ${canadaRules.crs.id} (${canadaRules.crs.sources.join(', ')})\n\nWhich number is wrong, and what does the official page say?\n`)}`
 </script>
@@ -187,67 +186,12 @@ const reportUrl = `https://github.com/FADL285/boarding-score/issues/new?title=${
         <h2 class="text-2xl font-semibold">
           {{ $t('calc.points.title') }}
         </h2>
-        <table class="mt-4 w-full border-collapse tabular-nums">
-          <thead>
-            <tr class="border-b border-default text-[15px] text-muted">
-              <th
-                scope="col"
-                class="py-2 text-start font-medium"
-              >
-                {{ $t('calc.points.factor') }}
-              </th>
-              <th
-                scope="col"
-                class="py-2 ps-3 text-end font-medium"
-              >
-                {{ $t('canada.points') }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="factor in score.factors"
-              :key="factor.id"
-              class="border-b border-default align-top"
-            >
-              <th
-                scope="row"
-                class="py-3 text-start font-medium"
-              >
-                {{ $t(`canada.factor.${factor.id}`) }}
-                <span
-                  v-for="part in parts(factor)"
-                  :key="part.id"
-                  class="block text-sm font-normal text-muted"
-                >{{ $t(`canada.factor.${part.id}`) }}: {{ part.points }}</span>
-                <span
-                  v-if="factor.combine === 'highest' && parts(factor).length > 1"
-                  class="block text-sm font-normal text-muted"
-                >{{ $t('canada.highest') }}</span>
-                <span
-                  v-if="factor.cap !== null && factor.raw > factor.points"
-                  class="block text-sm font-normal text-muted"
-                >{{ $t('calc.points.cap', { raw: factor.raw, cap: factor.cap }) }}</span>
-              </th>
-              <td class="py-3 ps-3 text-end">
-                {{ factor.points }}
-              </td>
-            </tr>
-          </tbody>
-          <tfoot>
-            <tr class="font-bold">
-              <th
-                scope="row"
-                class="py-3 text-start"
-              >
-                {{ $t('calc.points.total') }}
-              </th>
-              <td class="py-3 ps-3 text-end">
-                {{ score.guaranteed }}
-              </td>
-            </tr>
-          </tfoot>
-        </table>
+        <PointsTable
+          class="mt-4"
+          country="canada"
+          :factors="score.factors"
+          :total="score.guaranteed"
+        />
         <p class="mt-3 text-muted">
           <SourceNote :value="canadaRules.crs" />
         </p>

@@ -1,0 +1,86 @@
+{
+  "id": "at-vhq",
+  "sources": [
+    "at_vhq"
+  ],
+  "sourceType": "official",
+  "lastVerified": "2026-12-24",
+  "threshold": 70,
+  "maximum": 100,
+  "qualifications": {
+    "max": 40,
+    "degree": [
+      {
+        "level": "degree",
+        "points": 20
+      },
+      {
+        "level": "mint",
+        "points": 30
+      },
+      {
+        "level": "doctorate",
+        "points": 40
+      }
+    ],
+    "salary": [
+      {
+        "band": "50",
+        "points": 20
+      },
+      {
+        "band": "60",
+        "points": 25
+      },
+      {
+        "band": "70",
+        "points": 30
+      }
+    ],
+    "research": 20,
+    "awards": 20
+  },
+  "work": {
+    "max": 20,
+    "halfYear": 1,
+    "inAustria": 10
+  },
+  "language": {
+    "max": 10,
+    "main": [
+      {
+        "level": "a1",
+        "points": 5
+      },
+      {
+        "level": "a2",
+        "points": 10
+      }
+    ],
+    "other": 5
+  },
+  "age": [
+    {
+      "under": 35,
+      "points": 20
+    },
+    {
+      "under": 40,
+      "points": 15
+    },
+    {
+      "under": 45,
+      "points": 10
+    }
+  ],
+  "studies": [
+    {
+      "level": "half",
+      "points": 5
+    },
+    {
+      "level": "completed",
+      "points": 10
+    }
+  ]
+}

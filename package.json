@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "nuxt generate && node scripts/headers.mjs",
+    "build": "nuxt generate && node scripts/og.mjs && node scripts/headers.mjs",
     "build:mcp": "wrangler deploy --dry-run --config mcp/wrangler.jsonc --outdir .output/mcp",
     "dev": "nuxt dev",
     "preview": "wrangler pages dev",
@@ -11,7 +11,9 @@
     "lint": "eslint .",
     "typecheck": "nuxt typecheck && tsc -p mcp",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:speed": "lhci autorun",
+    "data:due": "node scripts/due.mjs"
   },
   "dependencies": {
     "@fontsource-variable/alexandria": "^5.3.1",
@@ -28,6 +30,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "0.18.0",
     "@modelcontextprotocol/server": "2.6.0",
     "@nuxt/eslint": "^1.17.0",
     "@playwright/test": "^1.66.1",

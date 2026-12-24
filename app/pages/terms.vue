@@ -2,7 +2,7 @@
 const { t } = useI18n()
 const sections = ['advice', 'numbers', 'scams', 'licence'] as const
 
-useSeoMeta({ title: () => t('terms.title'), description: () => t('terms.lead') })
+usePageMeta(() => t('terms.title'), () => t('terms.lead'))
 </script>
 
 <template>

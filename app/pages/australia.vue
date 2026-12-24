@@ -12,7 +12,7 @@ const { today, isSaved, canUndo, answers, invite, trial, trials, invited, tests,
 /** A new form for each deletion, so a refused birth date goes too. */
 const deletions = ref(0)
 
-useSeoMeta({ title: () => t('australia.title'), description: () => t('australia.lead') })
+usePageMeta(() => t('australia.title'), () => t('australia.lead'))
 
 const first = computed(() => tests.value[0]!)
 const checked = computed(() => invited.value?.assessment ?? first.value.assessment)

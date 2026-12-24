@@ -14,7 +14,7 @@ const { state: family, isSaved, change, clear } = useSaved('family', familySampl
 const all = data as RouteFees[]
 const chosen = ref(all[0]!.id)
 
-useSeoMeta({ title: () => t('fees.title'), description: () => t('fees.lead') })
+usePageMeta(() => t('fees.title'), () => t('fees.lead'))
 
 const options = all.map(({ id }) => id)
 const names = computed(() => options.map(value => ({ value, label: `${t(`country.${countryOf(value)}`)}${value.startsWith('au-') ? ` ${value.slice(3)}` : ''}` })))

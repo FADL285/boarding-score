@@ -4,7 +4,7 @@ const localePath = useLocalePath()
 const tools = ['guides', 'compare', 'dates', 'fees', 'dv'] as const
 const routes = ['australia', 'canada', 'austria', 'germany'] as const
 
-useSeoMeta({ title: () => t('home.title'), description: () => t('home.lead') })
+usePageMeta(() => t('home.title'), () => t('home.lead'))
 </script>
 
 <template>
@@ -16,6 +16,7 @@ useSeoMeta({ title: () => t('home.title'), description: () => t('home.lead') })
       <p class="mt-5 max-w-[58ch] text-lg text-muted">
         {{ $t('home.lead') }}
       </p>
+      <OtherLanguage />
     </div>
 
     <section

@@ -18,7 +18,7 @@ const { day, signed, amount } = useFormats()
 /** A new form for each deletion, so a refused birth date goes too. */
 const deletions = ref(0)
 
-useSeoMeta({ title: () => t(`${props.country}.title`), description: () => t(`${props.country}.lead`) })
+usePageMeta(() => t(`${props.country}.title`), () => t(`${props.country}.lead`))
 
 const score = computed(() => props.assessment.score.mode === 'points' ? props.assessment.score : null)
 const scores = computed(() => [{ id: 'points', label: t('calc.points.points'), value: score.value?.guaranteed ?? t('calc.notNeeded') }])

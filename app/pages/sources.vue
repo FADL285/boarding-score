@@ -5,7 +5,7 @@ const { t } = useI18n()
 const sections = ['read', 'unknown', 'calculate', 'update'] as const
 const publishers = Object.entries(Object.groupBy(sources, source => source.publisher))
 
-useSeoMeta({ title: () => t('sources.title'), description: () => t('sources.lead') })
+usePageMeta(() => t('sources.title'), () => t('sources.lead'))
 </script>
 
 <template>

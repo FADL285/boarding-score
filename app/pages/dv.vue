@@ -10,7 +10,7 @@ const status = data as DvStatus
 const state = computed(() => dvState(status, today.value))
 const date = computed(() => state.value === 'open' ? status.closes : status.opens)
 
-useSeoMeta({ title: () => t('dv.title'), description: () => t('dv.lead') })
+usePageMeta(() => t('dv.title'), () => t('dv.lead'))
 </script>
 
 <template>

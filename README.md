@@ -31,8 +31,10 @@ The site opens at `http://localhost:3000`, with Arabic at `/ar`.
 | `pnpm build` | Build the static site into `.output/public` |
 | `pnpm preview` | Serve the build with Cloudflare Pages' local server |
 | `pnpm test:e2e` | Test the build in a browser |
+| `pnpm test:speed` | Measure six pages with Lighthouse |
+| `pnpm data:due` | List the sources, oldest check first. See [updating the data](docs/data-updates.md) |
 
-Run `pnpm build` before `pnpm preview` or `pnpm test:e2e`. The browser tests also need a one-time `pnpm exec playwright install chromium-headless-shell`.
+Run `pnpm build` before `pnpm preview` or `pnpm test:e2e`. The build draws a share image for each page in a real browser, so it needs a one-time `pnpm exec playwright install chromium-headless-shell`. To use an installed Chrome instead, put its path in `CHROME_PATH`. The speed test needs Chrome.
 
 ## MCP server
 

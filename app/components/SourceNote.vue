@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import allSources from '~~/data/sources.json'
+import { addDays } from '~~/lib/core'
 
 const props = defineProps<{ value: { sources: string[], sourceType: string, lastVerified: string } }>()
+const today = useToday()
+const isOld = computed(() => addDays(props.value.lastVerified, 90) < today.value)
 const links = computed(() => allSources.filter(source => props.value.sources.includes(source.id)))
 </script>
 
@@ -23,5 +26,6 @@ const links = computed(() => allSources.filter(source => props.value.sources.inc
     >
       <template #date><bdi dir="ltr">{{ value.lastVerified }}</bdi></template>
     </i18n-t>
+    <strong v-if="isOld">{{ $t('source.old') }}</strong>
   </span>
 </template>

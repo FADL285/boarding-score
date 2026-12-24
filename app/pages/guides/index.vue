@@ -10,7 +10,7 @@ const { data: guides } = await useAsyncData(`guides-${locale.value}`, () =>
     return { id, title, lead }
   })))
 
-useSeoMeta({ title: () => t('guides.title'), description: () => t('guides.lead') })
+usePageMeta(() => t('guides.title'), () => t('guides.lead'))
 </script>
 
 <template>

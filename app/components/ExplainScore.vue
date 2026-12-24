@@ -21,6 +21,7 @@ const props = defineProps<{
 const { t, locale } = useI18n()
 const { signed, amount, day } = useFormats()
 const ready = useMounted()
+const { browserModel } = useRuntimeConfig().public
 const listed = computed(() => new Intl.ListFormat(locale.value, { type: 'conjunction' }))
 
 function describe({ score }: Assessment<Answers>, index: number): string[] {
@@ -157,6 +158,12 @@ const apps = [
       <AskAi
         class="mt-8"
         :country="country"
+        :material="material"
+        :links="parts.sources.map(source => source.url)"
+      />
+      <AskBrowser
+        v-if="browserModel && locale === 'en'"
+        class="mt-8"
         :material="material"
         :links="parts.sources.map(source => source.url)"
       />

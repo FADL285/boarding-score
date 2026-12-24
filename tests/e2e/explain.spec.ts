@@ -1,6 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+// Some browsers offer their own model, which has its own form and tests.
+test.beforeEach(({ page }) => page.addInitScript(() => Reflect.deleteProperty(window, 'LanguageModel')))
+
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: '2026-12-24T12:00:00Z' })
 })

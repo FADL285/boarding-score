@@ -259,7 +259,7 @@ All tables are copied from the linked official pages when the data is written. T
 - One "Delete everything" control clears answers, keys, chats and pending sign-ins in every open tab. It first cancels requests in progress, so a late answer cannot restore a key, and a tab that comes back from the browser's cache checks for a deletion before showing anything. It states that it cannot delete what a provider already received or cancel a key there.
 - Visitor text, the assessment and instructions are sent as separate parts. The page asks the model to use only supplied numbers but does not claim that it will: replies are labelled unverified, and the ticket's figures sit beside them.
 - Replies render as paragraphs, lists, bold and links only. No HTML, images or previews. A link works only if it exactly matches a source in the assessment.
-- The browser model is offered in English only, hidden when unavailable, and downloaded only after a click that states the size.
+- The browser model is offered in English only, hidden when unavailable, and downloaded only after a click. Browsers do not reveal its size, so the page gives the free space Chrome asks for. A launch build leaves it out until `NUXT_PUBLIC_BROWSER_MODEL=true`, which waits for a test with a real model.
 
 ### MCP
 

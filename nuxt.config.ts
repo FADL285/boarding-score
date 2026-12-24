@@ -38,7 +38,7 @@ export default defineNuxtConfig({
   },
 
   // A launch build offers a company only after a real key has been tested from the public address. NUXT_PUBLIC_AI_PROVIDERS names them.
-  runtimeConfig: { public: { aiProviders: indexable ? '' : 'openrouter,openai,anthropic' } },
+  runtimeConfig: { public: { aiProviders: indexable ? '' : 'openrouter,openai,anthropic', browserModel: !indexable } },
 
   compatibilityDate: '2026-12-23',
 

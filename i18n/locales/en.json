@@ -87,7 +87,7 @@
     },
     "ai": {
       "title": "If you use an AI app",
-      "text": "Each calculator can prepare a text with your answers for an AI app. It stays on this page until you copy it. Once you paste it somewhere, that company's own privacy terms apply."
+      "text": "Each calculator can prepare a text with your answers for an AI app. It stays on this page until you copy it. Once you paste it somewhere, that company's own privacy terms apply. A model built into your browser answers on your device, and its answer disappears when you leave the page."
     },
     "mcp": {
       "title": "If you connect an AI app to our server",
@@ -1264,6 +1264,20 @@
       "slow": "The reply took more than 2 minutes, so we stopped waiting.",
       "empty": "The model sent no answer. Try other words or another model.",
       "failed": "The company could not answer. Try again, or choose another model."
+    }
+  },
+  "askBrowser": {
+    "title": "Ask the model in your browser",
+    "text": "Your browser has its own AI model. It is free, works in English only and runs on this device, so your question and answers are not sent anywhere. It is a small model and makes more mistakes than the large ones.",
+    "size": "The first question downloads the model. The browser does not tell us its size. Chrome asks for 22 GB of free space and says the model is much smaller than that. Use a connection without a data limit.",
+    "question": "Your question for this model",
+    "download": "Download the model and ask",
+    "downloading": "Downloading the model",
+    "problem": {
+      "long": "Your question and result are too long for this model. Ask something shorter.",
+      "empty": "The model gave no answer. Try other words.",
+      "download": "The download failed. Check your connection and free space, then try again.",
+      "failed": "The model could not answer. Try again."
     }
   },
   "guides": {

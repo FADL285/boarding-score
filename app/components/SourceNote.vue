@@ -7,13 +7,15 @@ const links = computed(() => allSources.filter(source => props.value.sources.inc
 
 <template>
   <SourceBadge :value="value">
-    <a
+    <ExternalLink
       v-for="link in links"
       :key="link.id"
       :href="link.url"
       lang="en"
       dir="ltr"
       class="inline-block py-1 underline underline-offset-4"
-    >{{ link.title }}</a>
+    >
+      {{ link.title }}
+    </ExternalLink>
   </SourceBadge>
 </template>

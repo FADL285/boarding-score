@@ -51,10 +51,12 @@ usePageMeta(() => t('dv.title'), () => t('dv.lead'))
         {{ $t('dv.checked') }}
       </p>
       <p class="ticket-stub flex items-center">
-        <a
+        <ExternalLink
           :href="status.officialSite"
           class="inline-flex min-h-11 items-center font-semibold underline decoration-accent-mark decoration-2 underline-offset-4"
-        >{{ $t('dv.site') }}</a>
+        >
+          {{ $t('dv.site') }}
+        </ExternalLink>
       </p>
     </section>
     <section>

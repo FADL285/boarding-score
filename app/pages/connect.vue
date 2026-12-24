@@ -180,12 +180,14 @@ usePageMeta(() => t('connect.title'), () => t('connect.lead'))
           >
             {{ $t('connect.keyNote', { company: company.name }) }}
           </p>
-          <a
+          <ExternalLink
             :href="company.keys"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex min-h-11 items-center underline underline-offset-4"
-          >{{ $t('connect.keyHelp', { company: company.name }) }}</a>
+          >
+            {{ $t('connect.keyHelp', { company: company.name }) }}
+          </ExternalLink>
           <div>
             <button
               type="submit"

@@ -146,10 +146,12 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
         <p class="mt-3 text-muted">
           <SourceNote :value="rules" />
         </p>
-        <a
+        <ExternalLink
           :href="reportUrl"
           class="mt-2 inline-flex min-h-11 items-center underline underline-offset-4"
-        >{{ $t('calc.points.report') }}</a>
+        >
+          {{ $t('calc.points.report') }}
+        </ExternalLink>
       </section>
 
       <section>

@@ -1,8 +1,18 @@
-# Boarding Score
+# <img src="public/favicon.svg" alt="" width="32" height="32"> Boarding Score
 
 Immigration points calculators for Australia, Canada, Austria and Germany, in English and Arabic. Your result is drawn as a boarding pass whose barcode has a line for each point.
 
-The site is in development. All four calculators work, along with the route comparison, rule dates, government fees and the status of the US lottery. Each result comes with a written explanation and a text you can copy into your own AI app. You can also connect your own OpenRouter, OpenAI or Anthropic account and ask on the page; the key stays in your browser. On a computer whose browser has a built-in model, the English site can ask that model instead. The MCP server is online too. A trial build is online at <https://boarding-score.pages.dev>, hidden from search engines. The [spec](docs/spec.md) describes the first version and the order it is being built in.
+**Open the site: <https://boarding-score.fadl.info>** ([Arabic](https://boarding-score.fadl.info/ar))
+
+## What is on the site
+
+- Four calculators. Each result shows where every point comes from and what could raise the score, with a written explanation you can copy into your own AI app.
+- A [comparison](https://boarding-score.fadl.info/compare) of work routes, including other European countries.
+- [Dates](https://boarding-score.fadl.info/dates) when rules change, and [government fees](https://boarding-score.fadl.info/fees) with the savings each route asks for.
+- The current status of the [US Diversity Visa lottery](https://boarding-score.fadl.info/dv) and who can enter.
+- [Guides](https://boarding-score.fadl.info/guides) to the documents, the steps and common scams.
+
+On a build that turns it on, you can also connect your own OpenRouter, OpenAI or Anthropic account and ask about your result; the key stays in your browser. The public site has this switched off for now. The [spec](docs/spec.md) describes the first version.
 
 > Boarding Score is not a government site and does not give licensed immigration advice. Nobody can sell you a guaranteed visa.
 

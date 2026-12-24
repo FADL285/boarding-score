@@ -26,10 +26,12 @@ usePageMeta(() => t('sources.title'), () => t('sources.lead'))
     <p class="mt-6">
       {{ $t('sources.mistake') }}
     </p>
-    <a
+    <ExternalLink
       href="https://github.com/FADL285/boarding-score/issues/new"
       class="inline-flex min-h-11 items-center underline underline-offset-4"
-    >{{ $t('sources.report') }}</a>
+    >
+      {{ $t('sources.report') }}
+    </ExternalLink>
     <h2>{{ $t('sources.list') }}</h2>
     <section
       v-for="[publisher, pages] in publishers"
@@ -40,17 +42,19 @@ usePageMeta(() => t('sources.title'), () => t('sources.lead'))
         <bdi lang="en">{{ publisher }}</bdi>
         <span class="rounded-sm border border-current px-1.5 text-sm">{{ $t(pages![0]!.official ? 'source.official' : 'source.secondary') }}</span>
       </h3>
-      <ul>
+      <ul class="list-none! ps-0!">
         <li
           v-for="page in pages"
           :key="page.id"
         >
-          <a
+          <ExternalLink
             :href="page.url"
             lang="en"
             dir="ltr"
             class="inline-block py-1 underline underline-offset-4"
-          >{{ page.title }}</a>
+          >
+            {{ page.title }}
+          </ExternalLink>
         </li>
       </ul>
     </section>

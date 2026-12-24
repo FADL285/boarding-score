@@ -12,7 +12,11 @@
   "footer": {
     "label": "About this site",
     "disclaimer": "Boarding Score is not a government site and does not give licensed immigration advice. Check every decision against the official page before you act on it.",
-    "source": "Source code"
+    "source": "Source code",
+    "copyright": "© 2026 Mohamed Fadl",
+    "credit": "Created by {site}",
+    "plan": "Plan",
+    "nav": "Footer"
   },
   "home": {
     "title": "See your immigration points, and where each one comes from",

@@ -31,6 +31,17 @@ for (const path of pages) {
   })
 }
 
+test('footer credits the author, and link icons come from this site', async ({ page, baseURL }) => {
+  await page.goto('/compare')
+  const credit = page.getByRole('contentinfo').getByRole('link', { name: 'fadl.info' })
+  await expect(credit).toHaveAttribute('href', 'https://fadl.info/')
+  await credit.scrollIntoViewIfNeeded()
+  await expect.poll(() => credit.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  const addresses = await page.locator('a img').evaluateAll(images => images.map(image => (image as HTMLImageElement).src))
+  expect(addresses.length).toBeGreaterThan(10)
+  for (const address of addresses) expect(address.startsWith(baseURL!), address).toBe(true)
+})
+
 test('home page sends each starting point to its page', async ({ page }) => {
   for (const [name, path] of [['I do not know which country fits me', '/compare'], ['I have a job offer in Europe, or I am looking for one', '/guides/job-offer-europe'], ['Someone promised me a visa or a job for money', '/guides/sources-and-scams']] as const) {
     await page.goto('/')

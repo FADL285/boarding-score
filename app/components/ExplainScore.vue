@@ -144,14 +144,16 @@ const apps = [
             {{ $t('explain.ask.paste') }}
           </p>
           <p class="flex flex-wrap gap-x-5">
-            <a
+            <ExternalLink
               v-for="app in apps"
               :key="app.name"
               :href="app.url"
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex min-h-11 items-center underline underline-offset-4"
-            >{{ app.name }}</a>
+            >
+              {{ app.name }}
+            </ExternalLink>
           </p>
         </template>
       </details>

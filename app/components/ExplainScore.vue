@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="Answers extends { age: number, birthDate: string | null }">
 import { useClipboard, useMounted } from '@vueuse/core'
 import sources from '~~/data/sources.json'
-import { promptParts, promptText } from '~~/lib/prompt'
+import { promptData, promptParts, promptText } from '~~/lib/prompt'
 import { allOf } from '~~/lib/core'
 import type { Assessment, Outcome } from '~~/lib/types'
 
@@ -57,14 +57,15 @@ const others = computed(() => {
 })
 
 const open = ref(false)
-const prompt = computed(() => promptText(
-  {
-    intro: t('explain.prompt.intro', { date: day(props.today) }), answers: t('explain.prompt.answers'), results: t('explain.prompt.results'),
-    rules: t('explain.prompt.rules'), sources: t('explain.prompt.sources'), question: t('explain.prompt.question')
-  },
-  official => t(official ? 'source.official' : 'source.secondary'),
-  promptParts(props.answers, props.results.map(result => result.assessment), props.rules, sources, props.today)
-))
+const titles = computed(() => ({
+  intro: t('explain.prompt.intro', { date: day(props.today) }), answers: t('explain.prompt.answers'), results: t('explain.prompt.results'),
+  rules: t('explain.prompt.rules'), sources: t('explain.prompt.sources'), question: t('explain.prompt.question')
+}))
+const badge = (official: boolean): string => t(official ? 'source.official' : 'source.secondary')
+const parts = computed(() => promptParts(props.answers, props.results.map(result => result.assessment), props.rules, sources, props.today))
+const prompt = computed(() => promptText(titles.value, badge, parts.value))
+/** Rebuilt for each question, so it always holds the answers on the page. */
+const material = () => ({ instructions: titles.value.intro, data: promptData(titles.value, badge, parts.value) })
 const { copy, copied } = useClipboard({ legacy: true, copiedDuring: 4000 })
 /** Home pages only. Answers never go in an address. */
 const apps = [
@@ -153,6 +154,12 @@ const apps = [
           </p>
         </template>
       </details>
+      <AskAi
+        class="mt-8"
+        :country="country"
+        :material="material"
+        :links="parts.sources.map(source => source.url)"
+      />
     </div>
   </section>
 </template>

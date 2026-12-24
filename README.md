@@ -2,7 +2,7 @@
 
 Immigration points calculators for Australia, Canada, Austria and Germany, in English and Arabic. Your result is drawn as a boarding pass whose barcode has a line for each point.
 
-The site is in development. All four calculators work, along with the route comparison, rule dates, government fees and the status of the US lottery. Each result comes with a written explanation and a text you can copy into your own AI app. The MCP server is ready to deploy, and the other AI options come next. There is no public address yet. The [spec](docs/spec.md) describes the first version and the order it is being built in.
+The site is in development. All four calculators work, along with the route comparison, rule dates, government fees and the status of the US lottery. Each result comes with a written explanation and a text you can copy into your own AI app. You can also connect your own OpenRouter, OpenAI or Anthropic account and ask on the page; the key stays in your browser. The MCP server is ready to deploy. A model that runs in the browser comes next. There is no public address yet. The [spec](docs/spec.md) describes the first version and the order it is being built in.
 
 > Boarding Score is not a government site and does not give licensed immigration advice. Nobody can sell you a guaranteed visa.
 

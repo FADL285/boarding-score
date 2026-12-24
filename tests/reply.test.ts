@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest'
+import { parseReply } from '../lib/reply'
+
+const source = 'https://www.canada.ca/en/page.html'
+const parse = (text: string) => parseReply(text, [source])
+
+describe('parseReply', () => {
+  it('reads paragraphs, bold, headings and both kinds of list', () => {
+    expect(parse('## Your **score**\nOne\ntwo **three**\n\n- a\n- **b**\n\n1. c\n2) d')).toMatchSnapshot()
+  })
+
+  it('links only to an exact source', () => {
+    expect(parse(`See [the rules](${source}).`)[0]).toEqual({ kind: 'paragraph', content: [{ kind: 'text', text: 'See ' }, { kind: 'link', text: 'the rules', url: source }, { kind: 'text', text: '.' }] })
+    expect(parse(`See ${source}.`)[0]).toMatchObject({ content: [{}, { kind: 'link', url: source }, { text: '.' }] })
+    for (const other of [`${source}?a=1`, `${source}/x`, 'https://www.canada.ca.evil.example/', 'javascript:alert(1)']) {
+      expect(JSON.stringify(parse(`[go](${other}) ${other}`))).not.toContain('"link"')
+    }
+  })
+
+  it('leaves HTML and images as text', () => {
+    const blocks = parse(`<img src=x onerror=alert(1)> ![x](https://evil.example/a.png) ![y](${source})`)
+    expect(blocks).toHaveLength(1)
+    expect(JSON.stringify(blocks)).not.toContain('"link"')
+    expect(JSON.stringify(blocks)).toContain('<img src=x')
+    expect(JSON.stringify(blocks)).toContain(`![y](${source})`)
+  })
+})

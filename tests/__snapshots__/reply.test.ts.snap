@@ -1,0 +1,72 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`parseReply > reads paragraphs, bold, headings and both kinds of list 1`] = `
+[
+  {
+    "content": [
+      {
+        "kind": "bold",
+        "text": "Your score",
+      },
+    ],
+    "kind": "paragraph",
+  },
+  {
+    "content": [
+      {
+        "kind": "text",
+        "text": "One",
+      },
+      {
+        "kind": "text",
+        "text": " ",
+      },
+      {
+        "kind": "text",
+        "text": "two ",
+      },
+      {
+        "kind": "bold",
+        "text": "three",
+      },
+    ],
+    "kind": "paragraph",
+  },
+  {
+    "items": [
+      [
+        {
+          "kind": "text",
+          "text": "a",
+        },
+      ],
+      [
+        {
+          "kind": "bold",
+          "text": "b",
+        },
+      ],
+    ],
+    "kind": "list",
+    "ordered": false,
+  },
+  {
+    "items": [
+      [
+        {
+          "kind": "text",
+          "text": "c",
+        },
+      ],
+      [
+        {
+          "kind": "text",
+          "text": "d",
+        },
+      ],
+    ],
+    "kind": "list",
+    "ordered": true,
+  },
+]
+`;

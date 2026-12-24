@@ -29,7 +29,7 @@ useSeoMeta({ title: () => guide.value?.title, description: () => guide.value?.le
       {{ guide.lead }}
     </p>
     <!-- Our own Markdown from content/guides, turned into HTML when the site is built. -->
-    <!-- eslint-disable-next-line vue/no-v-html -->
+    <!-- eslint-disable-next-line vue/no-v-html -- nosemgrep: robusta-vibe-vue-v-html -->
     <div v-html="guide.html" />
     <p class="mt-8 flex flex-wrap gap-x-6">
       <NuxtLink

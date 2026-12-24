@@ -34,6 +34,17 @@ You must show €{living_a} a month after tax in {year_a}. The amount for {year_
 
 You may work up to twenty hours a week on the card, and try out a job for up to two weeks.
 
+## What you will have to prove
+
+Each condition above needs its own proof, so collect these early:
+
+- Your qualification, and that the state where you earned it recognises it. If Germany has recognised it, fully or in part, you need that decision.
+- Your German or English level.
+- Your work after you qualified, with dates that show it falls inside the period that counts.
+- The money for your living costs.
+
+We could not read the official checklist. The German mission where you apply gives the full list, with its rules on forms and translations, so ask for it before you pay for anything.
+
 ## What the card does not do
 
 It is not permanent residence, and it is not a work permit for a full-time job. When you find a job you apply for a different permit. If you have an offer for qualified work and no other work permit fits, the card can be extended once, for up to two years.

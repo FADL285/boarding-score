@@ -165,7 +165,7 @@ function europeValues(): Record<string, Value> {
 
 export const guides: Record<GuideId, Guide> = {
   'australia': { values: australiaValues(), sources: [...australia.versions, australia.versions[0]!.passMark, australia.invitationDays, australia.ielts] },
-  'canada': { values: canadaValues(), sources: [canada.crs, ...Object.values(canada.programs), canada.funds, draws] },
+  'canada': { values: canadaValues(), sources: [canada.crs, ...Object.values(canada.programs), canada.funds, draws, ...guideSources.canada] },
   'austria': { values: austriaValues(), sources: [austria] },
   'germany': { values: germanyValues(), sources: [germany, germany.livingCosts] },
   'job-offer-europe': { values: europeValues(), sources: guideSources.europe },

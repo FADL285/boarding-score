@@ -41,6 +41,23 @@ A past round shows what was needed that day. It does not predict the next one. R
 
 The worker and trades programs ask for savings: CAD {funds_one} for one person, and more for a family. You are exempt if you are allowed to work in Canada and hold a valid job offer. The Canadian Experience Class does not ask for this.
 
+## Documents and steps
+
+Before you open a profile, prepare:
+
+- **Passport:** if it expires within six months of the day you apply, renew it first.
+- **Language results:** from a test Canada accepts, and less than two years old. They must still be valid on the day you apply for permanent residence.
+- **Assessment of foreign education:** less than five years old, both when you complete the profile and when you apply.
+- **Proof of work:** for every job you count.
+
+Then the steps run in this order:
+
+1. You fill in your profile. It expires after twelve months if you are not invited.
+2. If you are invited, you have sixty days to apply for permanent residence.
+3. You upload your documents and pay the fees. The system gives you your own list, which usually asks for police certificates and proof of funds. You also need a medical exam with a doctor Canada has approved.
+
+A document that is not in English or French needs a translation stamped by a certified translator, along with a scan of the original. Sixty days is short for police certificates from several countries, so find out early how each one issues them.
+
 ## Where to start
 
 Take the language test first. It affects whether you are eligible, your ranking and your combinations, and you can take it again.

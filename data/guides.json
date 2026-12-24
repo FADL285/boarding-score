@@ -82,5 +82,17 @@
       "sourceType": "secondary",
       "lastVerified": "2026-12-24"
     }
+  ],
+  "canada": [
+    {
+      "sources": [
+        "ca_documents",
+        "ca_language",
+        "ca_education",
+        "ca_apply"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-24"
+    }
   ]
 }

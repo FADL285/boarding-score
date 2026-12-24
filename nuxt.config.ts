@@ -37,10 +37,13 @@ export default defineNuxtConfig({
     }
   },
 
+  // A launch build offers a company only after a real key has been tested from the public address. NUXT_PUBLIC_AI_PROVIDERS names them.
+  runtimeConfig: { public: { aiProviders: indexable ? '' : 'openrouter,openai,anthropic' } },
+
   compatibilityDate: '2026-12-23',
 
   nitro: {
-    prerender: { crawlLinks: true, failOnError: true, routes: ['/', '/ar', '/404', '/ar/404'] }
+    prerender: { crawlLinks: true, failOnError: true, routes: ['/', '/ar', '/404', '/ar/404', '/openrouter'] }
   },
 
   eslint: {
@@ -69,5 +72,5 @@ export default defineNuxtConfig({
     clientBundle: { scan: true }
   },
 
-  sitemap: { zeroRuntime: true, exclude: ['/404', '/ar/404'] }
+  sitemap: { zeroRuntime: true, exclude: ['/404', '/ar/404', '/openrouter'] }
 })

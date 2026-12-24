@@ -82,7 +82,7 @@
     },
     "third": {
       "title": "Other companies",
-      "text": "Pages load nothing from other companies. Fonts and icons come from this site. Links to other sites open only when you choose them."
+      "text": "Pages load nothing from other companies. Fonts and icons come from this site. Links to other sites open only when you choose them, and an AI company is contacted only if you connect one."
     },
     "ai": {
       "title": "If you use an AI app",
@@ -91,6 +91,10 @@
     "mcp": {
       "title": "If you connect an AI app to our server",
       "text": "AI apps can send answers to our MCP server to calculate a score. The server uses them for that one calculation, and does not store or log them. Cloudflare handles the request and your IP address, which also limits how often one address can call. The AI app's own privacy terms apply too."
+    },
+    "key": {
+      "title": "If you connect an AI company",
+      "text": "Your key stays in your browser. It is forgotten when you close the page unless you choose to remember it. Your questions and result go straight from your browser to the company you chose, after you agree. OpenRouter passes them to the company that runs the model. Their own privacy terms apply."
     }
   },
   "missing": {
@@ -1184,6 +1188,80 @@
       "rules": "Rules used",
       "sources": "Sources",
       "question": "My question"
+    }
+  },
+  "connect": {
+    "title": "Connect your AI",
+    "lead": "Ask questions about your result with your own account at an AI company. You pay that company, and your key and questions never pass through our server.",
+    "none": "No AI company is available here yet. Each calculator still prepares a text that you can paste into any AI app.",
+    "company": "AI company",
+    "companyNote": "OpenRouter reaches models from many companies with one account, including free ones.",
+    "oauth": {
+      "title": "Sign in with OpenRouter",
+      "text": "You approve the connection on OpenRouter's site. We suggest a 5 dollar limit and a 30 day expiry, and you can change both there.",
+      "button": "Connect with OpenRouter"
+    },
+    "or": "Or paste a key",
+    "key": "{company} key",
+    "keyHelp": "Make a key at {company}",
+    "keyNote": "Set a spending limit at {company} before you paste it. We check the key only when you ask your first question.",
+    "use": "Use this key",
+    "problem": {
+      "shape": "This does not look like a complete key. Copy it again.",
+      "other": "This key belongs to another company. Choose that company first."
+    },
+    "remember": "Remember the key in this browser",
+    "rememberNote": "Leave this off on a shared device. Browser extensions, and anyone who uses this browser, could read a remembered key. When it is off, closing or reloading the page forgets the key.",
+    "connected": "Connected to {company}",
+    "kept": "The key is remembered in this browser.",
+    "unkept": "The key is only in this tab. Closing or reloading the page forgets it.",
+    "model": "Model",
+    "freeName": "Free models",
+    "free": "Free models are run by many hosts. They may be slow, and may keep what you send or train on it.",
+    "open": "Open a calculator and ask under your score:",
+    "disconnect": "Remove the key",
+    "finishing": "Finishing the connection…",
+    "signIn": {
+      "refused": "The sign-in was not completed, so nothing is connected. You can try again.",
+      "failed": "OpenRouter did not give us a key. Try again, or paste a key."
+    },
+    "erase": {
+      "title": "Delete everything",
+      "text": "This deletes your calculator answers, the key, the chats and any unfinished sign-in, in every open tab of this browser. It cannot delete what an AI company already received, and it does not cancel the key there. Do that on the company's site.",
+      "button": "Delete everything",
+      "done": "Everything on this device is deleted."
+    }
+  },
+  "askAi": {
+    "title": "Ask here with your own key",
+    "text": "Connect an account at an AI company to ask about this result on this page.",
+    "link": "Connect your AI",
+    "using": "{model} through {company}.",
+    "change": "Change",
+    "question": "Your question",
+    "send": "Send",
+    "waiting": "Waiting for the reply…",
+    "ready": "The reply is ready.",
+    "stop": "Stop",
+    "you": "You",
+    "reply": "AI reply, not verified",
+    "cut": "The reply stopped before its end.",
+    "trust": "If a reply disagrees with the figures on this page, trust the page and the official sources.",
+    "consent": {
+      "title": "Send this to {company}?",
+      "text": "Your question, this chat, your answers with your age, your result, the rules and their sources go from your browser to {company}. The text above shows everything except the question and the chat.",
+      "passes": "OpenRouter passes the message to a company that runs the model.",
+      "agree": "Agree and send",
+      "cancel": "Do not send"
+    },
+    "problem": {
+      "key": "The company refused the key. Check it, or make a new one.",
+      "credit": "The account has no credit left.",
+      "limit": "The account reached a limit or has no credit. Check it on the company's site, or try again later.",
+      "network": "The company could not be reached. Check your connection.",
+      "slow": "The reply took more than 2 minutes, so we stopped waiting.",
+      "empty": "The model sent no answer. Try other words or another model.",
+      "failed": "The company could not answer. Try again, or choose another model."
     }
   }
 }

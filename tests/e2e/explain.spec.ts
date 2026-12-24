@@ -48,8 +48,8 @@ for (const path of ['/australia', '/ar/canada', '/austria', '/ar/germany']) {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text)
     // The site's own files may still be loading ahead of a visit.
     const { origin } = new URL(page.url())
-    expect(requests.filter(url => !url.startsWith(`${origin}/_nuxt/`))).toEqual([])
-    for (const link of await section.getByRole('link').all()) expect(new URL((await link.getAttribute('href'))!)).toMatchObject({ pathname: '/', search: '', hash: '' })
+    expect(requests.filter(url => !url.startsWith(`${origin}/_nuxt/`) && !(url.startsWith(origin) && new URL(url).pathname.endsWith('/_payload.json')))).toEqual([])
+    for (const link of await section.locator('a[href^="https:"]').all()) expect(new URL((await link.getAttribute('href'))!)).toMatchObject({ pathname: '/', search: '', hash: '' })
     expect((await new AxeBuilder({ page }).include('[data-explain]').analyze()).violations).toEqual([])
   })
 }

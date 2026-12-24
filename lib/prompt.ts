@@ -42,14 +42,19 @@ export function promptParts<Answers extends { age: number, birthDate: string | n
   }
 }
 
-export function promptText(titles: Record<keyof PromptParts | 'intro' | 'question', string>, badge: (official: boolean) => string, parts: PromptParts): string {
+type Titles = Record<keyof PromptParts, string>
+
+/** The answers, result, rules and sources, without instructions or a question. */
+export function promptData(titles: Titles, badge: (official: boolean) => string, parts: PromptParts): string {
   const block = (title: string, data: object): string => `## ${title}\n${JSON.stringify(data)}`
   return [
-    titles.intro,
     block(titles.answers, parts.answers),
     block(titles.results, parts.results),
     block(titles.rules, parts.rules),
-    `## ${titles.sources}\n${parts.sources.map(({ id, title, url, official }) => `- ${id}: ${title}, ${url} (${badge(official)})`).join('\n')}`,
-    `## ${titles.question}\n`
+    `## ${titles.sources}\n${parts.sources.map(({ id, title, url, official }) => `- ${id}: ${title}, ${url} (${badge(official)})`).join('\n')}`
   ].join('\n\n')
+}
+
+export function promptText(titles: Titles & Record<'intro' | 'question', string>, badge: (official: boolean) => string, parts: PromptParts): string {
+  return [titles.intro, promptData(titles, badge, parts), `## ${titles.question}\n`].join('\n\n')
 }

@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 
 test('answers change the score, survive a reload and can be deleted', async ({ page }) => {
   await page.goto('/canada')
-  // 105 age, 120 education, 92 language, 25 combinations
+  // 105 age, 120 education, 92 language, 38 combinations
   await expect(score(page)).toHaveText('355')
   await choose(page, 'Do you have a valid Canadian job offer?', 'Yes, 1.5 times')
   await expect(score(page)).toHaveText('425')

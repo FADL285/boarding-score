@@ -196,7 +196,7 @@ All tables are copied from the linked official pages when the data is written. T
 **Canada, Express Entry.** CRS in force since [3 November 2026](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/crs-criteria.html), with or without an accompanying spouse. It is a ranking, so it has no pass mark.
 
 - An accompanying spouse who is a Canadian citizen or permanent resident is scored on the grid without a spouse. The family size for funds is counted separately.
-- Work history is entered as full years. The official pages do not say how overlapping jobs count, so the page asks to count that time once, and high-wage work is a separate question.
+- Work history is entered as full years. Overlapping full-time jobs count as one period, following section 15.1(5) of the [Ministerial Instructions](https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-application-management-system/current.html), and the page asks to count that time once. High-wage work is a separate question, because section 15.1(9) counts overlapping jobs separately there.
 - Labour market integration counts Canadian work (length plus high-wage occupation) or a high-wage job offer, whichever is higher, up to 140 with a spouse and 150 without. No LMIA is needed.
 - Section maximums: core 530 or 570, spouse 40, skill transferability 100, additional 600. The highest total is 1,270.
 - Also trades certificate and French as first language.

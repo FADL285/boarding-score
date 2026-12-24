@@ -19,7 +19,8 @@ export const canadaOptions = {
   canadianTeer: ['0-1', '2-3'],
   highWageWork: highWage,
   jobOffer: ['none', 'other', '130', '150', '200'],
-  canadianStudy: ['none', 'one_year', 'two_years', 'three_years'],
+  /** `graduate` is a master's or professional degree of under 2 years: full ranking points, but too short for the selection grid. */
+  canadianStudy: ['none', 'one_year', 'two_years', 'graduate', 'three_years'],
   spouseEducation: credentials,
   known
 } as const

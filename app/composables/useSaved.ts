@@ -16,27 +16,30 @@ export function useSaved<T extends object>(key: string, initial: T, read: (store
     }
   })
   const state = computed<T>(() => saved.value ?? initial)
-  const before = shallowRef<T | null>(null)
+  /** The stored answers before and after a trial. Any later change, even in another tab, ends the undo. */
+  const trial = shallowRef<{ before: string, after: string } | null>(null)
+  const canUndo = computed(() => trial.value !== null && JSON.stringify(saved.value) === trial.value.after)
 
   function change(patch: Partial<T>): void {
-    before.value = null
+    trial.value = null
     saved.value = { ...state.value, ...patch }
   }
   /** Like `change`, but can be undone until the next one. */
   function tryOut(patch: Partial<T>): void {
-    const current = state.value
+    const before = JSON.stringify(saved.value)
     change(patch)
-    before.value = current
+    trial.value = { before, after: JSON.stringify(saved.value) }
   }
   function undo(): void {
-    if (before.value) change(before.value)
+    if (trial.value && canUndo.value) saved.value = JSON.parse(trial.value.before) as T | null
+    trial.value = null
   }
   function clear(): void {
-    before.value = null
+    trial.value = null
     saved.value = null
   }
 
-  return { state, isSaved: computed(() => saved.value !== null), canUndo: computed(() => before.value !== null), change, tryOut, undo, clear }
+  return { state, isSaved: computed(() => saved.value !== null), canUndo, change, tryOut, undo, clear }
 }
 
 /** The visitor's local date. The page is built ahead of time, so it is corrected once the page runs. */

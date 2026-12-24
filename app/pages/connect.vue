@@ -13,6 +13,8 @@ const key = ref('')
 const remember = ref(false)
 const problem = ref<ReturnType<typeof keyProblem>>(null)
 const erased = ref(false)
+
+if (!enabled.length) useSeoMeta({ robots: 'noindex' })
 const heading = useTemplateRef('heading')
 const company = computed(() => providers[connection.value?.provider ?? picked.value])
 const model = computed({

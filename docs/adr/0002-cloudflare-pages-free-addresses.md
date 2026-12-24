@@ -1,6 +1,6 @@
 # 2. Cloudflare Pages on free addresses
 
-Date: 2026-12-24. Status: accepted. Changes where [ADR 1](0001-static-site-separate-mcp-worker.md) hosts its two parts.
+Date: 2026-12-24. Status: accepted. The site's address is replaced by [ADR 5](0005-own-subdomain.md). Changes where [ADR 1](0001-static-site-separate-mcp-worker.md) hosts its two parts.
 
 No domain will be bought. The site goes to Cloudflare Pages at `boarding-score.pages.dev`, if that name is still free when the project is created. The MCP server stays a separate Worker, at `boarding-score-mcp.<account>.workers.dev/mcp`.
 

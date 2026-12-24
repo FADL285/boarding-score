@@ -75,7 +75,7 @@
     "lead": "This site has no accounts, no advertising and no analytics scripts.",
     "answers": {
       "title": "On your device",
-      "text": "The site saves your calculator answers, your choice of theme and whether you closed the language note in your browser. They are not sent to us. The Delete my answers button on the calculator page removes the answers."
+      "text": "The site saves your calculator answers, your choice of theme and whether you closed the language note in your browser. The site does not send them to us. The Delete my answers button on the calculator page removes the answers."
     },
     "hosting": {
       "title": "Hosting",

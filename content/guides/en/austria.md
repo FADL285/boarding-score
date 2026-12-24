@@ -26,6 +26,16 @@ Age matters a lot. Turning {age_a} or {age_b} lowers your score, and other parts
 
 If you already have a matching offer, you can go straight to the card.
 
+## Documents to prepare
+
+For the job-seeker visa, the official page asks for:
+
+- A valid travel document, and a photo no older than six months.
+- Proof of accommodation, health insurance and money to live on.
+- Proof of each item you count: degree certificates, work certificates, and a language certificate no older than five years.
+
+Documents in other languages need a translation into German or English. You may also be asked for legalised versions, and those can take time, so check how your country issues them.
+
 ## If you fall short
 
 Austria has other cards with their own rules, including one for shortage occupations. Our comparison page covers it.

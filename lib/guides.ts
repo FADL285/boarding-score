@@ -90,6 +90,8 @@ function canadaValues(): Record<string, Value> {
     trades_speaking: programs.trades.minLanguage.speaking,
     trades_reading: programs.trades.minLanguage.reading,
     funds_one: funds.amounts[0]!,
+    profile_months: guideSources.canada[0]!.profileMonths,
+    apply_days: guideSources.canada[0]!.applyDays,
     round_number: round.number,
     round_date: round.date,
     round_invitations: round.invitations,
@@ -165,7 +167,7 @@ function europeValues(): Record<string, Value> {
 
 export const guides: Record<GuideId, Guide> = {
   'australia': { values: australiaValues(), sources: [...australia.versions, australia.versions[0]!.passMark, australia.invitationDays, australia.ielts] },
-  'canada': { values: canadaValues(), sources: [canada.crs, ...Object.values(canada.programs), canada.funds, draws] },
+  'canada': { values: canadaValues(), sources: [canada.crs, ...Object.values(canada.programs), canada.funds, draws, ...guideSources.canada] },
   'austria': { values: austriaValues(), sources: [austria] },
   'germany': { values: germanyValues(), sources: [germany, germany.livingCosts] },
   'job-offer-europe': { values: europeValues(), sources: guideSources.europe },

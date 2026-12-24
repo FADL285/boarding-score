@@ -44,6 +44,17 @@ The professional year and the bonus for specialist education disappear.
 
 The day you apply decides, not the day you are invited. An invitation in June gives you no right to the old test if you apply in July. Your age, English and work experience are counted on the day of the invitation.
 
+## What you will have to prove
+
+Your points are only a claim until you prove them, so collect the proof before you state them:
+
+- A suitable skills assessment for your occupation. Each occupation has its own assessing authority, with its own documents, fee and waiting time.
+- Your English test result.
+- Your degrees, and your work with dates and duties.
+- For partner points, proof of what you claim: your partner's English result, their skills assessment if those points need it, or their citizenship or permanent residence.
+
+We could not read the Home Affairs site, so check its document list for your visa before you apply.
+
 ## What to do now
 
 Compare your score in both tests. If the current one suits you better, count back from {now_until}: the skills assessment and the English test come first, and both take time.

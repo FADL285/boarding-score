@@ -84,6 +84,20 @@
     "official": true
   },
   {
+    "id": "ca_documents",
+    "title": "Express Entry: documents",
+    "publisher": "Immigration, Refugees and Citizenship Canada",
+    "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents.html",
+    "official": true
+  },
+  {
+    "id": "ca_apply",
+    "title": "Express Entry: apply for permanent residence",
+    "publisher": "Immigration, Refugees and Citizenship Canada",
+    "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/apply-permanent-residence.html",
+    "official": true
+  },
+  {
     "id": "ca_job_offer",
     "title": "Express Entry: Job offer",
     "publisher": "Immigration, Refugees and Citizenship Canada",

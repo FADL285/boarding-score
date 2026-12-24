@@ -1,6 +1,6 @@
 # Moving to Europe with a job offer
 
-In seven European countries, a job offer that meets the rules matters more than points. This guide covers what each route expects from you and your employer.
+In eight European countries, a job offer that meets the rules matters more than points. This guide covers what each route expects from you and your employer.
 
 ## What these routes share
 
@@ -13,7 +13,7 @@ In seven European countries, a job offer that meets the rules matters more than 
 
 - **You:** a degree that fits the job. For IT jobs, at least three years of relevant experience in the last seven can replace it.
 - **The offer:** at least six months. Shortage jobs and recent graduates have a lower pay threshold.
-- **Applying:** the law asks for a national visa, issued before you travel.
+- **Applying:** most people need a national visa, issued before they travel. Citizens of Australia, Canada, Israel, Japan, New Zealand, South Korea, the UK and the US can enter without one and apply in Germany within ninety days.
 - **Changing employer:** you do not need a new permit. In the first twelve months the immigration office can hold the change for thirty days and refuse it.
 - **Staying:** you can ask for permanent residence after twenty-seven months of work on the card with simple German, or after twenty-one months with sufficient German. You also need pension contributions for those months.
 
@@ -26,13 +26,13 @@ In seven European countries, a job offer that meets the rules matters more than 
 
 ## Netherlands: highly skilled migrant
 
-- **The employer:** must be recognised by the immigration service (IND). Check this before anything else, because no other employer can use this route.
+- **The employer:** must be recognised by the immigration service (IND). Check this before anything else. The exception is an employee with Turkish nationality, who does not need a recognised employer.
 - **Applying:** the employer applies for your entry visa and residence permit together. The IND decides within ninety days.
 - **Staying:** the permit follows your contract, for up to five years. If you lose the job you have a limited time to find another recognised employer.
 
 ## Ireland: Critical Skills permit
 
-- **You:** a job on the critical skills list with a relevant degree, or a job outside it with higher pay.
+- **You:** a job on the critical skills list with a relevant degree, or a job outside it with higher pay. Jobs on the official ineligible list are refused whatever the pay.
 - **The offer:** at least two years. In most cases at least half of the company's staff must be from the European Economic Area.
 - **Applying:** you or the employer can apply online, at least twelve weeks before the start date. After that you may still need an entry visa.
 - **Changing employer:** you are expected to stay with the first employer for nine months.

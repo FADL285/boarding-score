@@ -161,6 +161,13 @@
     "official": true
   },
   {
+    "id": "de_aufenthv_41",
+    "title": "Residence Ordinance, section 41",
+    "publisher": "German Federal Ministry of Justice",
+    "url": "https://www.gesetze-im-internet.de/aufenthv/__41.html",
+    "official": true
+  },
+  {
     "id": "de_oc",
     "title": "Opportunity Card requirements",
     "publisher": "German Federal Government, Make it in Germany",
@@ -259,10 +266,24 @@
     "official": true
   },
   {
+    "id": "nl_turkish",
+    "title": "Turkish citizens in the Netherlands",
+    "publisher": "Immigration and Naturalisation Service, Netherlands",
+    "url": "https://ind.nl/en/turkish-citizens-and-living-in-the-netherlands",
+    "official": true
+  },
+  {
     "id": "ie_csep",
     "title": "Critical Skills Employment Permit",
     "publisher": "Department of Enterprise, Tourism and Employment, Ireland",
     "url": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/",
+    "official": true
+  },
+  {
+    "id": "ie_ineligible",
+    "title": "Ineligible categories of employment",
+    "publisher": "Department of Enterprise, Tourism and Employment, Ireland",
+    "url": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/employment-permit-eligibility/ineligible-categories-of-employment/",
     "official": true
   },
   {

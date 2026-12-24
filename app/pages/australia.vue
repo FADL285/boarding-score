@@ -8,6 +8,9 @@ const ready = useMounted()
 const { years, day, signed } = useFormats()
 const { today, isSaved, canUndo, answers, invite, trial, trials, invited, tests, change, tryOut, undo, changeInvite, clear } = useAustralia()
 
+/** A new form for each deletion, so a refused birth date goes too. */
+const deletions = ref(0)
+
 useSeoMeta({ title: () => t('australia.title'), description: () => t('australia.lead') })
 
 const first = computed(() => tests.value[0]!)
@@ -61,11 +64,12 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
         :title="$t('australia.title')"
         :lead="$t('australia.lead')"
         :saved="isSaved"
-        @clear="clear"
+        @clear="clear(); deletions++"
       />
 
       <div class="order-3">
         <AustraliaForm
+          :key="deletions"
           :answers="answers"
           :today="today"
           @change="change"

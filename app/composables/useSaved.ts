@@ -18,7 +18,10 @@ export function useSaved<T extends object>(key: string, initial: T, read: (store
   const state = computed<T>(() => saved.value ?? initial)
   /** The stored answers before and after a trial. Any later change, even in another tab, ends the undo. */
   const trial = shallowRef<{ before: string, after: string } | null>(null)
-  const canUndo = computed(() => trial.value !== null && JSON.stringify(saved.value) === trial.value.after)
+  const canUndo = computed(() => trial.value !== null)
+  watch(saved, (value) => {
+    if (JSON.stringify(value) !== trial.value?.after) trial.value = null
+  }, { flush: 'sync' })
 
   function change(patch: Partial<T>): void {
     trial.value = null
@@ -31,7 +34,7 @@ export function useSaved<T extends object>(key: string, initial: T, read: (store
     trial.value = { before, after: JSON.stringify(saved.value) }
   }
   function undo(): void {
-    if (trial.value && canUndo.value) saved.value = JSON.parse(trial.value.before) as T | null
+    if (trial.value) saved.value = JSON.parse(trial.value.before) as T | null
     trial.value = null
   }
   function clear(): void {

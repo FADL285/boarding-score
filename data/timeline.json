@@ -1,0 +1,146 @@
+[
+  {
+    "id": "ca_fees",
+    "date": "2026-04-30",
+    "country": "canada",
+    "sources": [
+      "ca_fees_notice"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "sweden_pay",
+    "date": "2026-06-01",
+    "country": "sweden",
+    "sources": [
+      "se_salary"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "au_round",
+    "date": "2026-10-15",
+    "country": "australia",
+    "sources": [
+      "au_rounds"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-23"
+  },
+  {
+    "id": "ca_ranking",
+    "date": "2026-11-03",
+    "country": "canada",
+    "sources": [
+      "ca_crs"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "au_announced",
+    "date": "2026-12-15",
+    "country": "australia",
+    "sources": [
+      "au_reform",
+      "au_notice"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "au_technical",
+    "date": "2026-12-16",
+    "country": "australia",
+    "sources": [
+      "au_reform"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "de_pay",
+    "date": "2027-01-01",
+    "country": "germany",
+    "sources": [
+      "de_18g",
+      "de_ceiling"
+    ],
+    "sourceType": "derived",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "nl_pay",
+    "date": "2027-01-01",
+    "country": "netherlands",
+    "sources": [
+      "nl_2027"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "dk_scheme",
+    "date": "2027-01-01",
+    "country": "denmark",
+    "sources": [
+      "dk_scheme"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-23"
+  },
+  {
+    "id": "dk_pay",
+    "date": "2027-01-01",
+    "country": "denmark",
+    "sources": [
+      "dk_kpmg"
+    ],
+    "sourceType": "secondary",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "acs_fees",
+    "date": "2027-01-05",
+    "country": "australia",
+    "sources": [
+      "acs_fees"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-23"
+  },
+  {
+    "id": "au_interest",
+    "date": "2027-04-02",
+    "country": "australia",
+    "sources": [
+      "au_notice"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "au_last_day",
+    "date": "2027-06-30",
+    "country": "australia",
+    "sources": [
+      "au_reform",
+      "au_notice"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "au_new_test",
+    "date": "2027-07-01",
+    "country": "australia",
+    "sources": [
+      "au_reform",
+      "au_notice"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  }
+]

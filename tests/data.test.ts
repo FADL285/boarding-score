@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import australia from '../data/australia.json'
 import austria from '../data/austria.json'
+import compare from '../data/compare.json'
 import canada from '../data/canada.json'
 import draws from '../data/draws.json'
+import dv from '../data/dv.json'
+import fees from '../data/fees.json'
 import germany from '../data/germany.json'
 import sources from '../data/sources.json'
+import timeline from '../data/timeline.json'
 import { addDays } from '../lib/core'
-import { australiaSchema, austriaSchema, canadaSchema, drawsSchema, germanySchema, sourcesSchema } from '../lib/schemas'
+import { australiaSchema, austriaSchema, canadaSchema, compareSchema, drawsSchema, dvSchema, feesSchema, germanySchema, sourcesSchema, timelineSchema } from '../lib/schemas'
 
 type Sourced = { sources: string[], sourceType: string, lastVerified: string }
 
@@ -23,12 +27,16 @@ describe('rule data', () => {
     canadaSchema.parse(canada)
     germanySchema.parse(germany)
     drawsSchema.parse(draws)
+    compareSchema.parse(compare)
+    feesSchema.parse(fees)
+    timelineSchema.parse(timeline)
+    dvSchema.parse(dv)
   })
 
   it('names real sources, and calls a value official only when all of them are', () => {
     const known = new Map(sources.map(source => [source.id, source]))
     expect(known.size).toBe(sources.length)
-    const values = sourcedValues([australia, austria, canada, draws, germany])
+    const values = sourcedValues([australia, austria, canada, compare, draws, dv, fees, germany, timeline])
     expect(values.length).toBeGreaterThan(5)
     for (const value of values) {
       for (const id of value.sources) {
@@ -57,6 +65,25 @@ describe('rule data', () => {
         expect(band.min).toBeLessThanOrEqual(band.max)
         if (index) expect(band.min).toBe(age[index - 1]!.max + 1)
       })
+    }
+  })
+
+  it('keeps the formula of each calculated pay threshold, and the formula gives its amount', () => {
+    for (const row of compare.flatMap(route => route.pay)) {
+      expect('formula' in row).toBe(row.sourceType === 'derived')
+      if ('formula' in row) {
+        const [left, right] = String(row.formula).split(' * ').map(Number)
+        expect(left! * right!).toBeCloseTo(row.amount, 2)
+      }
+    }
+  })
+
+  it('shows one amount for each pay threshold on any day', () => {
+    for (const route of compare) {
+      for (const day of ['2026-12-24', '2027-01-01', '2027-07-01']) {
+        const ids = route.pay.filter(row => (!row.from || row.from <= day) && (!row.until || row.until >= day)).map(row => row.id)
+        expect(new Set(ids).size, `${route.id} ${day}`).toBe(ids.length)
+      }
     }
   })
 })

@@ -1,0 +1,173 @@
+[
+  {
+    "id": "au-189",
+    "currency": "AUD",
+    "charges": [
+      {
+        "id": "visa",
+        "main": 6135,
+        "partner": 3070,
+        "child": 1540,
+        "maximum": null
+      }
+    ],
+    "conditional": [
+      {
+        "id": "au_english",
+        "amount": 4885
+      }
+    ],
+    "sources": [
+      "au_charges"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "au-190",
+    "currency": "AUD",
+    "charges": [
+      {
+        "id": "visa",
+        "main": 6140,
+        "partner": 3070,
+        "child": 1535,
+        "maximum": null
+      },
+      {
+        "id": "au_nomination",
+        "main": null,
+        "partner": "none",
+        "child": "none",
+        "maximum": null
+      }
+    ],
+    "conditional": [
+      {
+        "id": "au_english",
+        "amount": 4885
+      }
+    ],
+    "sources": [
+      "au_charges"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "au-491",
+    "currency": "AUD",
+    "charges": [
+      {
+        "id": "visa",
+        "main": 6140,
+        "partner": 3070,
+        "child": 1535,
+        "maximum": null
+      },
+      {
+        "id": "au_nomination",
+        "main": null,
+        "partner": "none",
+        "child": "none",
+        "maximum": null
+      }
+    ],
+    "conditional": [
+      {
+        "id": "au_english",
+        "amount": 4890
+      }
+    ],
+    "sources": [
+      "au_charges"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "ca-ee",
+    "currency": "CAD",
+    "charges": [
+      {
+        "id": "ca_processing",
+        "main": 990,
+        "partner": 990,
+        "child": 270,
+        "maximum": null
+      },
+      {
+        "id": "ca_residence",
+        "main": 600,
+        "partner": 600,
+        "child": "none",
+        "maximum": null
+      },
+      {
+        "id": "ca_biometrics",
+        "main": 85,
+        "partner": 85,
+        "child": 85,
+        "maximum": 170
+      }
+    ],
+    "conditional": [],
+    "sources": [
+      "ca_fees",
+      "ca_fees_notice"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "at-vhq",
+    "currency": "EUR",
+    "charges": [
+      {
+        "id": "at_visa",
+        "main": 195,
+        "partner": null,
+        "child": null,
+        "maximum": null
+      },
+      {
+        "id": "at_card",
+        "main": 218,
+        "partner": null,
+        "child": null,
+        "maximum": null
+      }
+    ],
+    "conditional": [],
+    "sources": [
+      "at_vhq"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  },
+  {
+    "id": "de-oc",
+    "currency": "EUR",
+    "charges": [
+      {
+        "id": "de_visa",
+        "main": 75,
+        "partner": null,
+        "child": null,
+        "maximum": null
+      }
+    ],
+    "conditional": [
+      {
+        "id": "de_permit",
+        "amount": 100
+      }
+    ],
+    "sources": [
+      "de_visa_fee",
+      "de_permit_fee"
+    ],
+    "sourceType": "official",
+    "lastVerified": "2026-12-24"
+  }
+]

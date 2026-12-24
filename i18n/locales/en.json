@@ -25,7 +25,7 @@
       "dates": "What changes in the rules, and when",
       "fees": "Government charges for your family, and savings to show",
       "dv": "Whether registration is open",
-      "guides": "How each points system works, in plain words"
+      "guides": "Points systems, and moving to Europe with a job offer"
     }
   },
   "routes": {
@@ -1297,7 +1297,7 @@
   },
   "guides": {
     "title": "Guides",
-    "lead": "How each points system works, and how to tell a real source from a false offer.",
+    "lead": "How each points system works, moving to Europe with a job offer, and how to tell a real source from a false offer.",
     "sources": "Sources",
     "calculator": "Open the calculator",
     "compare": "Compare routes",

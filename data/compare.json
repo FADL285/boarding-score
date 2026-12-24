@@ -409,7 +409,7 @@
     "id": "se-wp",
     "country": "sweden",
     "jobOffer": "yes",
-    "language": null,
+    "language": "not_listed",
     "calculator": null,
     "points": null,
     "pay": [
@@ -441,7 +441,8 @@
       }
     ],
     "sources": [
-      "se_salary"
+      "se_salary",
+      "se_employee"
     ],
     "sourceType": "official",
     "lastVerified": "2026-12-24",

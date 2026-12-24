@@ -147,6 +147,20 @@
     "official": true
   },
   {
+    "id": "de_18c",
+    "title": "Residence Act, section 18c",
+    "publisher": "German Federal Ministry of Justice",
+    "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__18c.html",
+    "official": true
+  },
+  {
+    "id": "de_6",
+    "title": "Residence Act, section 6",
+    "publisher": "German Federal Ministry of Justice",
+    "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__6.html",
+    "official": true
+  },
+  {
     "id": "de_oc",
     "title": "Opportunity Card requirements",
     "publisher": "German Federal Government, Make it in Germany",
@@ -280,10 +294,38 @@
     "official": true
   },
   {
+    "id": "uk_overview",
+    "title": "Skilled Worker visa",
+    "publisher": "UK Home Office, GOV.UK",
+    "url": "https://www.gov.uk/skilled-worker-visa",
+    "official": true
+  },
+  {
+    "id": "uk_change",
+    "title": "Skilled Worker visa: change job or employer",
+    "publisher": "UK Home Office, GOV.UK",
+    "url": "https://www.gov.uk/skilled-worker-visa/update-your-visa-if-you-change-job-or-employer",
+    "official": true
+  },
+  {
     "id": "se_salary",
     "title": "Salary requirements for a work permit",
     "publisher": "Swedish Migration Agency",
     "url": "https://www.migrationsverket.se/en/word-explanations/salary-requirements-for-a-work-permit.html",
+    "official": true
+  },
+  {
+    "id": "se_employer",
+    "title": "Employing someone from outside the EU",
+    "publisher": "Swedish Migration Agency",
+    "url": "https://www.migrationsverket.se/en/employers/you-want-to-employ/employing-someone-from-outside-the-eu-eea/employment/employment.html",
+    "official": true
+  },
+  {
+    "id": "se_employee",
+    "title": "Work permit for employees",
+    "publisher": "Swedish Migration Agency",
+    "url": "https://www.migrationsverket.se/en/you-want-to-apply/work/employee-or-self-employed/employees.html",
     "official": true
   },
   {

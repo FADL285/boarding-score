@@ -33,7 +33,7 @@ usePageMeta(() => guide.value?.title ?? '', () => guide.value?.lead ?? '', 'arti
     <div v-html="guide.html" /> <!-- nosemgrep: robusta-vibe-vue-v-html -->
     <p class="mt-8 flex flex-wrap gap-x-6">
       <NuxtLink
-        v-if="id !== 'sources-and-scams'"
+        v-if="id !== 'sources-and-scams' && id !== 'job-offer-europe'"
         :to="localePath(`/${id}`)"
         class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
       >{{ $t('guides.calculator') }}</NuxtLink>

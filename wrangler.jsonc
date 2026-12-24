@@ -1,12 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Pages, on its free pages.dev address. Files only: with no Functions, no request can use the Workers quota.
   "name": "boarding-score",
   "compatibility_date": "2026-12-23",
-  // Files only. With no Worker script, no request can use the Workers quota.
-  "assets": {
-    "directory": ".output/public",
-    // Links, the sitemap and hreflang have no trailing slash.
-    "html_handling": "drop-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+  "pages_build_output_dir": ".output/public"
 }

@@ -29,7 +29,7 @@ The site opens at `http://localhost:3000`, with Arabic at `/ar`.
 | `pnpm typecheck` | Check types |
 | `pnpm test` | Run unit tests |
 | `pnpm build` | Build the static site into `.output/public` |
-| `pnpm preview` | Serve the build with Cloudflare's local server |
+| `pnpm preview` | Serve the build with Cloudflare Pages' local server |
 | `pnpm test:e2e` | Test the build in a browser |
 
 Run `pnpm build` before `pnpm preview` or `pnpm test:e2e`. The browser tests also need a one-time `pnpm exec playwright install chromium-headless-shell`.
@@ -42,11 +42,24 @@ Run `pnpm build` before `pnpm preview` or `pnpm test:e2e`. The browser tests als
 pnpm exec wrangler dev --config mcp/wrangler.jsonc --port 8799
 ```
 
-Then connect an MCP client to `http://localhost:8799/mcp`. `pnpm build:mcp` bundles it without deploying. It has no public address yet.
+Then connect an MCP client to `http://localhost:8799/mcp`. `pnpm build:mcp` bundles it without deploying.
 
 ## Built with
 
-It is built with Nuxt 4, Nuxt UI and Tailwind CSS, and deploys to Cloudflare as static files.
+It is built with Nuxt 4, Nuxt UI and Tailwind CSS, and deploys to Cloudflare Pages as static files.
+
+## Deploy
+
+No domain is needed: the site uses a free `pages.dev` address and the MCP server a free `workers.dev` one. Nothing is deployed yet.
+
+```sh
+pnpm exec wrangler pages project create boarding-score --production-branch main
+NUXT_PUBLIC_SITE_URL=https://boarding-score.pages.dev pnpm build
+pnpm exec wrangler pages deploy --branch main
+pnpm exec wrangler deploy --config mcp/wrangler.jsonc
+```
+
+Cloudflare changes the name if it is taken, so use the address it prints. Search engines stay out until a build also sets `NUXT_SITE_INDEXABLE=true`.
 
 ## Contributing
 

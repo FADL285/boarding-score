@@ -1,5 +1,5 @@
 // @env node
-// Finishes the static build: real 404 pages, and response headers with a hash for each inline script.
+// Finishes the static build: no fallback page, and response headers with a hash for each inline script.
 import { createHash } from 'node:crypto'
 import { globSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -7,10 +7,6 @@ import { join } from 'node:path'
 const out = '.output/public'
 const headerLineLimit = 2000
 
-for (const dir of ['', 'ar']) {
-  writeFileSync(join(out, dir, '404.html'), readFileSync(join(out, dir, '404/index.html')))
-  rmSync(join(out, dir, '404'), { recursive: true })
-}
 rmSync(join(out, '200.html'), { force: true })
 
 const hashes = new Set()

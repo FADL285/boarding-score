@@ -43,7 +43,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-23',
 
   nitro: {
-    prerender: { crawlLinks: true, failOnError: true, routes: ['/', '/ar', '/404', '/ar/404', '/openrouter'] }
+    // Pages adds a trailing slash to the address of a folder, and our links have none.
+    prerender: { autoSubfolderIndex: false, crawlLinks: true, failOnError: true, routes: ['/', '/ar', '/404', '/ar/404', '/openrouter'] }
   },
 
   eslint: {

@@ -19,6 +19,12 @@
     "lead": "Points calculators for Australia, Canada, Austria and Germany. Every number links to its source and shows when it was last checked.",
     "routes": "Calculators",
     "stub": "Each result is an estimate for planning. Only a government decides.",
+    "start": {
+      "title": "Not sure where to start?",
+      "country": "I do not know which country fits me",
+      "offer": "I have a job offer in Europe, or I am looking for one",
+      "money": "Someone promised me a visa or a job for money"
+    },
     "more": "Before you choose",
     "tools": {
       "compare": "Job offer, language, lowest pay and jobs covered, for fifteen routes",

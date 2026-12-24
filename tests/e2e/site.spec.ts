@@ -31,6 +31,14 @@ for (const path of pages) {
   })
 }
 
+test('home page sends each starting point to its page', async ({ page }) => {
+  for (const [name, path] of [['I do not know which country fits me', '/compare'], ['I have a job offer in Europe, or I am looking for one', '/guides/job-offer-europe'], ['Someone promised me a visa or a job for money', '/guides/sources-and-scams']] as const) {
+    await page.goto('/')
+    await page.getByRole('link', { name }).click()
+    await expect(page).toHaveURL(new RegExp(`${path}$`))
+  }
+})
+
 test('theme choice survives a reload, and undoing it follows the system again', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Switch to dark theme' }).click()

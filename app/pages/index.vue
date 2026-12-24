@@ -2,6 +2,11 @@
 const { t } = useI18n()
 const localePath = useLocalePath()
 const tools = ['guides', 'compare', 'dates', 'fees', 'dv'] as const
+const starts = [
+  { id: 'country', to: '/compare' },
+  { id: 'offer', to: '/guides/job-offer-europe' },
+  { id: 'money', to: '/guides/sources-and-scams' }
+] as const
 const routes = ['australia', 'canada', 'austria', 'germany'] as const
 
 usePageMeta(() => t('home.title'), () => t('home.lead'))
@@ -53,6 +58,21 @@ usePageMeta(() => t('home.title'), () => t('home.lead'))
 
     <div>
       <h2 class="text-lg font-semibold">
+        {{ $t('home.start.title') }}
+      </h2>
+      <ul class="mt-1">
+        <li
+          v-for="start in starts"
+          :key="start.id"
+          class="border-b border-default"
+        >
+          <NuxtLink
+            :to="localePath(start.to)"
+            class="flex min-h-12 items-center py-2 underline underline-offset-4"
+          >{{ $t(`home.start.${start.id}`) }}</NuxtLink>
+        </li>
+      </ul>
+      <h2 class="mt-9 text-lg font-semibold">
         {{ $t('home.more') }}
       </h2>
       <ul class="mt-1">

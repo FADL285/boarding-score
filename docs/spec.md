@@ -89,8 +89,8 @@ Calculators work for any occupation. Occupation examples, salary thresholds and 
 
 - Nuxt 4, Vue 3, strict TypeScript, Tailwind v4, Nuxt UI, `@nuxtjs/i18n`, the sitemap and robots modules, `motion-v` only where CSS is not enough, VueUse, Vitest, Playwright. pnpm with a lockfile. Check each tool's current official docs when adding it.
 - Guides are Markdown files in the repository, turned into static pages at build time. Nuxt Content is not used in v1: on Workers it expects a D1 database, and its static mode ships SQLite to the browser. Five guides do not justify either. This changes the round 4 choice; the writing workflow stays the same.
-- The site is built with `nuxt generate` and deployed as files only, with no Worker script. Prerender every page in both languages, the 404 page, the sitemap, payloads and the OAuth callback page.
-- The MCP endpoint is a separate small Worker mounted at `/mcp`, sharing the calculation module and data. No page, missing file or bot request can reach a Worker, so none can spend its quota or fail with it. A deployed check confirms this.
+- The site is built with `nuxt generate` and deployed to Cloudflare Pages as files only, on its free `pages.dev` address. No domain is bought. It has no Functions. Prerender every page in both languages, the 404 page, the sitemap, payloads and the OAuth callback page.
+- The MCP endpoint is a separate small Worker on a free `workers.dev` address, answering at `/mcp` and sharing the calculation module and data. No page, missing file or bot request can reach a Worker, so none can spend its quota or fail with it. A deployed check confirms this.
 - Cloudflare Workers Free. Measure `/mcp` against the 10 ms CPU limit. Move to Paid only on measured need: more than 100,000 Worker requests a day, or repeated CPU limit errors.
 - Open Graph images are PNG files made at build time in a real browser engine, because Arabic shaping must be correct.
 
@@ -263,7 +263,7 @@ All tables are copied from the linked official pages when the data is written. T
 
 ### MCP
 
-- Public, stateless and read-only at `/mcp`: list routes, describe a route's inputs, calculate as of today, and get rules with sources. An answer left out takes its sample value and is listed in the reply. A misspelled one is refused. No tool stores input, accepts a key or fetches an address.
+- Public, stateless and read-only at `/mcp` on its own `workers.dev` address: list routes, describe a route's inputs, calculate as of today, and get rules with sources. An answer left out takes its sample value and is listed in the reply. A misspelled one is refused. No tool stores input, accepts a key or fetches an address.
 - Requests over 16 KB are refused before parsing. Schemas are strict and bounded, and rule dates are limited to those we hold.
 - A missing `Origin` header is allowed for AI apps; an unknown browser origin gets 403.
 - The platform rate limit runs first, starting at 60 requests a minute per address and location. It is approximate.

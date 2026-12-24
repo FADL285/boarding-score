@@ -3,8 +3,8 @@
   "name": "boarding-score-mcp",
   "main": "worker.ts",
   "compatibility_date": "2026-12-23",
-  // No public address until the site has a domain. Then add its route: { "pattern": "<domain>/mcp", "zone_name": "<domain>" }
-  "workers_dev": false,
+  // Its free address is boarding-score-mcp.<account>.workers.dev/mcp.
+  "workers_dev": true,
   "preview_urls": false,
   // Tool arguments can hold personal answers, so nothing is logged.
   "observability": { "enabled": false },

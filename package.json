@@ -6,7 +6,7 @@
     "build": "nuxt generate && node scripts/headers.mjs",
     "build:mcp": "wrangler deploy --dry-run --config mcp/wrangler.jsonc --outdir .output/mcp",
     "dev": "nuxt dev",
-    "preview": "wrangler dev",
+    "preview": "wrangler pages dev",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
     "typecheck": "nuxt typecheck && tsc -p mcp",

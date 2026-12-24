@@ -122,13 +122,22 @@ const reportUrl = `https://github.com/FADL285/boarding-score/issues/new?title=${
       </div>
     </div>
 
+    <ExplainScore
+      class="mt-12"
+      country="canada"
+      :results="[{ assessment }]"
+      :answers="answers"
+      :rules="canadaRules"
+      :today="today"
+      :conditions="$t(`canada.overall.${assessment.outcome}`)"
+      :checks="[]"
+      :raises="raises"
+    />
+
     <section class="mt-12">
       <h2 class="text-2xl font-semibold">
         {{ $t('canada.programs.heading') }}
       </h2>
-      <p class="mt-1 max-w-[68ch] text-muted">
-        {{ $t(`canada.overall.${assessment.outcome}`) }}
-      </p>
       <div class="mt-5 grid gap-x-10 gap-y-8 lg:grid-cols-3">
         <section
           v-for="program in programs"

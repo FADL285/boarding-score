@@ -1,10 +1,11 @@
-<script setup lang="ts" generic="Answers">
+<script setup lang="ts" generic="Answers extends { age: number, birthDate: string | null }">
 import type { Assessment, PointsScore } from '~~/lib/types'
 
 const props = defineProps<{
   country: 'austria' | 'germany'
   rules: { id: string, sources: string[], sourceType: string, lastVerified: string, threshold: number }
   assessment: Assessment<Answers> & { score: PointsScore | { mode: 'not_needed' } }
+  answers: Answers
   today: string
   saved: boolean
   canUndo: boolean
@@ -118,6 +119,18 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
         </div>
       </div>
     </div>
+
+    <ExplainScore
+      class="mt-12"
+      :country="country"
+      :results="[{ assessment }]"
+      :answers="answers"
+      :rules="rules"
+      :today="today"
+      :conditions="$t(`explain.conditions.${assessment.outcome}`)"
+      :checks="checks"
+      :raises="raises"
+    />
 
     <div class="mt-12 grid gap-x-16 gap-y-12 lg:grid-cols-[1.12fr_1fr]">
       <section v-if="score">

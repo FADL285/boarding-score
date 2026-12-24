@@ -1,0 +1,44 @@
+import { ageOn } from './core'
+import type { Assessment } from './types'
+
+type Source = { id: string, title: string, url: string, official: boolean }
+type PromptParts = { answers: object, results: object[], rules: object, sources: Source[] }
+
+function sourceIds(value: unknown): string[] {
+  if (Array.isArray(value)) return value.flatMap(sourceIds)
+  if (!value || typeof value !== 'object') return []
+  return Object.entries(value).flatMap(([key, item]) => key === 'sources' ? item as string[] : sourceIds(item))
+}
+
+/** Kept out because they only help the page, or are listed once under the sources. */
+const pageOnly = ['sources', 'compareKey']
+const trimmed = (value: object): object => JSON.parse(JSON.stringify(value, (key, item) =>
+  pageOnly.includes(key) || (Array.isArray(item) && !item.length) ? undefined : item))
+
+/** What the prepared prompt holds. A birth date, or a birthday that would give it away, becomes an age. */
+export function promptParts<Answers extends { age: number, birthDate: string | null }>(
+  answers: Answers, assessments: Assessment<Answers>[], rules: object, allSources: Source[], today: string
+): PromptParts {
+  const { birthDate, ...rest } = answers
+  const used = new Set(sourceIds(rules))
+  return {
+    answers: birthDate ? { ...rest, age: ageOn(birthDate, today) } : rest,
+    results: assessments.map(({ ageChanges, ...result }) => trimmed({
+      ...result, ageChanges: ageChanges.items.map(({ date: _, ...item }) => item)
+    })),
+    rules,
+    sources: allSources.filter(source => used.has(source.id))
+  }
+}
+
+export function promptText(titles: Record<keyof PromptParts | 'intro' | 'question', string>, badge: (official: boolean) => string, parts: PromptParts): string {
+  const block = (title: string, data: object): string => `## ${title}\n${JSON.stringify(data)}`
+  return [
+    titles.intro,
+    block(titles.answers, parts.answers),
+    block(titles.results, parts.results),
+    block(titles.rules, parts.rules),
+    `## ${titles.sources}\n${parts.sources.map(({ id, title, url, official }) => `- ${id}: ${title}, ${url} (${badge(official)})`).join('\n')}`,
+    `## ${titles.question}\n`
+  ].join('\n\n')
+}

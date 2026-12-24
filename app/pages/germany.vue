@@ -10,6 +10,7 @@ const { today, isSaved, canUndo, answers, assessment, change, tryOut, undo, clea
     country="germany"
     :rules="germanyRules"
     :assessment="assessment"
+    :answers="answers"
     :today="today"
     :saved="isSaved"
     :can-undo="canUndo"

@@ -263,7 +263,7 @@ All tables are copied from the linked official pages when the data is written. T
 
 ### MCP
 
-- Public, stateless and read-only at `/mcp`: list routes, describe a route's inputs, calculate, and get rules with sources. No tool stores input, accepts a key or fetches an address.
+- Public, stateless and read-only at `/mcp`: list routes, describe a route's inputs, calculate as of today, and get rules with sources. An answer left out takes its sample value and is listed in the reply. A misspelled one is refused. No tool stores input, accepts a key or fetches an address.
 - Requests over 16 KB are refused before parsing. Schemas are strict and bounded, and rule dates are limited to those we hold.
 - A missing `Origin` header is allowed for AI apps; an unknown browser origin gets 403.
 - The platform rate limit runs first, starting at 60 requests a minute per address and location. It is approximate.

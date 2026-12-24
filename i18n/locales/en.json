@@ -87,6 +87,10 @@
     "ai": {
       "title": "If you use an AI app",
       "text": "Each calculator can prepare a text with your answers for an AI app. It stays on this page until you copy it. Once you paste it somewhere, that company's own privacy terms apply."
+    },
+    "mcp": {
+      "title": "If you connect an AI app to our server",
+      "text": "AI apps can send answers to our MCP server to calculate a score. The server uses them for that one calculation, and does not store or log them. Cloudflare handles the request and your IP address, which also limits how often one address can call. The AI app's own privacy terms apply too."
     }
   },
   "missing": {

@@ -4,11 +4,12 @@
   "type": "module",
   "scripts": {
     "build": "nuxt generate && node scripts/headers.mjs",
+    "build:mcp": "wrangler deploy --dry-run --config mcp/wrangler.jsonc --outdir .output/mcp",
     "dev": "nuxt dev",
     "preview": "wrangler dev",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
-    "typecheck": "nuxt typecheck",
+    "typecheck": "nuxt typecheck && tsc -p mcp",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@modelcontextprotocol/server": "2.6.0",
     "@nuxt/eslint": "^1.17.0",
     "@playwright/test": "^1.66.1",
     "eslint": "^10.17.0",

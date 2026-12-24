@@ -9,6 +9,7 @@ Public site: points calculators for immigration to Australia, Canada, Austria an
 | `pnpm dev` | Local site |
 | `pnpm lint`, `pnpm typecheck`, `pnpm test` | Run before every commit |
 | `pnpm build` | Static site, 404 pages and headers in `.output/public` |
+| `pnpm build:mcp` | Bundle the MCP Worker in `mcp/`, without deploying |
 | `pnpm test:e2e` | Browser tests against the build, on Cloudflare's local server |
 
 ## Rules

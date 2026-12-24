@@ -2,7 +2,7 @@
 
 Immigration points calculators for Australia, Canada, Austria and Germany, in English and Arabic. Your result is drawn as a boarding pass whose barcode has a line for each point.
 
-The site is in development. All four calculators work, along with the route comparison, rule dates, government fees and the status of the US lottery. Each result comes with a written explanation and a text you can copy into your own AI app. The MCP server and the other AI options come next. There is no public address yet. The [spec](docs/spec.md) describes the first version and the order it is being built in.
+The site is in development. All four calculators work, along with the route comparison, rule dates, government fees and the status of the US lottery. Each result comes with a written explanation and a text you can copy into your own AI app. The MCP server is ready to deploy, and the other AI options come next. There is no public address yet. The [spec](docs/spec.md) describes the first version and the order it is being built in.
 
 > Boarding Score is not a government site and does not give licensed immigration advice. Nobody can sell you a guaranteed visa.
 
@@ -33,6 +33,18 @@ The site opens at `http://localhost:3000`, with Arabic at `/ar`.
 | `pnpm test:e2e` | Test the build in a browser |
 
 Run `pnpm build` before `pnpm preview` or `pnpm test:e2e`. The browser tests also need a one-time `pnpm exec playwright install chromium-headless-shell`.
+
+## MCP server
+
+`mcp/` is a separate Cloudflare Worker that lets AI apps calculate with the same rules as the site. It has four read-only tools: `list_routes`, `describe_route`, `calculate` and `get_rules`. It stores and logs nothing.
+
+```bash
+pnpm exec wrangler dev --config mcp/wrangler.jsonc --port 8799
+```
+
+Then connect an MCP client to `http://localhost:8799/mcp`. `pnpm build:mcp` bundles it without deploying. It has no public address yet.
+
+## Built with
 
 It is built with Nuxt 4, Nuxt UI and Tailwind CSS, and deploys to Cloudflare as static files.
 

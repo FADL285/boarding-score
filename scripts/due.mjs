@@ -1,5 +1,6 @@
 // @env node
 // Lists every source with the oldest date on which a value from it was checked, oldest first.
+// "never" marks a source that only the site's text cites.
 import { globSync, readFileSync } from 'node:fs'
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -16,5 +17,7 @@ function visit(value) {
 }
 globSync('data/*.json').filter(file => !file.endsWith('sources.json')).forEach(file => visit(read(file)))
 
-const urls = new Map(read('data/sources.json').map(source => [source.id, source.url]))
-for (const [id, date] of [...oldest].sort((a, b) => a[1].localeCompare(b[1]))) console.log(date, id, urls.get(id))
+const rows = read('data/sources.json').map(({ id, url }) => [oldest.get(id) ?? 'never', id, url])
+// "never" would sort after the dates.
+rows.sort(([a], [b]) => (b === 'never') - (a === 'never') || a.localeCompare(b))
+for (const row of rows) console.log(...row)

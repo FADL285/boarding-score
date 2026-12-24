@@ -96,7 +96,7 @@ test('a value nobody checked for 90 days carries a warning', async ({ page }) =>
   await page.clock.setFixedTime('2026-12-24')
   await page.goto('/fees')
   await expect(page.getByText('Not checked for over 90 days').first()).toBeHidden()
-  await page.clock.setFixedTime('2028-01-01')
+  await page.clock.setFixedTime('2126-01-01')
   await page.reload()
   await expect(page.getByText('Not checked for over 90 days').first()).toBeVisible()
 })

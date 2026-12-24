@@ -9,7 +9,7 @@ Every week, and more often for `data/draws.json` when Canada holds rounds. After
 ## Check the sources
 
 1. Start a branch named `data/<date>` from `main`. CI fails such a branch if it changes anything outside `data/`.
-2. Run `pnpm data:due`. It lists the sources, oldest check first.
+2. Run `pnpm data:due`. It lists the sources, oldest check first. A source marked `never` is cited only in the site's text, so search the code for its id to see what it supports.
 3. Open each source and compare every value that cites it.
    - Same value: set its `lastVerified` to today.
    - New rule with a start date: add a rule version. Keep the old one, because its dates still matter.

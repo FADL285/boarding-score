@@ -52,10 +52,12 @@ It is built with Nuxt 4, Nuxt UI and Tailwind CSS, and deploys to Cloudflare Pag
 
 ## Deploy
 
-No domain is needed: the site uses a free `pages.dev` address and the MCP server a free `workers.dev` one. Nothing is deployed yet.
+No domain is needed: the site uses a free `pages.dev` address and the MCP server a free `workers.dev` one. A trial build is online at <https://boarding-score.pages.dev>, hidden from search engines.
+
+The first line creates the project once. It needs `--force`, because Wrangler otherwise sends new projects to Workers.
 
 ```sh
-pnpm exec wrangler pages project create boarding-score --production-branch main
+pnpm exec wrangler pages project create boarding-score --production-branch main --force
 NUXT_PUBLIC_SITE_URL=https://boarding-score.pages.dev pnpm build
 pnpm exec wrangler pages deploy --branch main
 pnpm exec wrangler deploy --config mcp/wrangler.jsonc

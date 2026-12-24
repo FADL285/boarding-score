@@ -127,7 +127,6 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
       :answers="answers"
       :rules="rules"
       :today="today"
-      :conditions="$t(`explain.conditions.${assessment.outcome}`)"
       :checks="checks"
       :raises="raises"
     />

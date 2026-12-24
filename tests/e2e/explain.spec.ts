@@ -13,6 +13,25 @@ test('the explanation follows the score', async ({ page }) => {
   await expect(words).toContainText('You have 955 points out of 1,270.')
 })
 
+test('the explanation keeps points apart from the other conditions', async ({ page }) => {
+  await page.goto('/austria')
+  const words = page.locator('[data-explain]')
+  await expect(words).toContainText('Some of the other conditions we check are still open.')
+  for (const group of await page.getByRole('group').filter({ has: page.getByRole('radio', { name: 'Yes', exact: true }) }).all()) {
+    await group.getByText('Yes', { exact: true }).click()
+  }
+  await expect(words).toContainText('short.')
+  await expect(words).toContainText('All the conditions we check besides points are met.')
+  await expect(words).not.toContainText('Conditions not met')
+})
+
+test('open points leave the pass mark unsettled', async ({ page }) => {
+  await page.goto('/germany')
+  const words = page.locator('[data-explain]')
+  await page.getByRole('group', { name: 'Your German' }).getByText('A2', { exact: true }).click()
+  await expect(words).toContainText('You have 5 points, and the pass mark is 6. Some points are still open')
+})
+
 for (const path of ['/australia', '/ar/canada', '/austria', '/ar/germany']) {
   test(`${path} shows the whole prompt, then copies exactly that`, async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])

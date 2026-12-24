@@ -21,15 +21,21 @@ const pageOnly = ['sources', 'compareKey']
 const trimmed = (value: object): object => JSON.parse(JSON.stringify(value, (key, item) =>
   pageOnly.includes(key) || (Array.isArray(item) && !item.length) ? undefined : item))
 
-/** What the prepared prompt holds. A birth date, or a birthday that would give it away, becomes an age. */
+/**
+ * What the prepared prompt holds. A birth date, or a birthday that would give it away, becomes an age.
+ * Each result has its own age, because two results can use two dates.
+ */
 export function promptParts<Answers extends { age: number, birthDate: string | null }>(
   answers: Answers, assessments: Assessment<Answers>[], rules: object, allSources: Source[], today: string
 ): PromptParts {
   const { birthDate, ...rest } = answers
+  const { age: _, ...withoutAge } = rest
+  const ageIn = (assumptions: Assessment<Answers>['assumptions']): number =>
+    birthDate ? ageOn(birthDate, String(assumptions.find(item => item.id === 'age_on_date')?.params?.date ?? today)) : rest.age
   return {
-    answers: birthDate ? { ...rest, age: ageOn(birthDate, today) } : rest,
+    answers: birthDate ? withoutAge : rest,
     results: assessments.map(({ ageChanges, ...result }) => trimmed({
-      ...result, ageChanges: ageChanges.items.map(({ date: _, ...item }) => item)
+      age: ageIn(result.assumptions), ...result, ageChanges: ageChanges.items.map(({ date: _, ...item }) => item)
     })),
     rules,
     sources: sourcesIn(rules, allSources)

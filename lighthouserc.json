@@ -13,7 +13,7 @@
         "http://localhost:8788/canada",
         "http://localhost:8788/ar/canada"
       ],
-      "settings": { "onlyCategories": ["performance"] }
+      "settings": { "onlyCategories": ["performance"], "throttlingMethod": "devtools" }
     },
     "assert": {
       "assertions": {

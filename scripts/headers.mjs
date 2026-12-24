@@ -1,5 +1,5 @@
 // @env node
-// Finishes the static build: no fallback page, and response headers with a hash for each inline script.
+// Finishes the static build: no fallback page, page texts requested early, and response headers with a hash for each inline script.
 import { createHash } from 'node:crypto'
 import { globSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -9,9 +9,15 @@ const headerLineLimit = 2000
 
 rmSync(join(out, '200.html'), { force: true })
 
+const texts = Object.fromEntries(globSync('_i18n/*/*/messages.json', { cwd: out }).map(file => [file.split('/')[2], `/${file}`]))
 const hashes = new Set()
 for (const file of globSync('**/*.html', { cwd: out })) {
-  const html = readFileSync(join(out, file), 'utf8')
+  let html = readFileSync(join(out, file), 'utf8')
+  const locale = /<html[^>]* lang="?(\w+)/.exec(html)?.[1]
+  if (!texts[locale]) throw new Error(`No texts for the language of ${file}.`)
+  // The page needs its texts before it reacts to anything, and without this the browser learns about them last.
+  html = html.replace('</head>', `<link rel="preload" as="fetch" crossorigin="anonymous" href="${texts[locale]}"></head>`)
+  writeFileSync(join(out, file), html)
   for (const [, attributes, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
     const isData = /type="?application\/(ld\+)?json/.test(attributes)
     if (body && !isData) hashes.add(`'sha256-${createHash('sha256').update(body).digest('base64')}'`)

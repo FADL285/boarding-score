@@ -145,3 +145,28 @@ test.describe('a visitor whose browser is in Arabic', () => {
 test('an unknown guide is a missing page', async ({ page }) => {
   expect((await page.goto('/guides/nothing-here'))?.status()).toBe(404)
 })
+
+test('the menu stays in two rows on the smallest phones, in both languages', async ({ page }) => {
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 640 })
+    for (const path of ['/', '/ar']) {
+      await page.goto(path)
+      await page.evaluate(() => document.fonts.ready)
+      expect((await page.locator('header').boundingBox())!.height, `${path} at ${width}px`).toBeLessThan(120)
+    }
+  }
+})
+
+test('search engines get the page data in the HTML itself, and the texts are asked for early', async ({ request }) => {
+  for (const [path, heading] of [['/guides/australia', 'How Australia\'s points test works'], ['/ar/guides/australia', '']] as const) {
+    const html = await (await request.get(path)).text()
+    const data = JSON.parse(/<script[^>]*application\/ld\+json[^>]*>(.*?)<\/script>/s.exec(html)![1]!)
+    const [article, trail] = data['@graph']
+    expect(article['@type']).toBe('Article')
+    if (heading) expect(article.headline).toBe(heading)
+    expect(article.inLanguage).toBe(path.startsWith('/ar') ? 'ar' : 'en')
+    expect(trail.itemListElement).toHaveLength(3)
+    expect(html).toMatch(new RegExp(`rel="preload" as="fetch"[^>]*/${article.inLanguage}/messages.json`))
+    expect(html).not.toMatch(/rel="?prefetch"?[^>]*\.png/)
+  }
+})

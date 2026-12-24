@@ -48,6 +48,15 @@ export default defineNuxtConfig({
     prerender: { autoSubfolderIndex: false, crawlLinks: true, failOnError: true, routes: ['/', '/ar', '/404', '/ar/404', '/openrouter'] }
   },
 
+  hooks: {
+    // Every page would otherwise fetch the icons of all the sites we link to, in case the visitor opens another page.
+    'build:manifest': (manifest) => {
+      for (const file of Object.values(manifest)) {
+        if (file.resourceType === 'image') file.prefetch = false
+      }
+    }
+  },
+
   eslint: {
     config: {
       stylistic: {

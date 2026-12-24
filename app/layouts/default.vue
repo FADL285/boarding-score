@@ -25,7 +25,7 @@ const localePath = useLocalePath()
         class="mt-3 flex flex-wrap gap-x-6"
       >
         <NuxtLink
-          v-for="page in ['connect', 'terms', 'privacy'] as const"
+          v-for="page in ['guides', 'sources', 'connect', 'terms', 'privacy'] as const"
           :key="page"
           :to="localePath(`/${page}`)"
           class="inline-flex min-h-11 items-center underline underline-offset-4"

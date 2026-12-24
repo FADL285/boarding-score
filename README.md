@@ -69,4 +69,4 @@ Read [AGENTS.md](AGENTS.md) for the project rules, [GLOSSARY.md](GLOSSARY.md) fo
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). Text from official pages keeps its own terms.
+The code is under the [MIT licence](LICENSE). The curated data in `data/` and the guides in `content/` are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Text from official pages keeps its own terms.

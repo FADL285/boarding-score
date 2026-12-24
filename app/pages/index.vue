@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const localePath = useLocalePath()
-const tools = ['compare', 'dates', 'fees', 'dv'] as const
+const tools = ['guides', 'compare', 'dates', 'fees', 'dv'] as const
 const routes = ['australia', 'canada', 'austria', 'germany'] as const
 
 useSeoMeta({ title: () => t('home.title'), description: () => t('home.lead') })

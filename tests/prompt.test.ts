@@ -27,4 +27,12 @@ describe('prepared prompt', () => {
     expect(text).not.toMatch(/1991|birthDate|\d{4}-02-03/)
     expect(text.length).toBeLessThan(30_000)
   })
+
+  it('gives each result the age it was calculated with', () => {
+    const answers = { ...australiaSample, birthDate: '1993-12-20' }
+    const on = (invitation: string) => assessAustralia(answers, { assessed: today, invitation, application: today })
+    const parts = promptParts(answers, [on('2026-12-18'), on(today)], australiaRules, sources, today)
+    expect(parts.results).toMatchObject([{ age: 32 }, { age: 33 }])
+    expect(parts.answers).not.toHaveProperty('age')
+  })
 })

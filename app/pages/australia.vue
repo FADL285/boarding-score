@@ -193,7 +193,6 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
       :answers="answers"
       :rules="australiaRules"
       :today="today"
-      :conditions="$t(`explain.conditions.${checked.outcome}`)"
       :checks="checks"
       :raises="raises"
     />

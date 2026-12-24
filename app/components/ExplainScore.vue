@@ -2,6 +2,7 @@
 import { useClipboard, useMounted } from '@vueuse/core'
 import sources from '~~/data/sources.json'
 import { promptParts, promptText } from '~~/lib/prompt'
+import { allOf } from '~~/lib/core'
 import type { Assessment, Outcome } from '~~/lib/types'
 
 const props = defineProps<{
@@ -11,9 +12,9 @@ const props = defineProps<{
   answers: Answers
   rules: object
   today: string
-  /** What the page says about the conditions besides points. */
-  conditions: string
-  checks: { outcome: Outcome }[]
+  /** For a page with its own sentence about the conditions. Otherwise it comes from the checks. */
+  conditions?: string
+  checks: { id: string, outcome: Outcome }[]
   raises: { text: string, deltas: { value: number }[] }[]
 }>()
 
@@ -34,7 +35,7 @@ function describe({ score }: Assessment<Answers>, index: number): string[] {
       ? t('explain.ranking', { score: guaranteed, max: amount(score.maximum ?? 0) })
       : score.threshold.kind === 'unconfirmed'
         ? t('explain.open', { score: guaranteed })
-        : t(score.reached === 'met' ? 'explain.met' : 'explain.notMet', { score: guaranteed, mark: score.threshold.value, short: score.threshold.value - guaranteed }),
+        : t(`explain.reached.${score.reached}`, { score: guaranteed, mark: score.threshold.value, short: score.threshold.value - guaranteed }),
     ...(top.length ? [t('explain.top', { list: listed.value.format(top.map(factor => t('explain.factor', { name: name(factor.id), points: factor.points }))) })] : []),
     ...factors.filter(factor => factor.cap !== null && factor.raw > factor.points)
       .map(factor => t('explain.capped', { name: name(factor.id), raw: factor.raw, cap: factor.cap })),
@@ -44,10 +45,12 @@ function describe({ score }: Assessment<Answers>, index: number): string[] {
 }
 const paragraphs = computed(() => props.results.map(({ name, assessment }, index) => ({ name, text: describe(assessment, index).join(' ') })))
 const others = computed(() => {
-  const count = (outcome: Outcome): number => props.checks.filter(check => check.outcome === outcome).length
+  // The paragraph above already covers the points.
+  const checks = props.checks.filter(check => check.id !== 'points')
+  const count = (outcome: Outcome): number => checks.filter(check => check.outcome === outcome).length
   const [failed, unknown] = [count('not_met'), count('unknown')]
   return [
-    props.conditions,
+    props.conditions ?? t(`explain.conditions.${allOf(checks.map(check => check.outcome))}`),
     ...(failed ? [t('explain.failed', { count: failed })] : []),
     ...(unknown ? [t('explain.unknown', { count: unknown })] : [])
   ].join(' ')

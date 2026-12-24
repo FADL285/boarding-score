@@ -17,5 +17,22 @@
     "us_dv_orders"
   ],
   "sourceType": "secondary",
-  "lastVerified": "2026-12-24"
+  "lastVerified": "2026-12-24",
+  "entry": {
+    "fee": {
+      "currency": "USD",
+      "amount": 1
+    },
+    "visas": 55000,
+    "countryShare": 7,
+    "sources": [
+      "us_ina_203",
+      "us_ina_201",
+      "us_ina_202",
+      "us_cfr_dv",
+      "us_cfr_fees"
+    ],
+    "sourceType": "secondary",
+    "lastVerified": "2026-12-24"
+  }
 }

@@ -399,6 +399,41 @@
     "official": false
   },
   {
+    "id": "us_ina_203",
+    "title": "8 U.S. Code 1153, diversity immigrants",
+    "publisher": "US law, published by Cornell Legal Information Institute",
+    "url": "https://www.law.cornell.edu/uscode/text/8/1153",
+    "official": false
+  },
+  {
+    "id": "us_ina_201",
+    "title": "8 U.S. Code 1151, yearly number of visas",
+    "publisher": "US law, published by Cornell Legal Information Institute",
+    "url": "https://www.law.cornell.edu/uscode/text/8/1151",
+    "official": false
+  },
+  {
+    "id": "us_ina_202",
+    "title": "8 U.S. Code 1152, country of birth",
+    "publisher": "US law, published by Cornell Legal Information Institute",
+    "url": "https://www.law.cornell.edu/uscode/text/8/1152",
+    "official": false
+  },
+  {
+    "id": "us_cfr_dv",
+    "title": "22 CFR 42.33, diversity immigrants",
+    "publisher": "US law, published by Cornell Legal Information Institute",
+    "url": "https://www.law.cornell.edu/cfr/text/22/42.33",
+    "official": false
+  },
+  {
+    "id": "us_cfr_fees",
+    "title": "22 CFR 22.1, schedule of fees",
+    "publisher": "US law, published by Cornell Legal Information Institute",
+    "url": "https://www.law.cornell.edu/cfr/text/22/22.1",
+    "official": false
+  },
+  {
     "id": "ca_scams",
     "title": "Online and telephone immigration scams",
     "publisher": "Immigration, Refugees and Citizenship Canada",

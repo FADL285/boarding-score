@@ -234,6 +234,13 @@ export const dvSchema = z.strictObject({
   closes: date.nullable(),
   officialSite: z.url({ protocol: /^https$/ }),
   orders: z.array(z.strictObject({ id: z.string(), date })),
+  entry: z.strictObject({
+    fee: z.strictObject({ currency: z.string(), amount: z.number() }),
+    visas: z.int(),
+    /** The most visas one country can receive in a year, as a percentage. */
+    countryShare: z.int(),
+    ...sourced
+  }),
   ...sourced
 })
 

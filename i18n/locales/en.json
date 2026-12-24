@@ -24,7 +24,7 @@
       "compare": "Job offer, language, lowest pay and jobs covered, for fifteen routes",
       "dates": "What changes in the rules, and when",
       "fees": "Government charges for your family, and savings to show",
-      "dv": "Whether registration is open",
+      "dv": "Who can enter, and whether registration is open",
       "guides": "Points systems, and moving to Europe with a job offer"
     }
   },
@@ -1095,6 +1095,34 @@
       "title": "Lottery scams",
       "text": "Anyone offering to register you today is not using an open official form. Do not hand over your passport details or money for an early place, and do not trust an email that says you have won.",
       "open": "Enter only on the official site. Do not pay anyone for a better chance, and do not trust an email that says you have won."
+    },
+    "entry": {
+      "title": "Who can enter",
+      "birth": {
+        "title": "Country of birth",
+        "text": "What counts is where you were born, not your nationality. Countries that already send many immigrants to the US are left out, and the list can change every year. In some cases your husband, wife or parent’s country of birth can count instead."
+      },
+      "school": {
+        "title": "Education or work",
+        "text": "You need a high school education, meaning twelve years of schooling or the equivalent. Without it, you need two years of work in the last five, in an occupation that takes at least two years of training or experience."
+      },
+      "passport": {
+        "title": "Passport",
+        "text": "You need a valid passport when you enter, with a few exceptions. The form asks for its number and a scan of the photo page."
+      },
+      "once": {
+        "title": "One entry",
+        "text": "One entry per person each year. If there is more than one, all of them are cancelled."
+      },
+      "fee": {
+        "title": "Registration fee",
+        "text": "{amount} for each entry."
+      },
+      "after": {
+        "title": "If you are selected",
+        "text": "Selection is random and only lets you apply. There are at most {visas} visas a year, and no country can receive more than {share}% of them. You must still qualify, and get the visa before that US fiscal year ends."
+      },
+      "note": "These rules come from the text of US law as Cornell University publishes it. The yearly instructions on the official site name the countries that are left out and the fee in force. Read them when registration opens."
     }
   },
   "route": {

@@ -9,7 +9,7 @@ const prefix = 'boarding-score:'
 const keyItem = `${prefix}key`
 const signInItem = `${prefix}sign-in`
 /** When everything was last deleted. Other tabs compare it, so none of them brings a key back. */
-const deletedItem = `${prefix}deleted`
+export const deletedItem = `${prefix}deleted`
 const signInLife = 10 * 60_000
 
 // Module state on purpose: useState would write a key into the page's own data. Nothing here changes during the build.

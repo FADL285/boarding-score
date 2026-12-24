@@ -12,6 +12,8 @@ let unexpected: string[] = []
 test.beforeEach(async ({ context }) => {
   seen = []
   unexpected = []
+  // Some browsers offer their own model, which has its own form and tests.
+  await context.addInitScript(() => Reflect.deleteProperty(window, 'LanguageModel'))
   context.on('request', request => seen.push(`${request.url()} ${JSON.stringify(request.headers())} ${request.postData() ?? ''}`))
   await context.route(url => url.hostname !== 'localhost', (route) => {
     unexpected.push(route.request().url())

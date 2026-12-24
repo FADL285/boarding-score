@@ -9,6 +9,8 @@ import fees from '../data/fees.json'
 import germany from '../data/germany.json'
 import sources from '../data/sources.json'
 import timeline from '../data/timeline.json'
+import ar from '../i18n/locales/ar.json'
+import en from '../i18n/locales/en.json'
 import { addDays } from '../lib/core'
 import { australiaSchema, austriaSchema, canadaSchema, compareSchema, drawsSchema, dvSchema, feesSchema, germanySchema, sourcesSchema, timelineSchema } from '../lib/schemas'
 
@@ -74,6 +76,14 @@ describe('rule data', () => {
       if ('formula' in row) {
         const [left, right] = String(row.formula).split(' * ').map(Number)
         expect(left! * right!).toBeCloseTo(row.amount, 2)
+      }
+    }
+  })
+
+  it('describes every language condition in both languages', () => {
+    for (const route of compare.filter(({ language }) => language === 'needed' || language === 'points')) {
+      for (const texts of [en, ar]) {
+        expect((texts.route as Record<string, { language?: string }>)[route.id]?.language, route.id).toBeTruthy()
       }
     }
   })

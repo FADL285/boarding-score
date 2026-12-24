@@ -21,7 +21,7 @@
     "stub": "Each result is an estimate for planning. Only a government decides.",
     "more": "Before you choose",
     "tools": {
-      "compare": "Job offer, lowest pay and jobs covered, for fifteen routes",
+      "compare": "Job offer, language, lowest pay and jobs covered, for fifteen routes",
       "dates": "What changes in the rules, and when",
       "fees": "Government charges for your family, and savings to show",
       "dv": "Whether registration is open",
@@ -954,7 +954,7 @@
   },
   "compare": {
     "title": "Compare work routes",
-    "lead": "Fifteen routes in ten countries, side by side: whether you need a job offer, the lowest pay each one accepts, and which jobs it covers.",
+    "lead": "Fifteen routes in ten countries, side by side: whether you need a job offer or a language, the lowest pay each one accepts, and which jobs it covers.",
     "filter": "Do you have a job offer?",
     "all": "Show every route",
     "without": "Not yet",
@@ -970,7 +970,7 @@
       "title": "Lowest pay",
       "year": "{amount} a year",
       "month": "{amount} a month",
-      "from": "from {date}",
+      "from": "{amount}, from {date}",
       "none": "No set amount",
       "agreement": "At least the legal or collective agreement pay for the job, and what the company usually pays above it",
       "funds": "No pay rule. You show that you can cover your living costs.",
@@ -995,6 +995,13 @@
     "note": {
       "title": "How to read this page",
       "text": "Pay is before tax. Each row shows the amount in force today and any later one already published. Meeting the pay rule is one condition among several, so open the official page before you decide."
+    },
+    "country": "Country",
+    "anyCountry": "All countries",
+    "more": "Conditions and sources",
+    "language": {
+      "title": "Language",
+      "not_listed": "The official source we read names none. The employer may still ask for one."
     }
   },
   "dates": {
@@ -1093,31 +1100,38 @@
   "route": {
     "au-189": {
       "name": "Skilled Independent visa, subclass 189",
-      "jobs": "Your occupation is on the list for this visa and has a positive skills assessment. You are under 45 when invited."
+      "jobs": "Your occupation is on the list for this visa and has a positive skills assessment. You are under 45 when invited.",
+      "language": "Competent English or better, shown by a test or by one of the accepted passports"
     },
     "au-190": {
       "name": "Skilled Nominated visa, subclass 190",
-      "jobs": "A state or territory nominates you. Each one has its own occupations and conditions."
+      "jobs": "A state or territory nominates you. Each one has its own occupations and conditions.",
+      "language": "Competent English or better, shown by a test or by one of the accepted passports"
     },
     "au-491": {
       "name": "Skilled Work Regional visa, subclass 491",
-      "jobs": "A state nominates you, or an eligible relative in a regional area sponsors you. You live and work in a regional area."
+      "jobs": "A state nominates you, or an eligible relative in a regional area sponsors you. You live and work in a regional area.",
+      "language": "Competent English or better, shown by a test or by one of the accepted passports"
     },
     "ca-ee": {
       "name": "Express Entry",
-      "jobs": "Skilled work of a listed level. Some invitation rounds choose certain occupations or French speakers."
+      "jobs": "Skilled work of a listed level. Some invitation rounds choose certain occupations or French speakers.",
+      "language": "A test in English or French"
     },
     "at-vhq": {
       "name": "Red-White-Red Card, very highly qualified workers",
-      "jobs": "Any occupation. The job you find has to match your qualifications."
+      "jobs": "Any occupation. The job you find has to match your qualifications.",
+      "language": "Not a condition. German, English and some others add points."
     },
     "at-shortage": {
       "name": "Red-White-Red Card, shortage occupations",
-      "jobs": "Only occupations on the yearly shortage list, with completed training in that occupation."
+      "jobs": "Only occupations on the yearly shortage list, with completed training in that occupation.",
+      "language": "Not a condition. German, English and some others add points."
     },
     "de-oc": {
       "name": "Opportunity Card",
-      "jobs": "Any occupation. You enter to look for a job, with a recognised qualification or enough points."
+      "jobs": "Any occupation. You enter to look for a job, with a recognised qualification or enough points.",
+      "language": "German at A1 or English at B2, unless your qualification is fully recognised in Germany"
     },
     "de-blue": {
       "name": "EU Blue Card",
@@ -1137,7 +1151,8 @@
     },
     "uk-sw": {
       "name": "Skilled Worker visa",
-      "jobs": "Eligible occupation codes only, with a licensed sponsor and English at level B2. Lower pay can count in some cases."
+      "jobs": "Eligible occupation codes only, with a licensed sponsor. Lower pay can count in some cases.",
+      "language": "English at B2, with some exemptions"
     },
     "se-wp": {
       "name": "Work permit",
@@ -1286,7 +1301,8 @@
     "sources": "Sources",
     "calculator": "Open the calculator",
     "compare": "Compare routes",
-    "all": "All guides"
+    "all": "All guides",
+    "read": "Read the guide to this route"
   },
   "sources": {
     "title": "Sources and method",

@@ -16,6 +16,27 @@ test('comparison filters by job offer and shows the pay in force and the next on
   await expect(blueCard).toHaveCount(0)
 })
 
+test('comparison filters by country and keeps the conditions folded with the badge in view', async ({ page }) => {
+  await page.goto('/compare')
+  await page.getByLabel('Country').selectOption('United Kingdom')
+  await expect(page.getByRole('status')).toHaveText('1 of 15 routes')
+  const route = page.locator('[data-route="uk-sw"]')
+  await expect(route).toContainText('English at B2')
+  await expect(route.getByText('Official').first()).toBeVisible()
+  await expect(route.getByText('Eligible occupation codes only')).toBeHidden()
+  await route.getByText('Conditions and sources').click()
+  await expect(route.getByText('Eligible occupation codes only')).toBeVisible()
+
+  await page.getByLabel('Country').selectOption('Denmark')
+  await expect(page.locator('[data-route="dk-pay"]')).toContainText('Not confirmed')
+})
+
+test('a calculator links to its guide', async ({ page }) => {
+  await page.goto('/canada')
+  await page.getByRole('link', { name: 'Read the guide to this route' }).click()
+  await expect(page).toHaveURL(/\/guides\/canada$/)
+})
+
 test('comparison drops an amount after its last day', async ({ page }) => {
   await page.clock.setFixedTime('2027-01-02T12:00:00Z')
   await page.goto('/compare')

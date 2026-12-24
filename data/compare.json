@@ -3,6 +3,7 @@
     "id": "au-189",
     "country": "australia",
     "jobOffer": "no",
+    "language": "needed",
     "calculator": "australia",
     "points": null,
     "pay": [],
@@ -18,6 +19,7 @@
     "id": "au-190",
     "country": "australia",
     "jobOffer": "no",
+    "language": "needed",
     "calculator": "australia",
     "points": null,
     "pay": [],
@@ -33,6 +35,7 @@
     "id": "au-491",
     "country": "australia",
     "jobOffer": "no",
+    "language": "needed",
     "calculator": "australia",
     "points": null,
     "pay": [],
@@ -48,6 +51,7 @@
     "id": "ca-ee",
     "country": "canada",
     "jobOffer": "optional",
+    "language": "needed",
     "calculator": "canada",
     "points": null,
     "pay": [],
@@ -63,6 +67,7 @@
     "id": "at-vhq",
     "country": "austria",
     "jobOffer": "later",
+    "language": "points",
     "calculator": "austria",
     "points": null,
     "pay": [],
@@ -77,6 +82,7 @@
     "id": "at-shortage",
     "country": "austria",
     "jobOffer": "yes",
+    "language": "points",
     "calculator": null,
     "points": {
       "needed": 55,
@@ -94,6 +100,7 @@
     "id": "de-oc",
     "country": "germany",
     "jobOffer": "no",
+    "language": "needed",
     "calculator": "germany",
     "points": null,
     "pay": [],
@@ -109,6 +116,7 @@
     "id": "de-blue",
     "country": "germany",
     "jobOffer": "yes",
+    "language": "not_listed",
     "calculator": null,
     "points": null,
     "pay": [
@@ -180,6 +188,7 @@
     "id": "nl-hsm",
     "country": "netherlands",
     "jobOffer": "yes",
+    "language": "not_listed",
     "calculator": null,
     "points": null,
     "pay": [
@@ -273,6 +282,7 @@
     "id": "ie-csep",
     "country": "ireland",
     "jobOffer": "yes",
+    "language": "not_listed",
     "calculator": null,
     "points": null,
     "pay": [
@@ -327,6 +337,7 @@
     "id": "lu-blue",
     "country": "luxembourg",
     "jobOffer": "yes",
+    "language": "not_listed",
     "calculator": null,
     "points": null,
     "pay": [
@@ -355,6 +366,7 @@
     "id": "uk-sw",
     "country": "uk",
     "jobOffer": "yes",
+    "language": "needed",
     "calculator": null,
     "points": null,
     "pay": [
@@ -397,6 +409,7 @@
     "id": "se-wp",
     "country": "sweden",
     "jobOffer": "yes",
+    "language": null,
     "calculator": null,
     "points": null,
     "pay": [
@@ -438,6 +451,7 @@
     "id": "dk-pay",
     "country": "denmark",
     "jobOffer": "yes",
+    "language": null,
     "calculator": null,
     "points": null,
     "pay": [
@@ -479,6 +493,7 @@
     "id": "dk-cas",
     "country": "denmark",
     "jobOffer": "yes",
+    "language": null,
     "calculator": null,
     "points": null,
     "pay": [

@@ -10,21 +10,27 @@ const today = useToday()
 const ready = useMounted()
 const all = data as ComparedRoute[]
 const filter = ref<'all' | 'without'>('all')
+const country = ref<ComparedRoute['country'] | 'all'>('all')
+const countries = [...new Set(all.map(route => route.country))]
 
 usePageMeta(() => t('compare.title'), () => t('compare.lead'))
 
 const filters = computed(() => (['all', 'without'] as const).map(value => ({ value, label: t(`compare.${value}`) })))
 const routes = computed(() => all
-  .filter(route => filter.value === 'all' || route.jobOffer !== 'yes')
+  .filter(route => (filter.value === 'all' || route.jobOffer !== 'yes') && (country.value === 'all' || route.country === country.value))
   .map(route => ({ ...route, pay: route.pay.filter(row => !row.until || row.until >= today.value) })))
 
 /** Routes without an amount of their own say what applies in its place. One whose amounts have all ended is waiting for a new one. */
 const payText = (id: string): string => t(all.find(route => route.id === id)!.pay.length
   ? 'unconfirmed'
   : id === 'at-shortage' ? 'compare.pay.agreement' : id === 'de-oc' ? 'compare.pay.funds' : 'compare.pay.none')
+const languageText = (route: Pick<ComparedRoute, 'id' | 'language'>): string => {
+  if (!route.language) return t('unconfirmed')
+  return t(route.language === 'not_listed' ? 'compare.language.not_listed' : `route.${route.id}.language`)
+}
 const payRow = (row: ComparedRoute['pay'][number]): string => {
   const amount = row.amount === null ? t('unconfirmed') : t(`compare.pay.${row.period}`, { amount: money(row.amount, row.currency) })
-  return row.from && row.from > today.value ? `${amount}, ${t('compare.pay.from', { date: day(row.from) })}` : amount
+  return row.from && row.from > today.value ? t('compare.pay.from', { amount, date: day(row.from) }) : amount
 }
 /** Amounts read from the same page on the same day share one note. */
 const paySources = (route: ComparedRoute): ComparedRoute['pay'] =>
@@ -51,6 +57,20 @@ const nationalities = computed(() => {
         :legend="$t('compare.filter')"
         :options="filters"
       />
+      <label class="mt-4 block font-semibold">
+        {{ $t('compare.country') }}
+        <select
+          v-model="country"
+          class="field mt-1 block"
+        >
+          <option value="all">{{ $t('compare.anyCountry') }}</option>
+          <option
+            v-for="id in countries"
+            :key="id"
+            :value="id"
+          >{{ $t(`country.${id}`) }}</option>
+        </select>
+      </label>
     </form>
     <p
       role="status"
@@ -64,7 +84,7 @@ const nationalities = computed(() => {
         v-for="route in routes"
         :key="route.id"
         :data-route="route.id"
-        class="grid gap-x-10 gap-y-4 border-b border-default py-7 lg:grid-cols-[1fr_1.9fr]"
+        class="grid gap-x-10 gap-y-3 border-b border-default py-5 sm:py-7 lg:grid-cols-[1fr_1.9fr]"
       >
         <div>
           <p class="text-[15px] text-muted">
@@ -86,8 +106,8 @@ const nationalities = computed(() => {
           </p>
         </div>
         <div>
-          <dl class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-            <div>
+          <dl class="grid gap-x-8 gap-y-2 sm:grid-cols-2 sm:gap-y-4">
+            <div class="grid grid-cols-[5.5rem_1fr] items-baseline gap-x-3 sm:block">
               <dt class="text-[15px] text-muted">
                 {{ $t('compare.offer.title') }}
               </dt>
@@ -95,13 +115,16 @@ const nationalities = computed(() => {
                 {{ $t(`compare.offer.${route.jobOffer}`) }}
               </dd>
             </div>
-            <div>
+            <div class="grid grid-cols-[5.5rem_1fr] items-baseline gap-x-3 sm:block">
               <dt class="text-[15px] text-muted">
-                {{ $t('compare.jobs') }}
+                {{ $t('compare.language.title') }}
               </dt>
-              <dd>{{ $t(`route.${route.id}.jobs`) }}</dd>
+              <dd>{{ languageText(route) }}</dd>
             </div>
-            <div class="sm:col-span-2">
+            <div
+              class="sm:col-span-2"
+              :class="{ 'grid grid-cols-[5.5rem_1fr] items-baseline gap-x-3 sm:block': !route.pay.length }"
+            >
               <dt class="text-[15px] text-muted">
                 {{ $t('compare.pay.title') }}
               </dt>
@@ -115,27 +138,42 @@ const nationalities = computed(() => {
               >
                 <span>{{ $t(`compare.pay.level.${row.id}`) }}</span>
                 <span class="font-semibold tabular-nums">{{ payRow(row) }}</span>
+                <span
+                  v-if="row.sourceType !== route.sourceType"
+                  class="w-full text-sm"
+                >{{ $t(`source.${row.sourceType}`) }}</span>
               </dd>
             </div>
-            <div
-              v-if="route.countries"
-              class="sm:col-span-2"
-            >
-              <dt class="text-[15px] text-muted">
-                {{ $t('compare.countries') }}
-              </dt>
-              <dd>{{ nationalities(route.countries) }}</dd>
-            </div>
           </dl>
-          <ul class="mt-3 space-y-1 text-muted">
-            <li><SourceNote :value="route" /></li>
-            <li
-              v-for="row in paySources(route)"
-              :key="`${row.id}-${row.from}`"
-            >
-              <SourceNote :value="row" />
-            </li>
-          </ul>
+          <details class="mt-2">
+            <summary class="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
+              <span class="underline underline-offset-4">{{ $t('compare.more') }}</span>
+              <SourceBadge :value="route" />
+            </summary>
+            <dl class="grid gap-y-3 pt-2">
+              <div>
+                <dt class="text-[15px] text-muted">
+                  {{ $t('compare.jobs') }}
+                </dt>
+                <dd>{{ $t(`route.${route.id}.jobs`) }}</dd>
+              </div>
+              <div v-if="route.countries">
+                <dt class="text-[15px] text-muted">
+                  {{ $t('compare.countries') }}
+                </dt>
+                <dd>{{ nationalities(route.countries) }}</dd>
+              </div>
+            </dl>
+            <ul class="mt-3 space-y-1 text-muted">
+              <li><SourceNote :value="route" /></li>
+              <li
+                v-for="row in paySources(route)"
+                :key="`${row.id}-${row.from}`"
+              >
+                <SourceNote :value="row" />
+              </li>
+            </ul>
+          </details>
         </div>
       </li>
     </ul>

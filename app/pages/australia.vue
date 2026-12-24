@@ -65,6 +65,7 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
         :title="$t('australia.title')"
         :lead="$t('australia.lead')"
         :saved="isSaved"
+        guide="australia"
         @clear="clear(); deletions++"
       />
 

@@ -44,6 +44,7 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
         :title="$t(`${country}.title`)"
         :lead="$t(`${country}.lead`)"
         :saved="saved"
+        :guide="country"
         @clear="$emit('clear'); deletions++"
       />
 

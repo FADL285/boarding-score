@@ -1,6 +1,7 @@
 <script setup lang="ts">
-defineProps<{ title: string, lead: string, saved: boolean }>()
+defineProps<{ title: string, lead: string, saved: boolean, guide?: string }>()
 defineEmits<{ clear: [] }>()
+const localePath = useLocalePath()
 </script>
 
 <template>
@@ -22,5 +23,10 @@ defineEmits<{ clear: [] }>()
         {{ $t('calc.delete') }}
       </button>
     </div>
+    <NuxtLink
+      v-if="guide"
+      :to="localePath(`/guides/${guide}`)"
+      class="inline-flex min-h-11 items-center underline underline-offset-4"
+    >{{ $t('guides.read') }}</NuxtLink>
   </div>
 </template>

@@ -196,6 +196,8 @@ export const compareSchema = z.array(z.strictObject({
   country,
   /** `later` lets you arrive first and find the job there. `optional` adds points or opens a program. */
   jobOffer: z.enum(['no', 'optional', 'later', 'yes']),
+  /** `not_listed`: the page or law we read sets no language condition. `null`: we could not confirm one either way. */
+  language: z.enum(['needed', 'points', 'not_listed']).nullable(),
   calculator: z.enum(['australia', 'canada', 'austria', 'germany']).nullable(),
   points: z.strictObject({ needed: points, maximum: points }).nullable(),
   pay: z.array(z.strictObject({

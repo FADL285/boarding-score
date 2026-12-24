@@ -56,6 +56,7 @@ const reportUrl = `https://github.com/FADL285/boarding-score/issues/new?title=${
         :title="$t('canada.title')"
         :lead="$t('canada.lead')"
         :saved="isSaved"
+        guide="canada"
         @clear="clear(); deletions++"
       />
 

@@ -88,6 +88,12 @@ describe('programs', () => {
   const ready = { outsideQuebec: 'yes', resultsValid: 'yes', admissible: 'yes', savings: 20_000 } as const
   const worker = { ...ready, assessed: 'yes', continuousYear: 'yes' } as const
 
+  it('gives a short Canadian graduate degree full ranking points but no grid points', () => {
+    expect(total({ canadianStudy: 'graduate' }) - total({})).toBe(30)
+    expect(program({ canadianStudy: 'graduate' }, 'worker').score?.factors.at(-1)).toMatchObject({ points: 0 })
+    expect(program({ canadianStudy: 'three_years' }, 'worker').score?.factors.at(-1)).toMatchObject({ points: 5 })
+  })
+
   it('scores the worker grid on its own', () => {
     // 20 language, 21 education, 13 work, 12 age
     expect(program({}, 'worker').score).toMatchObject({ guaranteed: 66, reached: 'not_met' })

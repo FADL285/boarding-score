@@ -103,7 +103,7 @@ export const canadaSchema = z.strictObject({
       englishLevel: clb,
       french: points,
       frenchWithEnglish: points,
-      study: z.array(z.strictObject({ credential: z.enum(['one_year', 'two_years', 'three_years']), points })),
+      study: z.array(z.strictObject({ credential: z.enum(['one_year', 'two_years', 'graduate', 'three_years']), points })),
       nomination: points
     })
   }),

@@ -45,6 +45,29 @@ test('a suggestion can be tried and undone', async ({ page }) => {
   await expect(score(page)).toHaveText('955')
   await page.getByRole('button', { name: 'Undo the last change' }).click()
   await expect(score(page)).toHaveText('355')
+  expect(await page.evaluate(() => localStorage.getItem('boarding-score:canada'))).toBeNull()
+})
+
+test('a trial cannot be undone after a later change', async ({ page }) => {
+  await page.goto('/canada')
+  await page.getByRole('button', { name: 'Get a provincial nomination' }).click()
+  await choose(page, 'Do you have a valid Canadian job offer?', 'Yes, 1.5 times')
+  await expect(page.getByRole('button', { name: 'Undo the last change' })).toHaveCount(0)
+})
+
+test('a refused birth date stays visible with its error', async ({ page }) => {
+  await page.goto('/canada')
+  await page.getByText('Use my birth date instead').click()
+  const birth = page.getByLabel('Birth date', { exact: true })
+  await birth.fill('1990-05-10')
+  await birth.blur()
+  await expect(page.getByRole('slider', { name: 'Your age' })).toHaveCount(0)
+  await birth.fill('2030-01-01')
+  await birth.blur()
+  await expect(page.getByText('Enter a birth date in the past.')).toBeVisible()
+  await expect(birth).toHaveValue('2030-01-01')
+  await birth.fill('0199-01-01')
+  await expect(birth).toBeVisible()
 })
 
 test('rounds under earlier rules are not compared', async ({ page }) => {

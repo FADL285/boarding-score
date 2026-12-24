@@ -4,7 +4,8 @@
     "from": "2026-11-03",
     "until": null,
     "sources": [
-      "ca_crs"
+      "ca_crs",
+      "ca_instructions"
     ],
     "sourceType": "official",
     "lastVerified": "2026-12-24",
@@ -399,6 +400,10 @@
         {
           "credential": "two_years",
           "points": 15
+        },
+        {
+          "credential": "graduate",
+          "points": 30
         },
         {
           "credential": "three_years",

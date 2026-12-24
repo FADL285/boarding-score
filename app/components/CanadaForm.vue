@@ -187,6 +187,7 @@ function setSavings(event: Event): void {
     <ChoiceField
       v-model="canadianStudy"
       :legend="$t('canada.q.canadianStudy')"
+      :note="$t('canada.q.canadianStudyNote')"
       :options="options('study', canadaOptions.canadianStudy)"
     />
 

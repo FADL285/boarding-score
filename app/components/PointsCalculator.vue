@@ -14,6 +14,9 @@ defineEmits<{ clear: [], try: [patch: Partial<Answers>], undo: [] }>()
 const { t } = useI18n()
 const { day, signed, amount } = useFormats()
 
+/** A new form for each deletion, so a refused birth date goes too. */
+const deletions = ref(0)
+
 useSeoMeta({ title: () => t(`${props.country}.title`), description: () => t(`${props.country}.lead`) })
 
 const score = computed(() => props.assessment.score.mode === 'points' ? props.assessment.score : null)
@@ -40,10 +43,13 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
         :title="$t(`${country}.title`)"
         :lead="$t(`${country}.lead`)"
         :saved="saved"
-        @clear="$emit('clear')"
+        @clear="$emit('clear'); deletions++"
       />
 
-      <div class="order-3">
+      <div
+        :key="deletions"
+        class="order-3"
+      >
         <slot />
       </div>
 

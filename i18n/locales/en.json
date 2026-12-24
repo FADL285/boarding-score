@@ -490,8 +490,10 @@
     "extras": {
       "certificate": "A certificate of qualification in a trade, issued in Canada",
       "nomination": "A province or territory has nominated me",
-      "sibling": "A brother or sister of mine, or of the spouse coming with me, lives in Canada, is 18 or older, and is a citizen or permanent resident",
-      "relatives": "Another close adult relative of mine or my spouse lives in Canada as a citizen or permanent resident: a parent, grandparent, child, grandchild, aunt, uncle, niece or nephew"
+      "sibling": "I have a brother or sister in Canada who is 18 or older and a citizen or permanent resident",
+      "relatives": "I have another close adult relative in Canada who is a citizen or permanent resident: a parent, grandparent, child, grandchild, aunt, uncle, niece or nephew",
+      "spouseSibling": "My spouse has a brother or sister in Canada who is 18 or older and a citizen or permanent resident",
+      "spouseRelatives": "My spouse has another close adult relative in Canada who is a citizen or permanent resident"
     },
     "factor": {
       "age": "Age",

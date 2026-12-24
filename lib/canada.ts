@@ -63,6 +63,9 @@ export type CanadaAnswers = {
   spouseLanguage: Abilities
   spouseCanadianYears: number
   spouseStudy: boolean
+  /** Asked apart from the visitor's own family, because these count only while the spouse is coming. */
+  spouseSibling: boolean
+  spouseRelatives: boolean
   familySize: number
   /** Canadian dollars, or 0 when not given. */
   savings: number
@@ -100,6 +103,8 @@ export const canadaSample: CanadaAnswers = {
   spouseLanguage: [5, 5, 5, 5],
   spouseCanadianYears: 0,
   spouseStudy: false,
+  spouseSibling: false,
+  spouseRelatives: false,
   familySize: 1,
   savings: 0,
   canWorkInCanada: false,
@@ -124,6 +129,8 @@ const least = (levels: Abilities): number => Math.min(...levels)
 const second = (answers: CanadaAnswers): Abilities => answers.secondTested ? answers.second : [0, 0, 0, 0]
 const hasOffer = (answers: CanadaAnswers): boolean => answers.jobOffer !== 'none'
 const accompanied = (answers: CanadaAnswers): boolean => answers.spouse === 'accompanying'
+const hasSibling = (answers: CanadaAnswers): boolean => answers.sibling || (accompanied(answers) && answers.spouseSibling)
+const hasRelative = (answers: CanadaAnswers): boolean => hasSibling(answers) || answers.relatives || (accompanied(answers) && answers.spouseRelatives)
 
 function ranking(answers: CanadaAnswers, age: number): Bounds {
   const { sources, transferability, additional } = crs
@@ -177,7 +184,7 @@ function ranking(answers: CanadaAnswers, age: number): Bounds {
       make('nomination', answers.nomination ? additional.nomination : 0),
       make('french', frenchPoints),
       make('canadian_study', best(additional.study.filter(row => row.credential === answers.canadianStudy))),
-      make('sibling', answers.sibling ? additional.sibling : 0)
+      make('sibling', hasSibling(answers) ? additional.sibling : 0)
     ])
   ])
   return { ...bounds, maximum: crs.maximum }
@@ -200,7 +207,7 @@ function workerGrid(answers: CanadaAnswers, age: number): PointsScore {
       make('adapt_work', answers.canadianYears >= 1 ? adaptability.work : 0),
       make('adapt_study', ['two_years', 'three_years'].includes(answers.canadianStudy) ? adaptability.study : 0),
       make('adapt_offer', hasOffer(answers) ? adaptability.arrangedEmployment : 0),
-      make('adapt_relatives', answers.relatives || answers.sibling ? adaptability.relatives : 0),
+      make('adapt_relatives', hasRelative(answers) ? adaptability.relatives : 0),
       make('adapt_partner_language', partner && least(answers.spouseLanguage) >= adaptability.partnerLanguage.clb ? adaptability.partnerLanguage.points : 0),
       make('adapt_partner_study', partner && answers.spouseStudy ? adaptability.partnerStudy : 0),
       make('adapt_partner_work', partner && answers.spouseCanadianYears >= 1 ? adaptability.partnerWork : 0)

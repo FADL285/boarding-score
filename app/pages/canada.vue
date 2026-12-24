@@ -8,6 +8,9 @@ const { t } = useI18n()
 const { years, day, signed, amount } = useFormats()
 const { today, isSaved, canUndo, answers, assessment, change, tryOut, undo, clear } = useCanada()
 
+/** A new form for each deletion, so a refused birth date goes too. */
+const deletions = ref(0)
+
 useSeoMeta({ title: () => t('canada.title'), description: () => t('canada.lead') })
 
 const score = computed(() => assessment.value.score)
@@ -53,10 +56,11 @@ const reportUrl = `https://github.com/FADL285/boarding-score/issues/new?title=${
         :title="$t('canada.title')"
         :lead="$t('canada.lead')"
         :saved="isSaved"
-        @clear="clear"
+        @clear="clear(); deletions++"
       />
 
       <CanadaForm
+        :key="deletions"
         class="order-3"
         :answers="answers"
         :today="today"

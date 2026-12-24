@@ -166,6 +166,18 @@ describe('changes over time', () => {
   })
 })
 
+describe('family in Canada', () => {
+  const grid = (answers: Partial<CanadaAnswers>) =>
+    program(answers, 'worker').score!.factors.find(factor => factor.id === 'grid_adaptability')!.children.find(factor => factor.id === 'adapt_relatives')!.points
+
+  it.each([['sibling', 'spouseSibling', 15], ['relatives', 'spouseRelatives', 0]] as const)('counts the %s of a spouse only while the spouse is coming', (own, spouses, bonus) => {
+    const gain = (answers: Partial<CanadaAnswers>) => total({ ...answers, [spouses]: true }) - total(answers)
+    expect([gain({ spouse: 'accompanying' }), grid({ spouse: 'accompanying', [spouses]: true })]).toEqual([bonus, 5])
+    expect([gain({ spouse: 'staying' }), grid({ spouse: 'staying', [spouses]: true })]).toEqual([0, 0])
+    expect(grid({ spouse: 'staying', [own]: true })).toBe(5)
+  })
+})
+
 describe('stored answers', () => {
   it('keeps valid answers and drops anything else', () => {
     expect(readCanadaAnswers({ first: [9, 9, 9, 11], second: [7, 7, 7], spouseLanguage: each(9), savings: -1, jobOffer: '150', known: 'yes', admissible: 'maybe' }))

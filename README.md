@@ -52,18 +52,18 @@ It is built with Nuxt 4, Nuxt UI and Tailwind CSS, and deploys to Cloudflare Pag
 
 ## Deploy
 
-No domain is needed: the site uses a free `pages.dev` address and the MCP server a free `workers.dev` one.
+The site is at `boarding-score.fadl.info`, set under Custom domains in the Pages project. A response header keeps the free `pages.dev` address out of search results. The MCP server uses a free `workers.dev` address.
 
 The first line creates the project once. It needs `--force`, because Wrangler otherwise sends new projects to Workers.
 
 ```sh
 pnpm exec wrangler pages project create boarding-score --production-branch main --force
-NUXT_PUBLIC_SITE_URL=https://boarding-score.pages.dev pnpm build
+NUXT_SITE_INDEXABLE=true NUXT_PUBLIC_SITE_URL=https://boarding-score.fadl.info pnpm build
 pnpm exec wrangler pages deploy --branch main
 pnpm exec wrangler deploy --config mcp/wrangler.jsonc
 ```
 
-Cloudflare changes the name if it is taken, so use the address it prints. Search engines stay out until a build also sets `NUXT_SITE_INDEXABLE=true`.
+Search engines stay out of any build that does not set `NUXT_SITE_INDEXABLE=true`.
 
 ## Contributing
 

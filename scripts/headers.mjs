@@ -47,6 +47,13 @@ const headers = `/*
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000
 
+# Only our own address belongs in search results, never the free copy.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
 /_nuxt/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

@@ -5,8 +5,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 const folder = 'app/assets/link-icons'
 const others = ['github.com', 'chatgpt.com', 'claude.ai', 'gemini.google.com']
-// The service returns a blank or generic picture for these.
-const without = ['kpmg.com']
+// The service returns a blank, generic or damaged picture for these.
+const without = ['kpmg.com', 'www.govinfo.gov']
 const sources = JSON.parse(readFileSync('data/sources.json', 'utf8')).map(source => new URL(source.url).hostname)
 
 for (const host of new Set([...sources, ...others])) {

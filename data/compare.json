@@ -152,14 +152,12 @@
         "currency": "EUR",
         "period": "year",
         "from": "2027-01-01",
-        "until": null,
+        "until": "2027-12-31",
         "sources": [
-          "de_18g",
-          "de_ceiling"
+          "de_bluecard_2027"
         ],
-        "sourceType": "derived",
-        "lastVerified": "2026-12-24",
-        "formula": "106200 * 0.5"
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
       },
       {
         "id": "de_reduced",
@@ -167,14 +165,12 @@
         "currency": "EUR",
         "period": "year",
         "from": "2027-01-01",
-        "until": null,
+        "until": "2027-12-31",
         "sources": [
-          "de_18g",
-          "de_ceiling"
+          "de_bluecard_2027"
         ],
-        "sourceType": "derived",
-        "lastVerified": "2026-12-24",
-        "formula": "106200 * 0.453"
+        "sourceType": "official",
+        "lastVerified": "2026-12-24"
       }
     ],
     "sources": [
@@ -513,10 +509,10 @@
       }
     ],
     "sources": [
-      "dk_scheme",
-      "dk_guide"
+      "dk_act",
+      "dk_bill"
     ],
-    "sourceType": "secondary",
+    "sourceType": "official",
     "lastVerified": "2026-12-24",
     "countries": [
       "AL",

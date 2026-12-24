@@ -2,7 +2,7 @@
 const files = import.meta.glob<string>('../assets/link-icons/*.png', { eager: true, query: '?url&no-inline', import: 'default' })
 const icons = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -'.png'.length), url]))
 // Dark marks on a clear background, which would disappear on our pages: both themes are dark.
-const dark = new Set(['chatgpt.com', 'enterprise.gov.ie', 'www.migrationsverket.se'])
+const dark = new Set(['chatgpt.com', 'enterprise.gov.ie', 'migration.sa.gov.au', 'www.migrationsverket.se'])
 </script>
 
 <script setup lang="ts">

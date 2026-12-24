@@ -77,9 +77,10 @@
     },
     {
       "sources": [
-        "dk_guide"
+        "dk_act",
+        "dk_bill"
       ],
-      "sourceType": "secondary",
+      "sourceType": "official",
       "lastVerified": "2026-12-24"
     }
   ],
@@ -92,6 +93,41 @@
         "ca_language",
         "ca_education",
         "ca_apply"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-24"
+    }
+  ],
+  "australia": [
+    {
+      "sources": [
+        "au_189",
+        "au_190",
+        "au_491"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-24"
+    }
+  ],
+  "germany": [
+    {
+      "insurance": 30000,
+      "total": 13092,
+      "sources": [
+        "de_cairo"
+      ],
+      "sourceType": "official",
+      "lastVerified": "2026-12-24"
+    }
+  ],
+  "canadaTimes": [
+    {
+      "timesFrom": "2026-12-07",
+      "experience": 6,
+      "worker": 9,
+      "nominee": 7,
+      "sources": [
+        "ca_times"
       ],
       "sourceType": "official",
       "lastVerified": "2026-12-24"

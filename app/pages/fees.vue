@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useMounted } from '@vueuse/core'
 import data from '~~/data/fees.json'
+import nominations from '~~/data/nominations.json'
+import allSources from '~~/data/sources.json'
 import { canadaFunds, canadaRules, canadaSample } from '~~/lib/canada'
 import { familySample, mostChildren, readFamily, totalFees } from '~~/lib/fees'
 import { germanyRules } from '~~/lib/germany'
@@ -23,6 +25,9 @@ const countryOf = (id: string) => ({ au: 'australia', ca: 'canada', at: 'austria
 const route = computed(() => all.find(item => item.id === chosen.value)!)
 const country = computed(() => countryOf(chosen.value))
 const result = computed(() => totalFees(route.value, family.value))
+const nominated = computed(() => route.value.charges.some(({ id }) => id === 'au_nomination'))
+const states = nominations.map(state => ({ ...state, url: allSources.find(({ id }) => id === state.sources[0])!.url }))
+const oldestState = states.reduce((oldest, state) => state.lastVerified < oldest.lastVerified ? state : oldest)
 const partner = computed({ get: () => family.value.partner, set: value => change({ partner: value }) })
 const children = computed({ get: () => family.value.children, set: value => change({ children: value }) })
 
@@ -87,7 +92,7 @@ const germany = computed(() => {
         {{ money(result.total, route.currency) }}
       </p>
       <p class="mt-2 text-[15px]">
-        {{ $t(result.complete ? 'fees.complete' : 'fees.atLeast') }}
+        {{ $t(result.complete ? 'fees.complete' : nominated ? 'fees.atLeastState' : 'fees.atLeast') }}
       </p>
       <dl class="mt-4">
         <div
@@ -97,7 +102,7 @@ const germany = computed(() => {
         >
           <dt>{{ $t(`fees.charge.${line.id}`) }}</dt>
           <dd class="text-end whitespace-nowrap tabular-nums">
-            {{ line.amount === null ? $t('unconfirmed') : money(line.amount, route.currency) }}
+            {{ line.id === 'au_nomination' ? $t('fees.byState') : line.amount === null ? $t('unconfirmed') : money(line.amount, route.currency) }}
           </dd>
         </div>
       </dl>
@@ -123,6 +128,45 @@ const germany = computed(() => {
       </p>
       <p class="ticket-stub flex items-center text-sm leading-snug">
         {{ $t('fees.stub') }}
+      </p>
+    </section>
+
+    <section
+      v-if="nominated"
+      class="lg:col-span-2"
+      data-states
+    >
+      <h2 class="text-2xl font-semibold">
+        {{ $t('fees.states.title') }}
+      </h2>
+      <p class="mt-3 max-w-[68ch] text-muted">
+        {{ $t('fees.states.text') }}
+      </p>
+      <dl class="mt-2 gap-x-16 lg:columns-2">
+        <div
+          v-for="state in states"
+          :key="state.id"
+          class="flex break-inside-avoid items-baseline justify-between gap-6 border-b border-default py-2"
+        >
+          <dt>
+            <ExternalLink
+              :href="state.url"
+              class="inline-block py-1 underline underline-offset-4"
+            >
+              {{ $t(`fees.states.${state.id}`) }}
+            </ExternalLink>
+            <span
+              v-if="state.interest"
+              class="block text-[15px] text-muted"
+            >{{ $t('fees.states.interest', { amount: money(state.interest, 'AUD') }) }}</span>
+          </dt>
+          <dd class="font-semibold whitespace-nowrap tabular-nums">
+            {{ state.fee === null ? $t('unconfirmed') : money(state.fee, 'AUD') }}
+          </dd>
+        </div>
+      </dl>
+      <p class="mt-3 text-muted">
+        <SourceBadge :value="oldestState" />
       </p>
     </section>
 

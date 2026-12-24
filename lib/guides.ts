@@ -3,6 +3,7 @@ import austria from '../data/austria.json'
 import canada from '../data/canada.json'
 import compare from '../data/compare.json'
 import draws from '../data/draws.json'
+import fees from '../data/fees.json'
 import germany from '../data/germany.json'
 import guideSources from '../data/guides.json'
 
@@ -68,6 +69,8 @@ function canadaValues(): Record<string, Value> {
   const ages = crs.age.filter(row => row.without === most(crs.age))
   const round = draws.rounds.find(row => row.category === 'experience')!
   const abilities = 4
+  const steps = guideSources.canada[0]!
+  const times = guideSources.canadaTimes[0]!
   return {
     maximum: crs.maximum,
     rules_from: crs.from,
@@ -90,8 +93,12 @@ function canadaValues(): Record<string, Value> {
     trades_speaking: programs.trades.minLanguage.speaking,
     trades_reading: programs.trades.minLanguage.reading,
     funds_one: funds.amounts[0]!,
-    profile_months: guideSources.canada[0]!.profileMonths,
-    apply_days: guideSources.canada[0]!.applyDays,
+    profile_months: steps.profileMonths,
+    apply_days: steps.applyDays,
+    times_from: times.timesFrom,
+    wait_experience: times.experience,
+    wait_worker: times.worker,
+    wait_nominee: times.nominee,
     round_number: round.number,
     round_date: round.date,
     round_invitations: round.invitations,
@@ -130,6 +137,7 @@ function germanyValues(): Record<string, Value> {
   const { points, livingCosts, threshold } = germany
   const [young, older] = points.age as [typeof points.age[0], typeof points.age[0]]
   const [first, second] = livingCosts.monthly as [typeof livingCosts.monthly[0], typeof livingCosts.monthly[0]]
+  const cairo = guideSources.germany[0]!
   return {
     mark: threshold,
     partial: points.partialRecognition,
@@ -149,7 +157,10 @@ function germanyValues(): Record<string, Value> {
     living_a: first.amount,
     year_a: String(first.year),
     living_b: second.amount,
-    year_b: String(second.year)
+    year_b: String(second.year),
+    living_total: cairo.total,
+    insurance: cairo.insurance,
+    visa_fee: fees.find(row => row.id === 'de-oc')!.charges[0]!.main
   }
 }
 
@@ -166,10 +177,10 @@ function europeValues(): Record<string, Value> {
 }
 
 export const guides: Record<GuideId, Guide> = {
-  'australia': { values: australiaValues(), sources: [...australia.versions, australia.versions[0]!.passMark, australia.invitationDays, australia.ielts] },
-  'canada': { values: canadaValues(), sources: [canada.crs, ...Object.values(canada.programs), canada.funds, draws, ...guideSources.canada] },
+  'australia': { values: australiaValues(), sources: [...australia.versions, australia.versions[0]!.passMark, australia.invitationDays, australia.ielts, ...guideSources.australia] },
+  'canada': { values: canadaValues(), sources: [canada.crs, ...Object.values(canada.programs), canada.funds, draws, ...guideSources.canada, ...guideSources.canadaTimes] },
   'austria': { values: austriaValues(), sources: [austria] },
-  'germany': { values: germanyValues(), sources: [germany, germany.livingCosts] },
+  'germany': { values: germanyValues(), sources: [germany, germany.livingCosts, ...guideSources.germany] },
   'job-offer-europe': { values: europeValues(), sources: guideSources.europe },
   'sources-and-scams': {
     values: { pass_mark: australia.versions[0]!.passMark.value },

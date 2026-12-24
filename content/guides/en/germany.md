@@ -36,14 +36,21 @@ You may work up to twenty hours a week on the card, and try out a job for up to 
 
 ## What you will have to prove
 
-What you need depends on your path, so collect what applies to you early:
+This is the list of the German embassy in Cairo. Another mission can ask for something else, so check the page of the one where you apply.
 
-- Your qualification, and that the state where you earned it recognises it. If Germany has recognised it, fully or in part, you need that decision.
-- On the path with points, your German or English level.
-- If you claim points for work, your jobs after you qualified, with dates that show they fall inside the period that counts.
-- The money for your living costs.
+- **Passport:** signed, not more than ten years old, with at least two blank pages, and valid for at least three months after the visa ends. You add a biometric photo from the last six months.
+- **Money:** €{living_total} for twelve months in {year_a}. You show it with a blocked account, or with a formal obligation letter from a person who lives permanently in Germany. The confirmation of a blocked account must state both the total and the monthly amount.
+- **Qualification:** your legalised certificates and your grades. Without points, you add the German recognition of your qualification. With points, you add proof that the state where you earned it recognises it, or the German notice of partial recognition, and a printout of the self-check on Make it in Germany.
+- **Language, on the path with points:** a certificate for German at A1 or English at B2, from a provider certified by ALTE, or TOEFL.
+- **Points:** proof of each one you claim, such as employer references for your work.
+- **Your plan:** a complete CV and a motivation letter, both signed by you, a sign that you have started looking for work, and where you will stay.
+- **Health insurance:** for the whole stay, valid in all Schengen states, with cover of at least €{insurance}.
 
-We could not read the official checklist. The German mission where you apply gives the full list, with its rules on forms and translations, so ask for it before you pay for anything.
+### If you apply in Egypt
+
+You apply online in the Consular Services Portal, from three months before you travel. TLScontact checks your documents, then gives you an appointment to hand in the originals and your fingerprints. The embassy decides. The visa costs €{visa_fee}, and TLScontact charges a service fee on top.
+
+Egyptian public documents usually have to be translated into German or English, certified and legalised. A degree in English needs no translation.
 
 ## What the card does not do
 

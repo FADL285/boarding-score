@@ -8,7 +8,7 @@
       "id": "second_pause",
       "date": "2026-12-23",
       "sources": [
-        "us_dv_orders"
+        "us_ivannikov_stay"
       ],
       "sourceType": "secondary",
       "lastVerified": "2026-12-24"
@@ -17,7 +17,7 @@
       "id": "paused",
       "date": "2026-12-18",
       "sources": [
-        "us_dv_orders"
+        "us_kuznetsova_stay"
       ],
       "sourceType": "secondary",
       "lastVerified": "2026-12-24"
@@ -26,7 +26,7 @@
       "id": "deadline",
       "date": "2026-12-17",
       "sources": [
-        "us_dv_orders"
+        "us_ivannikov"
       ],
       "sourceType": "secondary",
       "lastVerified": "2026-12-24"

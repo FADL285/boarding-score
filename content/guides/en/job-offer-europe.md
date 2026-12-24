@@ -65,7 +65,7 @@ In eight European countries, a job offer that meets the rules matters more than 
 - **Pay Limit Scheme:** open to any occupation that reaches the pay limit.
 - **Collective Agreement Scheme:** starts on {dk_from} with a lower pay limit, only for citizens of {dk_countries} countries and only with a certified employer. The list is on our comparison page.
 
-The Danish immigration site did not open for us, so part of this comes from other publishers. Check it before you act.
+These countries are the ones the government named in the bill. The minister publishes the binding list, and we have not found it yet, so check it before you act.
 
 ## Before you sign
 

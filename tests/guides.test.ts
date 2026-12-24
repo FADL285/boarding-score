@@ -17,7 +17,7 @@ describe.each(guideIds)('guide: %s', (id) => {
 
   it.each(['en', 'ar'] as const)('writes no rule number by hand, and leaves no name unfilled: %s', (language) => {
     const text = read(language, id)
-    const byHand = text.replace(/^\d\. /gm, '').replace(/\{\w+\}/g, '').replace(/\b(189|190|491|[ABC][12])\b|(TEER|level|المهارة|المستوى) \d( (or|أو) \d)?/g, '')
+    const byHand = text.replace(/^\d\. /gm, '').replace(/\{\w+\}/g, '').replace(/\b(189|190|491|[ABC][12])\b|(Form|النموذج) \d+a?|(TEER|level|المهارة|المستوى) \d( (or|أو) \d)?/g, '')
     expect(byHand.match(/.*\d.*/g)).toBeNull()
     const { title, lead, body } = splitGuide(fillGuide(text, id, language))
     for (const part of [title, lead, body]) expect(part).toMatch(/^(?![{}])[^{}]+$/)

@@ -58,6 +58,10 @@ Then the steps run in this order:
 
 A document that is not in English or French needs a translation stamped by a certified translator. If no certified translator can do it, the translator signs an affidavit instead. Upload a scan of the document that was translated too, whether that is the original or a certified copy. {apply_days} days is short for police certificates from several countries, so find out early how each one issues them.
 
+## How long the decision takes
+
+For someone who applies now, the government gives about {wait_experience} months through the Canadian Experience Class, {wait_worker} as a Federal Skilled Worker, and {wait_nominee} as a provincial nominee in Express Entry. These are its figures of {times_from}. It updates them every month, and says they are neither a maximum nor a guarantee.
+
 ## Where to start
 
 Take the language test first. It affects whether you are eligible, your ranking and your combinations, and you can take it again.

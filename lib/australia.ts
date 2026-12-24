@@ -87,13 +87,13 @@ export const australiaSample: AustraliaAnswers = {
 }
 
 const { known, english } = australiaOptions
-const answerRules = {
+export const australiaAnswerRules = {
   options: { ...australiaOptions, partnerEnglish: english, occupation: known, skillsAssessment: known, nomination: known },
   ranges: { age: [18, 50], overseasMonths: [0, 120], australianMonths: [0, 120], level1Months: [0, 120], level2Months: [0, 120] }
 } as const
 
 export function readAustraliaAnswers(stored: unknown): AustraliaAnswers {
-  return readAnswers(australiaSample, answerRules, stored)
+  return readAnswers(australiaSample, australiaAnswerRules, stored)
 }
 
 const rank = (level: AustraliaAnswers['english']): number => australiaOptions.english.indexOf(level)

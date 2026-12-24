@@ -10,6 +10,12 @@ function sourceIds(value: unknown): string[] {
   return Object.entries(value).flatMap(([key, item]) => key === 'sources' ? item as string[] : sourceIds(item))
 }
 
+/** Every source a set of rules names. */
+export function sourcesIn(rules: object, all: Source[]): Source[] {
+  const used = new Set(sourceIds(rules))
+  return all.filter(source => used.has(source.id))
+}
+
 /** Kept out because they only help the page, or are listed once under the sources. */
 const pageOnly = ['sources', 'compareKey']
 const trimmed = (value: object): object => JSON.parse(JSON.stringify(value, (key, item) =>
@@ -26,14 +32,13 @@ export function promptParts<Answers extends { age: number, birthDate: string | n
   const { age: _, ...withoutAge } = rest
   const ageIn = (assumptions: Assessment<Answers>['assumptions']): number =>
     birthDate ? ageOn(birthDate, String(assumptions.find(item => item.id === 'age_on_date')?.params?.date ?? today)) : rest.age
-  const used = new Set(sourceIds(rules))
   return {
     answers: birthDate ? withoutAge : rest,
     results: assessments.map(({ ageChanges, ...result }) => trimmed({
       age: ageIn(result.assumptions), ...result, ageChanges: ageChanges.items.map(({ date: _, ...item }) => item)
     })),
     rules,
-    sources: allSources.filter(source => used.has(source.id))
+    sources: sourcesIn(rules, allSources)
   }
 }
 

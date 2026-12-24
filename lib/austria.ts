@@ -67,13 +67,13 @@ export const austriaSample: AustriaAnswers = {
   livingCosts: 'unknown'
 }
 
-const answerRules = {
+export const austriaAnswerRules = {
   options: { ...austriaOptions, offer: known, pay: known, general: known, accommodation: known, insurance: known, livingCosts: known },
   ranges: { age: [18, 60], halfYears: [0, 40] }
 } as const
 
 export function readAustriaAnswers(stored: unknown): AustriaAnswers {
-  return readAnswers(austriaSample, answerRules, stored)
+  return readAnswers(austriaSample, austriaAnswerRules, stored)
 }
 
 function scoreFor(answers: AustriaAnswers, age: number): PointsScore {

@@ -113,7 +113,7 @@ export const canadaSample: CanadaAnswers = {
   admissible: 'unknown'
 }
 
-const answerRules = {
+export const canadaAnswerRules = {
   options: { ...canadaOptions, continuousYear: known, canadianRecent: known, tradeWork: known, tradeOffer: known, outsideQuebec: known, resultsValid: known, admissible: known },
   ranges: {
     age: [17, 60], first: [3, 10], second: [3, 10], spouseLanguage: [3, 10], foreignYears: [0, 10], canadianYears: [0, 10],
@@ -122,7 +122,7 @@ const answerRules = {
 } as const
 
 export function readCanadaAnswers(stored: unknown): CanadaAnswers {
-  return readAnswers(canadaSample, answerRules, stored)
+  return readAnswers(canadaSample, canadaAnswerRules, stored)
 }
 
 const least = (levels: Abilities): number => Math.min(...levels)

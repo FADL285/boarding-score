@@ -48,13 +48,13 @@ export const germanySample: GermanyAnswers = {
   location: 'abroad'
 }
 
-const answerRules = {
+export const germanyAnswerRules = {
   options: { ...germanyOptions, shortage: known, livingCosts: known },
   ranges: { age: [18, 60] }
 } as const
 
 export function readGermanyAnswers(stored: unknown): GermanyAnswers {
-  return readAnswers(germanySample, answerRules, stored)
+  return readAnswers(germanySample, germanyAnswerRules, stored)
 }
 
 const agePoints = (age: number): number => germanyRules.points.age.find(row => age <= row.max)?.points ?? 0

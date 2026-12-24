@@ -85,6 +85,8 @@ function canadaValues(): Record<string, Value> {
     worker_language: programs.worker.minLanguage,
     experience_high: programs.experience.minLanguage['0-1'],
     experience_low: programs.experience.minLanguage['2-3'],
+    trades_speaking: programs.trades.minLanguage.speaking,
+    trades_reading: programs.trades.minLanguage.reading,
     funds_one: funds.amounts[0]!,
     round_number: round.number,
     round_date: round.date,

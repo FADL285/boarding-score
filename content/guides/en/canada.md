@@ -4,9 +4,9 @@ Canada asks two separate questions: can you enter the pool, and how do you rank 
 
 ## First: one program is enough
 
-- **Federal Skilled Worker:** one continuous year of skilled work, CLB {worker_language} in every language ability, and {worker_mark} points on a selection grid of its own. That grid has nothing to do with your ranking score.
+- **Federal Skilled Worker:** one continuous year of skilled work in the last ten years, CLB {worker_language} in every language ability, and {worker_mark} points on a selection grid of its own. That grid has nothing to do with your ranking score.
 - **Canadian Experience Class:** one year of skilled work in Canada in the last three years. The language level is CLB {experience_high} for TEER 0 or 1 jobs and CLB {experience_low} for TEER 2 or 3.
-- **Federal Skilled Trades:** two years in an eligible trade, and either a job offer or a Canadian certificate in it.
+- **Federal Skilled Trades:** two years in an eligible trade in the last five years, and either a job offer or a Canadian certificate in it. The language level is CLB {trades_speaking} for speaking and listening, and CLB {trades_reading} for reading and writing.
 
 A foreign qualification needs an Educational Credential Assessment before the Federal Skilled Worker program will count it.
 

@@ -26,13 +26,13 @@ The pass mark is {pass_mark}. These are the parts that move most scores:
 - **Skilled work:** up to {now_work_cap} in total. Years in Australia earn more than years elsewhere.
 - **Education:** {now_doctorate} for a doctorate and {now_bachelor} for a bachelor's or master's.
 - **Nomination:** {now_190} for subclass 190 and {now_491} for subclass 491.
-- **Partner:** {now_single} if you have none, or if your partner is under {age_limit}, skilled and has Competent English. Less in other cases.
+- **Partner:** {now_single} if you have none, or if your partner is an Australian citizen or permanent resident. You also get {now_single} if your partner applies with you, is under {age_limit}, has a suitable skills assessment and has Competent English.
 
 ## The test from {new_from}
 
 - **Age:** up to {new_age_points}, for ages {new_age_min} to {new_age_max}.
 - **English:** {new_superior} for Superior and {new_proficient} for Proficient.
-- **Skilled work:** {new_level1} for {new_months} months at skill level 1, or {new_level2} at level 2. It does not matter which country you worked in.
+- **Skilled work:** {new_level1} for {new_months} months at skill level 1, or {new_level2} at level 2. The work must be in your occupation or a closely related one, in the last ten years. It does not matter which country you worked in.
 - **Education:** {new_doctorate} for a doctorate and {new_bachelor} for a bachelor's or master's.
 - **Priority skills:** {new_priority}, for occupations on a list that has not been published. This and education count as one part, and only the higher one is used.
 - **Nomination:** from {new_group_min} to {new_group_max}, depending on the state's group. The groups have not been published either.

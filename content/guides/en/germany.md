@@ -23,7 +23,7 @@ Then you need {mark} points:
 - **Related work after you qualified:** {work_two} for two years in the last five, or {work_five} for five years in the last seven.
 - **Shortage occupation:** {shortage}.
 - **Age:** {age_a_points} up to {age_a}, and {age_b_points} up to {age_b}.
-- **Six months of legal stay in Germany in the last five years:** {stay}.
+- **Six months of legal stay in Germany without a break, in the last five years:** {stay}.
 - **A spouse who also qualifies and moves with you:** {spouse}.
 
 A notice of partial recognition gives the most points of any single item, and it also replaces the qualification condition.

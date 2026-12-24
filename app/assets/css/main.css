@@ -2,8 +2,54 @@
 @import "@nuxt/ui";
 @import "@fontsource-variable/alexandria";
 
+/* System letters at the width of ours, so lines break in the same places before and after our font arrives. */
+@font-face {
+  font-family: "Alexandria Arial";
+  src: local("Arial");
+  font-weight: 100 500;
+  size-adjust: 108%;
+}
+
+@font-face {
+  font-family: "Alexandria Arial";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600 900;
+  size-adjust: 106%;
+}
+
+@font-face {
+  font-family: "Alexandria Arial";
+  src: local("Arial");
+  font-weight: 100 500;
+  size-adjust: 146%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Alexandria Arial";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600 900;
+  size-adjust: 151%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Alexandria Android";
+  src: local("Roboto");
+  font-weight: 100 900;
+  size-adjust: 119%;
+}
+
+@font-face {
+  font-family: "Alexandria Android";
+  src: local("Noto Naskh Arabic UI"), local("Noto Naskh Arabic");
+  font-weight: 100 900;
+  size-adjust: 129%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
 @theme {
-  --font-sans: "Alexandria Variable", system-ui, sans-serif;
+  --font-sans: "Alexandria Variable", "Alexandria Arial", "Alexandria Android", system-ui, sans-serif;
 }
 
 @theme inline {
@@ -169,6 +215,8 @@
 @utility field {
   min-height: 48px;
   padding: 0 14px;
+  /* iPhones zoom the whole page into a field with smaller letters. */
+  font-size: 1rem;
   border: 1px solid var(--ground-dim);
   border-radius: 6px;
   background: var(--ui-bg-elevated);

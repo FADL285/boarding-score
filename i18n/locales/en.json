@@ -830,7 +830,7 @@
       "c1": "C1 or higher"
     },
     "experience": {
-      "none": "Less than 2 years",
+      "none": "Neither of these",
       "two": "At least 2 years in the last 5",
       "five": "At least 5 years in the last 7"
     },

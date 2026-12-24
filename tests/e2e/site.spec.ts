@@ -75,6 +75,54 @@ test('guides open from the home page, show the rule values and lead to the calcu
   await expect(page).toHaveURL(/\/ar\/australia$/)
 })
 
+test('every page has its own share image, title and description', async ({ page, request }) => {
+  const seen = new Set<string>()
+  for (const path of pages.filter(path => !path.includes('nothing'))) {
+    const html = await (await request.get(path)).text()
+    const image = new URL(/property="og:image" content="([^"]+)"/.exec(html)![1]!).pathname
+    const response = await request.get(image)
+    expect(response.headers()['content-type'], image).toBe('image/png')
+    seen.add(image)
+  }
+  expect(seen.size).toBe(pages.length - 2)
+
+  await page.goto('/ar/canada')
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', await page.locator('h1').innerText())
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/ar\/canada$/)
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', /[^r]\/canada$/)
+})
+
+test('a value nobody checked for 90 days carries a warning', async ({ page }) => {
+  await page.clock.setFixedTime('2026-12-24')
+  await page.goto('/fees')
+  await expect(page.getByText('Not checked for over 90 days').first()).toBeHidden()
+  await page.clock.setFixedTime('2126-01-01')
+  await page.reload()
+  await expect(page.getByText('Not checked for over 90 days').first()).toBeVisible()
+})
+
+test.describe('a visitor whose browser is in Arabic', () => {
+  test.use({ locale: 'ar-EG' })
+
+  test('is offered the Arabic site once, and never moved to it', async ({ page }) => {
+    await page.goto('/')
+    const offer = page.getByRole('complementary', { name: 'العربية' })
+    await expect(offer).toBeVisible()
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    await expect(page).toHaveURL('/')
+    await offer.getByRole('button', { name: 'إغلاق' }).click()
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(offer).toBeHidden()
+
+    await page.evaluate(() => localStorage.clear())
+    await page.reload()
+    await offer.getByRole('link').click()
+    await expect(page).toHaveURL('/ar')
+    await expect(offer).toBeHidden()
+  })
+})
+
 test('an unknown guide is a missing page', async ({ page }) => {
   expect((await page.goto('/guides/nothing-here'))?.status()).toBe(404)
 })

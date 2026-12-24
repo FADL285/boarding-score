@@ -8,8 +8,10 @@ Public site: points calculators for immigration to Australia, Canada, Austria an
 | --- | --- |
 | `pnpm dev` | Local site |
 | `pnpm lint`, `pnpm typecheck`, `pnpm test` | Run before every commit |
-| `pnpm build` | Static site, 404 pages and headers in `.output/public` |
+| `pnpm build` | Static site, 404 pages, share images and headers in `.output/public`. Needs `pnpm exec playwright install chromium-headless-shell`, or a Chrome path in `CHROME_PATH` |
 | `pnpm build:mcp` | Bundle the MCP Worker in `mcp/`, without deploying |
+| `pnpm data:due` | Sources by oldest check. The update procedure is `docs/data-updates.md` |
+| `pnpm test:speed` | Lighthouse on six pages of the build |
 | `pnpm test:e2e` | Browser tests against the build, on Cloudflare Pages' local server |
 
 ## Rules

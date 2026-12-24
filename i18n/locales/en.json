@@ -75,7 +75,7 @@
     "lead": "This site has no accounts, no advertising and no analytics scripts.",
     "answers": {
       "title": "On your device",
-      "text": "The site saves your calculator answers and your choice of theme in your browser. They are not sent to us. The Delete my answers button on the calculator page removes the answers."
+      "text": "The site saves your calculator answers, your choice of theme and whether you closed the language note in your browser. The site does not send them to us. The Delete my answers button on the calculator page removes the answers."
     },
     "hosting": {
       "title": "Hosting",
@@ -107,7 +107,8 @@
     "official": "Official",
     "derived": "Calculated from official figures",
     "secondary": "Secondary",
-    "verified": "Last verified: {date}"
+    "verified": "Last verified: {date}",
+    "old": "Not checked for over 90 days. Open the source before you rely on this."
   },
   "unconfirmed": "Not confirmed",
   "outcome": {
@@ -1295,5 +1296,10 @@
     "list": "All sources",
     "mistake": "Found a mistake? Report it on GitHub, with a link to the official page. Please leave out your own case details, because reports are public.",
     "report": "Report a mistake"
+  },
+  "otherLanguage": {
+    "text": "هذا الموقع متاح بالعربية أيضًا.",
+    "open": "افتحه بالعربية",
+    "close": "إغلاق"
   }
 }

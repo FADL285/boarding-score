@@ -11,7 +11,7 @@ const ready = useMounted()
 const all = data as ComparedRoute[]
 const filter = ref<'all' | 'without'>('all')
 
-useSeoMeta({ title: () => t('compare.title'), description: () => t('compare.lead') })
+usePageMeta(() => t('compare.title'), () => t('compare.lead'))
 
 const filters = computed(() => (['all', 'without'] as const).map(value => ({ value, label: t(`compare.${value}`) })))
 const routes = computed(() => all

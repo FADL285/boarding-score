@@ -42,7 +42,7 @@ function erase(): void {
   void nextTick(() => erased.value = true)
 }
 
-useSeoMeta({ title: () => t('connect.title'), description: () => t('connect.lead') })
+usePageMeta(() => t('connect.title'), () => t('connect.lead'))
 </script>
 
 <template>

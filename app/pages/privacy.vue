@@ -2,7 +2,7 @@
 const { t } = useI18n()
 const sections = ['answers', 'ai', 'key', 'mcp', 'hosting', 'third'] as const
 
-useSeoMeta({ title: () => t('privacy.title'), description: () => t('privacy.lead') })
+usePageMeta(() => t('privacy.title'), () => t('privacy.lead'))
 </script>
 
 <template>

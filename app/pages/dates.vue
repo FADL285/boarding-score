@@ -6,7 +6,7 @@ const { day } = useFormats()
 const localePath = useLocalePath()
 const today = useToday()
 
-useSeoMeta({ title: () => t('dates.title'), description: () => t('dates.lead') })
+usePageMeta(() => t('dates.title'), () => t('dates.lead'))
 
 const groups = computed(() => [
   { id: 'next' as const, events: events.filter(event => event.date >= today.value) },

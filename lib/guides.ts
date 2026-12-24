@@ -3,6 +3,7 @@ import austria from '../data/austria.json'
 import canada from '../data/canada.json'
 import draws from '../data/draws.json'
 import germany from '../data/germany.json'
+import guideSources from '../data/guides.json'
 
 export const guideIds = ['australia', 'canada', 'austria', 'germany', 'sources-and-scams'] as const
 export type GuideId = typeof guideIds[number]
@@ -156,10 +157,7 @@ export const guides: Record<GuideId, Guide> = {
   'germany': { values: germanyValues(), sources: [germany, germany.livingCosts] },
   'sources-and-scams': {
     values: { pass_mark: australia.versions[0]!.passMark.value },
-    sources: [
-      { sources: ['ca_scams', 'ca_representatives'], sourceType: 'official', lastVerified: '2026-12-24' },
-      { sources: ['au_agents'], sourceType: 'official', lastVerified: '2026-12-24' }
-    ]
+    sources: guideSources.scams
   }
 }
 

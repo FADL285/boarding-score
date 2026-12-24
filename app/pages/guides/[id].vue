@@ -14,7 +14,7 @@ const { data: guide } = await useAsyncData(`guide-${id}-${locale.value}`, async 
   return { title, lead, html: await marked.parse(body) }
 })
 
-useSeoMeta({ title: () => guide.value?.title, description: () => guide.value?.lead, ogType: 'article' })
+usePageMeta(() => guide.value?.title ?? '', () => guide.value?.lead ?? '', 'article')
 </script>
 
 <template>

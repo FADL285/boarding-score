@@ -11,7 +11,7 @@ const { today, isSaved, canUndo, answers, assessment, change, tryOut, undo, clea
 /** A new form for each deletion, so a refused birth date goes too. */
 const deletions = ref(0)
 
-useSeoMeta({ title: () => t('canada.title'), description: () => t('canada.lead') })
+usePageMeta(() => t('canada.title'), () => t('canada.lead'))
 
 const score = computed(() => assessment.value.score)
 /** One line for ten points, rounded on the running total so the barcode always matches the score. */

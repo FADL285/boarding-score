@@ -182,6 +182,20 @@ usePageMeta(() => t('connect.title'), () => t('connect.lead'))
           >
             {{ $t('connect.keyNote', { company: company.name }) }}
           </p>
+          <p
+            v-if="picked === 'gemini'"
+            class="mt-2"
+          >
+            {{ $t('connect.gemini') }}
+            <ExternalLink
+              href="https://aistudio.google.com/docs/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline underline-offset-4"
+            >
+              {{ $t('connect.geminiTerms') }}
+            </ExternalLink>
+          </p>
           <ExternalLink
             :href="company.keys"
             target="_blank"

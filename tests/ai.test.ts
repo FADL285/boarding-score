@@ -17,15 +17,16 @@ afterEach(() => vi.unstubAllGlobals())
 const good: Record<ProviderId, unknown> = {
   openrouter: { choices: [{ message: { content: ' Hello ' }, finish_reason: 'stop' }] },
   openai: { status: 'completed', output: [{ type: 'reasoning' }, { type: 'message', content: [{ type: 'output_text', text: ' Hello ' }] }] },
-  anthropic: { stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: 'secret' }, { type: 'text', text: ' Hello ' }] }
+  anthropic: { stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: 'secret' }, { type: 'text', text: ' Hello ' }] },
+  gemini: { candidates: [{ finishReason: 'STOP', content: { role: 'model', parts: [{ text: 'secret', thought: true }, { text: ' Hello ' }] } }] }
 }
 
 describe('askAi', () => {
-  it.each(providerIds)('%s gets the key in a header only, and the parts separately', async (id) => {
+  it.each(providerIds.filter(id => id !== 'gemini'))('%s gets the key in a header only, and the parts separately', async (id) => {
     const fake = reply(good[id])
     expect(await askAi(id, key, providers[id].models[0].id, prompt, quiet())).toEqual({ from: 'ai', text: 'Hello', cut: false })
     const [url, init] = fake.mock.calls[0]!
-    expect(url).toBe(providers[id].url)
+    expect(url).toBe(providers[id].url(''))
     expect(url).toMatch(/^https:/)
     expect(JSON.stringify(init.headers)).toContain(key)
     expect(init.body).not.toContain(key)
@@ -58,6 +59,29 @@ describe('askAi', () => {
     await expect(askAi('openrouter', key, 'm', prompt, quiet())).rejects.toMatchObject({ code: 'network' })
   })
 
+  it('writes to Google in its own format, with the key in a header only', async () => {
+    const fake = reply(good.gemini)
+    const turns: Turn[] = [question, { from: 'ai', text: 'Because.' }, { from: 'visitor', text: 'And?' }]
+    expect(await askAi('gemini', key, 'gemini-3.8-flash', { ...prompt, turns }, quiet())).toEqual({ from: 'ai', text: 'Hello', cut: false })
+    const [url, init] = fake.mock.calls[0]!
+    expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent')
+    expect(init.headers).toMatchObject({ 'x-goog-api-key': key })
+    expect(init.body).not.toContain(key)
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      systemInstruction: { parts: [{ text: 'RULES' }] },
+      contents: [['user', 'DATA'], ['user', 'Why?'], ['model', 'Because.'], ['user', 'And?']].map(([role, text]) => ({ role, parts: [{ text }] }))
+    })
+  })
+
+  it('tells a wrong Google key from another bad request, and a blocked question from an answer', async () => {
+    reply({ error: { code: 400, status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } }, 400)
+    await expect(askAi('gemini', key, 'm', prompt, quiet())).rejects.toMatchObject({ code: 'key' })
+    reply({ error: { code: 400, status: 'FAILED_PRECONDITION' } }, 400)
+    await expect(askAi('gemini', key, 'm', prompt, quiet())).rejects.toMatchObject({ code: 'failed' })
+    reply({ promptFeedback: { blockReason: 'SAFETY' } })
+    await expect(askAi('gemini', key, 'm', prompt, quiet())).rejects.toMatchObject({ code: 'empty' })
+  })
+
   it('marks a reply that stopped at the limit', async () => {
     reply({ choices: [{ message: { content: 'Half' }, finish_reason: 'length' }] })
     expect((await askAi('openrouter', key, 'm', prompt, quiet())).cut).toBe(true)
@@ -83,6 +107,9 @@ describe('keyProblem', () => {
     expect(keyProblem('openai', key)).toBe('other')
     expect(keyProblem('openrouter', `sk-ant-${'k'.repeat(30)}`)).toBe('other')
     expect(keyProblem('openai', `sk-${'k'.repeat(30)}`)).toBeNull()
+    expect(keyProblem('gemini', `AIza${'k'.repeat(35)}`)).toBeNull()
+    expect(keyProblem('openai', `AIza${'k'.repeat(35)}`)).toBe('other')
+    expect(keyProblem('gemini', key)).toBe('other')
     expect(keyProblem('openai', 'sk-short')).toBe('shape')
     expect(keyProblem('openai', `sk-${'k'.repeat(30)}\nX: y`)).toBe('shape')
   })

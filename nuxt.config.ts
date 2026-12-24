@@ -2,7 +2,7 @@ const indexable = process.env.NUXT_SITE_INDEXABLE === 'true'
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 if (indexable && !process.env.NUXT_PUBLIC_SITE_URL) throw new Error('Set NUXT_PUBLIC_SITE_URL before letting search engines in.')
 // A launch build offers a company only after a real key has been tested from the public address. NUXT_PUBLIC_AI_PROVIDERS names them.
-const aiProviders = process.env.NUXT_PUBLIC_AI_PROVIDERS ?? (indexable ? '' : 'openrouter,openai,anthropic')
+const aiProviders = process.env.NUXT_PUBLIC_AI_PROVIDERS ?? (indexable ? '' : 'openrouter,openai,anthropic,gemini')
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({

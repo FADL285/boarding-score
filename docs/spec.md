@@ -251,7 +251,7 @@ All tables are copied from the linked official pages when the data is written. T
 - Order shown to the visitor: written explanation, ask your own AI app, connect a key, browser model when available.
 - The written explanation is built from the assessment by our code in both languages. It needs no network.
 - The prepared prompt contains the visitor's answers, the assessment, the rules used and their sources. A birth date is replaced by the age, and birthdays are left out. It is shown before copying. Answers and prompts never go in an address: a link to an AI app opens its plain home page, and the visitor pastes.
-- Providers in v1: OpenRouter by OAuth PKCE or key, OpenAI and Anthropic by key. Gemini models are reachable through OpenRouter. A direct Gemini key is not offered in v1: Google's terms say the API is not for consumer use, forbid personal information in unpaid use, and bar services likely to be used by people under 18.
+- Providers in v1: OpenRouter by OAuth PKCE or key, OpenAI, Anthropic and Google Gemini by key. Fadl chose to add Gemini on 25 December 2026, knowing Google's terms: the API is not for consumer use, unpaid use may be read by people and must not include personal information, users must be 18, and services for the EEA, Switzerland and the UK must use the paid one. How the last rule applies when visitors bring their own key is unclear. The page shows the points that concern the visitor beside the key and again before the first question.
 - Each provider is a small `fetch` adapter with a fixed HTTPS address, the key in a header, no redirects and scrubbed errors. It ships only after an authenticated test from the deployed address and a check of the provider's terms. A launch build offers only the companies named in `NUXT_PUBLIC_AI_PROVIDERS`, and none by default. One that fails is left out; keys are never sent through our Worker.
 - Keys stay in memory by default, so closing or reloading the page forgets them. Remembering one in the browser is opt-in, with a warning about shared devices and extensions. Keys never appear in a URL, log, error, page state or prompt. The page advises a spending limit.
 - OpenRouter returns to one fixed callback page. A new random verifier is made for each attempt and kept in that tab. A callback without its verifier is refused, the code leaves the address bar at once, and temporary data is cleared on every outcome.
@@ -320,7 +320,7 @@ Each step is a pull request that works on its own.
 
 ## Out of Scope
 
-- A direct Gemini key, Nuxt Content and Nuxt Studio.
+- Nuxt Content and Nuxt Studio.
 - Living-cost tools, currency conversion, accounts, cloud sync, email alerts, a CMS or admin dashboard, WebMCP, live draw refresh in the page, a site-funded AI model, income features.
 - Predictions of invitations, acceptance rates or processing times.
 - Document checking and advice on an individual case.

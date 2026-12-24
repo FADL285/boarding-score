@@ -93,6 +93,28 @@ test('nothing is sent before consent, and a reply shows no HTML and no unknown l
   expect(body).not.toContain(key)
 })
 
+test('a Google key comes with Google\'s conditions, and the question goes to Google only', async ({ page, context }) => {
+  let sent = ''
+  await context.route('https://generativelanguage.googleapis.com/**', (route) => {
+    sent = route.request().url()
+    return route.fulfill({ headers: cors, json: { candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'Try a language test.' }] } }] } })
+  })
+  await page.goto('/connect')
+  await page.getByText('Google Gemini', { exact: true }).click()
+  await expect(page.getByText('people may read them')).toBeVisible()
+  await page.getByLabel('Google Gemini key').fill(`AIza${'k'.repeat(35)}`)
+  await page.getByRole('button', { name: 'Use this key' }).click()
+  await expect(page.getByRole('heading', { name: 'Connected to Google Gemini' })).toBeVisible()
+  await openCanada(page)
+  await page.getByLabel('Your question').fill('What next?')
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
+  await expect(page.getByRole('group', { name: 'Send this to Google Gemini?' })).toContainText('people may read them')
+  expect(sent).toBe('')
+  await page.getByRole('button', { name: 'Agree and send' }).click()
+  await expect(page.locator('[data-ask]')).toContainText('Try a language test.')
+  expect(sent).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent')
+})
+
 test('a refused key keeps the question and shows none of the company\'s text', async ({ page, context }) => {
   await context.route(chat, route => route.fulfill({ status: 401, headers: cors, json: { error: { message: `bad ${key}` } } }))
   await connect(page)

@@ -155,6 +155,9 @@ watch(connection, (now) => {
           <template v-if="connection?.provider === 'openrouter'">
             {{ $t('askAi.consent.passes') }}
           </template>
+          <template v-if="connection?.provider === 'gemini'">
+            {{ $t('connect.gemini') }}
+          </template>
         </p>
         <div class="mt-3 flex flex-wrap gap-2">
           <button

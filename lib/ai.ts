@@ -1,6 +1,6 @@
 // Calls an AI company straight from the visitor's browser with the visitor's own key. Nothing passes through us.
 
-export type ProviderId = 'openrouter' | 'openai' | 'anthropic'
+export type ProviderId = 'openrouter' | 'openai' | 'anthropic' | 'gemini'
 export type Turn = { from: 'visitor' | 'ai', text: string, /** The reply stopped before its end, at the length limit or a content filter. */ cut?: boolean }
 export type Prompt = { instructions: string, data: string, turns: Turn[] }
 export type AiProblem = 'key' | 'credit' | 'limit' | 'network' | 'slow' | 'empty' | 'failed'
@@ -18,7 +18,7 @@ type Provider = {
   /** Where the visitor makes a key and sets a spending limit. */
   keys: string
   models: [Model, ...Model[]]
-  url: string
+  url: (model: string) => string
   headers: (key: string) => Record<string, string>
   body: (model: string, prompt: Prompt) => object
   read: (reply: unknown) => { text?: string, cut: boolean }
@@ -49,7 +49,7 @@ export const providers: Record<ProviderId, Provider> = {
       { id: 'google/gemini-4-neon', name: 'Gemini 4 Neon' },
       { id: freeModel, name: 'Free models' }
     ],
-    url: 'https://openrouter.ai/api/v1/chat/completions',
+    url: () => 'https://openrouter.ai/api/v1/chat/completions',
     headers: key => ({ Authorization: `Bearer ${key}` }),
     body: (model, prompt) => ({
       model,
@@ -67,7 +67,7 @@ export const providers: Record<ProviderId, Provider> = {
     name: 'OpenAI',
     keys: 'https://platform.openai.com/api-keys',
     models: [{ id: 'gpt-6.2-sol', name: 'GPT-6.2 Sol' }, { id: 'gpt-6-luna', name: 'GPT-6 Luna' }],
-    url: 'https://api.openai.com/v1/responses',
+    url: () => 'https://api.openai.com/v1/responses',
     headers: key => ({ Authorization: `Bearer ${key}` }),
     body: (model, prompt) => ({ model, max_output_tokens: maxTokens, store: false, instructions: prompt.instructions, input: messages(prompt) }),
     read: (reply) => {
@@ -79,12 +79,29 @@ export const providers: Record<ProviderId, Provider> = {
     name: 'Anthropic',
     keys: 'https://platform.claude.com/settings/keys',
     models: [{ id: 'claude-sonnet-5-6', name: 'Claude Sonnet 5.6' }, { id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5' }],
-    url: 'https://api.anthropic.com/v1/messages',
+    url: () => 'https://api.anthropic.com/v1/messages',
     headers: key => ({ 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true' }),
     body: (model, prompt) => ({ model, max_tokens: maxTokens, system: prompt.instructions, messages: messages(prompt) }),
     read: (reply) => {
       const { content, stop_reason: reason } = reply as { content?: Part[], stop_reason?: string }
       return { text: joined(content, 'text'), cut: reason === 'max_tokens' || reason === 'refusal' }
+    }
+  },
+  gemini: {
+    name: 'Google Gemini',
+    keys: 'https://aistudio.google.com/api-keys',
+    // Free keys work with the first one only.
+    models: [{ id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash' }, { id: 'gemini-4-neon', name: 'Gemini 4 Neon' }],
+    url: model => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    headers: key => ({ 'x-goog-api-key': key }),
+    body: (_model, prompt) => ({
+      systemInstruction: { parts: [{ text: prompt.instructions }] },
+      contents: messages(prompt).map(({ role, content }) => ({ role: role === 'assistant' ? 'model' : 'user', parts: [{ text: content }] })),
+      generationConfig: { maxOutputTokens: maxTokens }
+    }),
+    read: (reply) => {
+      const { content, finishReason } = (reply as { candidates?: { content?: { parts?: { text?: string, thought?: boolean }[] }, finishReason?: string }[] }).candidates?.[0] ?? {}
+      return { text: (content?.parts ?? []).filter(part => !part.thought).map(part => part.text ?? '').join(''), cut: finishReason !== 'STOP' }
     }
   }
 }
@@ -93,7 +110,7 @@ export const providerIds = Object.keys(providers) as ProviderId[]
 /** Catches a key pasted under the wrong company before it is sent there. */
 export function keyProblem(provider: ProviderId, key: string): 'shape' | 'other' | null {
   if (!/^[\x21-\x7e]{20,400}$/.test(key)) return 'shape'
-  const owner = key.startsWith('sk-or-') ? 'openrouter' : key.startsWith('sk-ant-') ? 'anthropic' : key.startsWith('sk-') ? 'openai' : null
+  const owner = key.startsWith('sk-or-') ? 'openrouter' : key.startsWith('sk-ant-') ? 'anthropic' : key.startsWith('sk-') ? 'openai' : /^(AIza|AQ\.)/.test(key) ? 'gemini' : null
   return owner && owner !== provider ? 'other' : null
 }
 
@@ -109,7 +126,11 @@ async function post(url: string, headers: Record<string, string>, body: object, 
       signal: AbortSignal.any([signal, deadline]),
       redirect: 'error', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer'
     })
-    if (!response.ok) throw new AiFailed(problems[response.status] ?? 'failed')
+    if (!response.ok) {
+      // Google reports a wrong key as a bad request.
+      const wrongKey = response.status === 400 && (await response.text()).includes('API_KEY_INVALID')
+      throw new AiFailed(wrongKey ? 'key' : problems[response.status] ?? 'failed')
+    }
     return await response.json()
   } catch (error) {
     signal.throwIfAborted()
@@ -121,7 +142,7 @@ async function post(url: string, headers: Record<string, string>, body: object, 
 
 export async function askAi(id: ProviderId, key: string, model: string, prompt: Prompt, signal: AbortSignal): Promise<Turn> {
   const { url, headers, body, read } = providers[id]
-  const { text, cut } = read(await post(url, headers(key), body(model, prompt), signal) ?? {})
+  const { text, cut } = read(await post(url(model), headers(key), body(model, prompt), signal) ?? {})
   if (typeof text !== 'string' || !text.trim()) throw new AiFailed('empty')
   return { from: 'ai', text: text.trim(), cut }
 }

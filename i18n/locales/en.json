@@ -1278,6 +1278,8 @@
     "key": "{company} key",
     "keyHelp": "Make a key at {company}",
     "keyNote": "Set a spending limit at {company} before you paste it. We check the key only when you ask your first question.",
+    "gemini": "Your answers, such as your age, go with each question. On free use, Google says people may read them and it may use them to improve its products. It asks you not to send personal information that way. You must be 18 or older. Its terms also limit the service to professional or business use, and require the paid one for people in the European Economic Area, Switzerland and the UK.",
+    "geminiTerms": "Google's terms for this key",
     "use": "Use this key",
     "problem": {
       "shape": "This does not look like a complete key. Copy it again.",

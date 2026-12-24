@@ -45,7 +45,7 @@ usePageMeta(() => t('dv.title'), () => t('dv.lead'))
         <SourceNote :value="status" />
       </p>
       <p
-        v-if="status.sourceType === 'secondary'"
+        v-if="state === 'not_open'"
         class="mt-3 text-[15px]"
       >
         {{ $t('dv.checked') }}
@@ -93,7 +93,7 @@ usePageMeta(() => t('dv.title'), () => t('dv.lead'))
           {{ $t(state === 'open' ? 'dv.scam.open' : 'dv.scam.text') }}
         </p>
       </section>
-      <section v-if="state === 'closed'">
+      <section v-if="state === 'not_open'">
         <h2 class="text-2xl font-semibold">
           {{ $t('dv.orders.title') }}
         </h2>
@@ -109,6 +109,10 @@ usePageMeta(() => t('dv.title'), () => t('dv.lead'))
             >{{ day(order.date) }}</time>
             <p class="text-muted">
               {{ $t(`dv.orders.${order.id}`) }}
+              <SourceNote
+                :value="order"
+                class="mt-1"
+              />
             </p>
           </li>
         </ul>

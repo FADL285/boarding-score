@@ -233,7 +233,7 @@ export const dvSchema = z.strictObject({
   opens: date.nullable(),
   closes: date.nullable(),
   officialSite: z.url({ protocol: /^https$/ }),
-  orders: z.array(z.strictObject({ id: z.string(), date })),
+  orders: z.array(z.strictObject({ id: z.string(), date, ...sourced })),
   entry: z.strictObject({
     fee: z.strictObject({ currency: z.string(), amount: z.number() }),
     visas: z.int(),

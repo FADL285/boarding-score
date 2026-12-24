@@ -35,7 +35,7 @@ describe('fees', () => {
 describe('Diversity Visa state', () => {
   it('follows the entry period', () => {
     const period = { opens: '2027-01-10', closes: '2027-02-10' }
-    expect(dvState({ opens: null, closes: null }, '2026-12-24')).toBe('closed')
+    expect(dvState({ opens: null, closes: null }, '2026-12-24')).toBe('not_open')
     expect(dvState(period, '2027-01-09')).toBe('closed_until')
     expect(dvState(period, '2027-01-10')).toBe('open')
     expect(dvState(period, '2027-02-10')).toBe('open')

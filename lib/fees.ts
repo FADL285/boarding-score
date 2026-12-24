@@ -41,7 +41,8 @@ export function totalFees(route: RouteFees, family: Family): FeeTotal {
 }
 
 /** Dates decide the state, so an entry period ends by itself. Without a closing date it stays open. */
-export function dvState({ opens, closes }: Pick<DvStatus, 'opens' | 'closes'>, today: string): 'open' | 'closed_until' | 'closed' {
-  if (opens && today < opens) return 'closed_until'
-  return opens && (!closes || today <= closes) ? 'open' : 'closed'
+export function dvState({ opens, closes }: Pick<DvStatus, 'opens' | 'closes'>, today: string): 'open' | 'closed_until' | 'closed' | 'not_open' {
+  if (!opens) return 'not_open'
+  if (today < opens) return 'closed_until'
+  return !closes || today <= closes ? 'open' : 'closed'
 }

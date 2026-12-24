@@ -188,8 +188,8 @@ test('a key saved while another tab was deleting is not restored', async ({ page
   // The other tab wrote its mark, but this one saved the key just after.
   await page.evaluate(() => localStorage.setItem('boarding-score:deleted', '1'))
   await page.reload()
+  await expect.poll(() => stored(page)).not.toContain(key)
   await expect(page.getByLabel('OpenRouter key')).toBeVisible()
-  expect(await stored(page)).not.toContain(key)
 })
 
 test('deleting in another tab cancels a reply and clears the key, the chat and the answers', async ({ page, context }) => {

@@ -1092,14 +1092,17 @@
       "open": "Open until {date}",
       "closed_until": "Closed. Opens on {date}",
       "closed": "Closed, with no known date",
-      "open_undated": "Open. No closing date announced"
+      "open_undated": "Open. No closing date announced",
+      "not_open": "Not open yet, and no date announced"
     },
-    "checked": "We could not read the State Department website, so this status comes from a law firm. Check the official site before you act.",
+    "checked": "The court order says the State Department did not open registration for this program. We could not read the State Department site itself, so check it before you act.",
     "site": "Open the official site",
     "orders": {
       "title": "Why the date is unclear",
       "paused": "An appeals court paused an earlier order that would have opened registration by the end of December.",
-      "deadline": "In a separate case, another court told the government to open registration within 30 days. The government may still appeal."
+      "deadline": "In a separate case, another court told the government to open registration within 30 days. That order is now paused.",
+      "stay": "An appeals court paused an order that required registration to open by 1 November. That let registration stay closed during the appeal.",
+      "second_pause": "An appeals court paused this order too. While both pauses last, no court deadline to open registration applies."
     },
     "scam": {
       "title": "Lottery scams",
@@ -1118,7 +1121,7 @@
       },
       "passport": {
         "title": "Passport",
-        "text": "You need a valid passport when you enter, with a few exceptions. The form asks for its number and a scan of the photo page."
+        "text": "Since {from}, you need a valid passport when you enter, with a few exceptions. The form asks for its number and a scan of the photo page and the signature page."
       },
       "once": {
         "title": "One entry",
@@ -1132,7 +1135,7 @@
         "title": "If you are selected",
         "text": "Selection is random and only lets you apply. There are at most {visas} visas a year, and no country can receive more than {share}% of them. You must still qualify, and get the visa before that US fiscal year ends."
       },
-      "note": "These rules come from the text of US law as Cornell University publishes it. The yearly instructions on the official site name the countries that are left out and the fee in force. Read them when registration opens."
+      "note": "The passport rule and the fee come from the US Federal Register. The other rules come from the text of US law as Cornell University publishes it. The yearly instructions on the official site name the countries that are left out and the fee in force. Read them when registration opens."
     }
   },
   "route": {

@@ -26,6 +26,8 @@ test('comparison filters by country and keeps the conditions folded with the bad
   await expect(route.getByText('Eligible occupation codes only')).toBeHidden()
   await route.getByText('Conditions and sources').click()
   await expect(route.getByText('Eligible occupation codes only')).toBeVisible()
+  await expect(route.locator('summary').getByText('Official')).toHaveCount(1)
+  await expect(route.locator('details > ul > li').first().getByText('Official')).toHaveCount(0)
 
   await page.getByLabel('Country').selectOption('Denmark')
   await expect(page.locator('[data-route="dk-pay"]')).toContainText('Not confirmed')
@@ -82,7 +84,7 @@ test('dates move from coming up to past', async ({ page }) => {
 
 test('lottery page gives the state and the official site', async ({ page }) => {
   await page.goto('/dv')
-  await expect(page.locator('[data-state="closed"]')).toHaveText('Closed, with no known date')
+  await expect(page.locator('[data-state="not_open"]')).toHaveText('Not open yet, and no date announced')
   await expect(page.getByRole('link', { name: 'Open the official site' })).toHaveAttribute('href', 'https://dvprogram.state.gov/')
 })
 

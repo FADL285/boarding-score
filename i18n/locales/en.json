@@ -1,0 +1,81 @@
+{
+  "nav": {
+    "skip": "Skip to content",
+    "dark": "Switch to dark theme",
+    "light": "Switch to light theme"
+  },
+  "footer": {
+    "label": "About this site",
+    "disclaimer": "Boarding Score is not a government site and does not give licensed immigration advice. Check every decision against the official page before you act on it.",
+    "source": "Source code"
+  },
+  "home": {
+    "title": "See your immigration points, and where each one comes from",
+    "lead": "Points calculators for Australia, Canada, Austria and Germany. Every number links to its source and shows when it was last checked.",
+    "routes": "Calculators being built",
+    "stub": "None of them is ready yet. Each one opens here when its rules have been checked against the official page."
+  },
+  "routes": {
+    "australia": {
+      "name": "Australia",
+      "text": "Subclasses 189, 190 and 491, with today's points test and the one that starts on 1 July 2027."
+    },
+    "canada": {
+      "name": "Canada",
+      "text": "Express Entry: the ranking score, and which programs you qualify for."
+    },
+    "austria": {
+      "name": "Austria",
+      "text": "Red-White-Red Card for very highly qualified workers."
+    },
+    "germany": {
+      "name": "Germany",
+      "text": "Opportunity Card, including the path that needs no points."
+    }
+  },
+  "scam": {
+    "title": "Nobody can sell you a guaranteed visa",
+    "text": "Only a government decides on a visa. If someone asks for money and promises approval, or offers you a paid job letter, walk away."
+  },
+  "terms": {
+    "title": "Terms and disclaimer",
+    "lead": "What this site is, and what it is not.",
+    "advice": {
+      "title": "Not legal advice",
+      "text": "We are not lawyers or licensed migration agents, and we do not represent any government. A score here is an estimate. It is not an invitation, an approval or a visa."
+    },
+    "numbers": {
+      "title": "The numbers",
+      "text": "Each figure shows its source, whether that source is official, and the date we last checked it. When we cannot confirm a figure, we write \"Not confirmed\". Rules can change after our last check."
+    },
+    "scams": {
+      "title": "Scams",
+      "text": "We never sell visas, job offers or places in a queue, and we never contact people to offer them. Use the official government site to apply, and to find a licensed adviser."
+    },
+    "licence": {
+      "title": "Reuse",
+      "text": "The code is open source under the MIT licence. Official texts keep their own terms."
+    }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "lead": "This site has no accounts, no advertising and no analytics scripts.",
+    "answers": {
+      "title": "On your device",
+      "text": "The site saves one thing in your browser: your choice of light or dark theme, if you change it. There are no calculators yet, so there are no answers to save."
+    },
+    "hosting": {
+      "title": "Hosting",
+      "text": "Our host, Cloudflare, handles each page request and so processes your IP address. We look only at its totals, such as the number of requests."
+    },
+    "third": {
+      "title": "Other companies",
+      "text": "Pages load nothing from other companies. Fonts and icons come from this site. Links to other sites open only when you choose them."
+    }
+  },
+  "missing": {
+    "title": "This page does not exist",
+    "text": "The address may be mistyped, or the page may have moved.",
+    "home": "Go to the home page"
+  }
+}

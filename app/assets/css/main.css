@@ -1,0 +1,107 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+@import "@fontsource-variable/alexandria";
+
+@theme {
+  --font-sans: "Alexandria Variable", system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-text: var(--paper-text);
+  --color-paper-dim: var(--paper-dim);
+  --color-paper-line: var(--paper-line);
+}
+
+:root {
+  --ground: #0c4a54;
+  --ground-text: #eefafa;
+  --ground-dim: #a9cdd1;
+  --ground-line: #ffffff2b;
+  --paper: #ffffff;
+  --paper-text: #0a333a;
+  --paper-dim: #4c6a6f;
+  --paper-line: #b5c8ca;
+  --accent: #d9480f;
+  --focus: #ffb38a;
+
+  --ui-bg: var(--ground);
+  --ui-text: var(--ground-text);
+  --ui-text-highlighted: var(--ground-text);
+  --ui-text-muted: var(--ground-dim);
+  --ui-text-toned: var(--ground-text);
+  --ui-border: var(--ground-line);
+  --ui-bg-elevated: #ffffff17;
+  --ui-bg-accented: #ffffff2b;
+}
+
+.dark {
+  --ground: #06262c;
+  --paper: #0e3a42;
+  --paper-text: #eefafa;
+  --paper-dim: #a9cdd1;
+  --paper-line: #3f6970;
+  --accent: #ff9a66;
+}
+
+@layer base {
+  html {
+    background: var(--ground);
+    /* Arabic joins above and below the line need more room than Latin. */
+    &:lang(ar) { line-height: 1.75; }
+  }
+
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .ticket :focus-visible { outline-color: var(--accent); }
+}
+
+@utility page {
+  width: min(1160px, 100% - 40px);
+  margin-inline: auto;
+}
+
+@utility prose-page {
+  max-width: 68ch;
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-block: 2rem .5rem;
+  }
+}
+
+/* White paper with a notch on each side at the tear line. */
+@utility ticket {
+  --notch: 12px;
+  --stub: 5.5rem;
+  --cut: calc(100% - var(--stub));
+  color: var(--paper-text);
+  background: var(--paper);
+  border-radius: 14px;
+  padding: 26px;
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--cut), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--cut), #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+@utility ticket-stub {
+  box-sizing: border-box;
+  height: var(--stub);
+  margin-block: 22px -26px;
+  border-top: 2px dashed var(--paper-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

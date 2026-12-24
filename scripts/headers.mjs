@@ -1,0 +1,52 @@
+// @env node
+// Finishes the static build: real 404 pages, and response headers with a hash for each inline script.
+import { createHash } from 'node:crypto'
+import { globSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const out = '.output/public'
+const headerLineLimit = 2000
+
+for (const dir of ['', 'ar']) {
+  writeFileSync(join(out, dir, '404.html'), readFileSync(join(out, dir, '404/index.html')))
+  rmSync(join(out, dir, '404'), { recursive: true })
+}
+rmSync(join(out, '200.html'), { force: true })
+
+const hashes = new Set()
+for (const file of globSync('**/*.html', { cwd: out })) {
+  const html = readFileSync(join(out, file), 'utf8')
+  for (const [, attributes, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+    const isData = /type="?application\/(ld\+)?json/.test(attributes)
+    if (body && !isData) hashes.add(`'sha256-${createHash('sha256').update(body).digest('base64')}'`)
+  }
+}
+
+const policy = [
+  `default-src 'self'`,
+  `script-src 'self' ${[...hashes].sort().join(' ')}`,
+  `style-src 'self' 'unsafe-inline'`,
+  `img-src 'self' data:`,
+  `object-src 'none'`,
+  `base-uri 'none'`,
+  `form-action 'self'`,
+  `frame-ancestors 'none'`
+].join('; ')
+
+const headers = `/*
+  Content-Security-Policy: ${policy}
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000
+
+/_nuxt/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+`
+const longest = Math.max(...headers.split('\n').map(line => line.length))
+if (longest > headerLineLimit) throw new Error(`Header line is ${longest} characters; Cloudflare allows ${headerLineLimit}.`)
+
+writeFileSync(join(out, '_headers'), headers)
+console.log(`Wrote _headers with ${hashes.size} script hashes`)

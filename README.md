@@ -1,0 +1,47 @@
+# Boarding Score
+
+Immigration points calculators for Australia, Canada, Austria and Germany, in English and Arabic. Your result is drawn as a boarding pass whose barcode has a line for each point.
+
+The site is in development. The calculators are not ready, and there is no public address yet. The [spec](docs/spec.md) describes the first version and the order it is being built in.
+
+> Boarding Score is not a government site and does not give licensed immigration advice. Nobody can sell you a guaranteed visa.
+
+## How it treats numbers
+
+- Every rule value has a source, a label saying whether that source is official, and the date it was last checked.
+- A value without a verified source shows "Not confirmed". It never counts as zero.
+- Scores are calculated in your browser. The site has no accounts, ads or analytics scripts.
+
+## Run it locally
+
+You need Node.js 24.15 or later and pnpm.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+The site opens at `http://localhost:3000`, with Arabic at `/ar`.
+
+| Command | What it does |
+| --- | --- |
+| `pnpm lint` | Check code style |
+| `pnpm typecheck` | Check types |
+| `pnpm test` | Run unit tests |
+| `pnpm build` | Build the static site into `.output/public` |
+| `pnpm preview` | Serve the build with Cloudflare's local server |
+| `pnpm test:e2e` | Test the build in a browser |
+
+Run `pnpm build` before `pnpm preview` or `pnpm test:e2e`. The browser tests also need a one-time `pnpm exec playwright install chromium-headless-shell`.
+
+It is built with Nuxt 4, Nuxt UI and Tailwind CSS, and deploys to Cloudflare as static files.
+
+## Contributing
+
+If a number is wrong, [open an issue](https://github.com/FADL285/boarding-score/issues/new) with a link to the official page. Please leave out your own case details, because issues are public.
+
+Read [AGENTS.md](AGENTS.md) for the project rules, [GLOSSARY.md](GLOSSARY.md) for the terms and [docs/adr](docs/adr) for past decisions. Changes go through a pull request.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). Text from official pages keeps its own terms.

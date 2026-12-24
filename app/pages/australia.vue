@@ -1,23 +1,25 @@
 <script setup lang="ts">
-import { refDebounced, useElementVisibility } from '@vueuse/core'
+import { useMounted } from '@vueuse/core'
 import type { AustraliaAnswers } from '~~/lib/australia'
 import type { Factor } from '~~/lib/types'
 
 const { t } = useI18n()
+const ready = useMounted()
 const { years, day, signed } = useFormats()
-const { today, saved, answers, invite, trial, trials, invited, tests, change, changeInvite, clear } = useAustralia()
+const { today, isSaved, canUndo, answers, invite, trial, trials, invited, tests, change, tryOut, undo, changeInvite, clear } = useAustralia()
+
+/** A new form for each deletion, so a refused birth date goes too. */
+const deletions = ref(0)
 
 useSeoMeta({ title: () => t('australia.title'), description: () => t('australia.lead') })
 
 const first = computed(() => tests.value[0]!)
 const checked = computed(() => invited.value?.assessment ?? first.value.assessment)
-const checks = computed(() => 'checks' in checked.value.eligibility ? checked.value.eligibility.checks.filter(check => 'reason' in check) : [])
+const checks = computed(() => 'checks' in checked.value.eligibility
+  ? checked.value.eligibility.checks.flatMap(check => 'reason' in check ? [{ ...check, text: reasonText(check.reason) }] : [])
+  : [])
 
-const ticket = useTemplateRef('ticket')
-const ticketVisible = useElementVisibility(ticket, { initialValue: true })
-
-const spoken = computed(() => tests.value.map(({ version, assessment }) => `${t(`australia.version.${version.id}`)}: ${assessment.score.guaranteed}`).join('. '))
-const announced = refDebounced(spoken, 700)
+const scores = computed(() => tests.value.map(({ version, assessment }) => ({ id: version.id, label: t(`australia.short.${version.id}`), value: assessment.score.guaranteed })))
 
 /** The same factor under each test, or undefined where a test does not have it. */
 const rows = computed(() => {
@@ -40,30 +42,15 @@ const raises = computed(() => {
       merged.set(change, row)
     }
   })
-  return [...merged.values()].sort((a, b) => Math.max(...b.deltas) - Math.max(...a.deltas))
+  return [...merged.values()]
+    .sort((a, b) => Math.max(...b.deltas) - Math.max(...a.deltas))
+    .map(({ change, params, patch, deltas }) => ({
+      key: change,
+      text: t(`australia.change.${change}`, typeof params.years === 'number' ? { years: years(params.years) } : {}),
+      patch,
+      deltas: deltas.map((value, index) => ({ label: t(`australia.short.${tests.value[index]!.version.id}`), value }))
+    }))
 })
-const allRaises = ref(false)
-const shownRaises = computed(() => allRaises.value ? raises.value : raises.value.slice(0, 5))
-const raiseText = (row: { change: string, params: Record<string, string | number> }) =>
-  t(`australia.change.${row.change}`, typeof row.params.years === 'number' ? { years: years(row.params.years) } : {})
-
-const before = ref<AustraliaAnswers | null>(null)
-function tryChange(patch: Partial<AustraliaAnswers>): void {
-  before.value = answers.value
-  change(patch)
-}
-function edit(patch: Partial<AustraliaAnswers>): void {
-  before.value = null
-  change(patch)
-}
-function undo(): void {
-  if (before.value) change(before.value)
-  before.value = null
-}
-function remove(): void {
-  before.value = null
-  clear()
-}
 
 const reasonText = (reason: { id: string, params?: Record<string, string | number> }) =>
   t(`australia.check.${reason.id}`, { ...reason.params, ...(typeof reason.params?.date === 'string' ? { date: day(reason.params.date) } : {}) })
@@ -73,34 +60,23 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
 <template>
   <div class="pb-14 lg:pb-0">
     <div class="grid gap-x-16 gap-y-7 lg:grid-cols-[1fr_1.12fr] lg:grid-rows-[auto_1fr]">
-      <div>
-        <h1 class="text-3xl leading-tight font-semibold sm:text-4xl rtl:leading-snug">
-          {{ $t('australia.title') }}
-        </h1>
-        <p class="mt-3 max-w-[58ch] text-lg text-muted">
-          {{ $t('australia.lead') }}
-        </p>
-        <div class="mt-3 flex min-h-11 flex-wrap items-center gap-x-4 text-[15px]">
-          <span>{{ saved ? $t('calc.saved') : $t('calc.sample') }}</span>
-          <button
-            v-if="saved"
-            type="button"
-            class="min-h-11 cursor-pointer underline underline-offset-4"
-            @click="remove"
-          >
-            {{ $t('calc.delete') }}
-          </button>
-        </div>
-      </div>
+      <CalculatorHead
+        :title="$t('australia.title')"
+        :lead="$t('australia.lead')"
+        :saved="isSaved"
+        @clear="clear(); deletions++"
+      />
 
       <div class="order-3">
         <AustraliaForm
+          :key="deletions"
           :answers="answers"
           :today="today"
-          @change="edit"
+          @change="change"
         />
         <details
           class="py-4"
+          :inert="!ready"
           :open="Boolean(invite.date)"
         >
           <summary class="min-h-11 cursor-pointer py-2 font-semibold">
@@ -160,25 +136,14 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
 
       <div class="contents lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block">
         <div class="contents tall:sticky tall:top-4 lg:block">
-          <section
-            ref="ticket"
-            class="ticket order-2"
-            :aria-label="$t('calc.score')"
+          <ScoreTicket
+            class="order-2"
+            :to="`${$t('routes.australia.name')} ${answers.visa}`"
+            :scores="scores"
+            :lines="first.assessment.score.factors.map(factor => factor.points)"
+            :mark="first.version.passMark.value"
+            :caption="first.version.passMark.value === null ? $t('calc.barcodePlain') : $t('calc.barcode', { mark: first.version.passMark.value })"
           >
-            <div class="flex items-center justify-between gap-4">
-              <p class="font-semibold">
-                <span class="block text-sm font-normal text-paper-dim">{{ $t('calc.from') }}</span>
-                {{ $t('calc.answers') }}
-              </p>
-              <UIcon
-                name="i-lucide-plane"
-                class="size-7 rotate-45 text-accent-mark rtl:-rotate-135"
-              />
-              <p class="text-end font-semibold">
-                <span class="block text-sm font-normal text-paper-dim">{{ $t('calc.to') }}</span>
-                {{ $t('routes.australia.name') }} {{ answers.visa }}
-              </p>
-            </div>
             <div class="mt-5 grid grid-cols-2 gap-4">
               <div
                 v-for="{ version, assessment } in tests"
@@ -207,64 +172,15 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
                 </p>
               </div>
             </div>
-            <BarcodeLines
-              class="mt-5"
-              :groups="first.assessment.score.factors.map(factor => factor.points)"
-              :mark="first.version.passMark.value"
-            />
-            <p class="mt-2 text-sm text-paper-dim">
-              {{ first.version.passMark.value === null ? $t('calc.barcodePlain') : $t('calc.barcode', { mark: first.version.passMark.value }) }}
-            </p>
-            <p class="ticket-stub flex items-center text-sm leading-snug">
-              {{ $t('calc.stub') }}
-            </p>
-          </section>
+          </ScoreTicket>
 
-          <section class="order-4 lg:mt-8">
-            <h2 class="text-2xl font-semibold">
-              {{ $t('calc.raise.title') }}
-            </h2>
-            <p class="mt-1 text-muted">
-              {{ raises.length ? $t('calc.raise.text') : $t('calc.raise.none') }}
-            </p>
-            <button
-              v-if="before"
-              type="button"
-              class="chip mt-3 font-semibold"
-              @click="undo"
-            >
-              {{ $t('calc.raise.undo') }}
-            </button>
-            <ul class="mt-3">
-              <li
-                v-for="row in shownRaises"
-                :key="row.change"
-                class="border-b border-default"
-              >
-                <button
-                  type="button"
-                  class="flex min-h-12 w-full cursor-pointer flex-wrap items-center justify-between gap-x-4 py-2.5 text-start hover:bg-elevated"
-                  @click="tryChange(row.patch)"
-                >
-                  <span>{{ raiseText(row) }}</span>
-                  <span class="flex flex-wrap gap-x-4 text-[15px] text-muted">
-                    <span
-                      v-for="({ version }, index) in tests"
-                      :key="version.id"
-                    >{{ $t(`australia.short.${version.id}`) }} <b class="text-warm">{{ signed(row.deltas[index]!) }}</b></span>
-                  </span>
-                </button>
-              </li>
-            </ul>
-            <button
-              v-if="raises.length > shownRaises.length"
-              type="button"
-              class="mt-1 min-h-11 cursor-pointer underline underline-offset-4"
-              @click="allRaises = true"
-            >
-              {{ $t('calc.raise.all', { count: raises.length }) }}
-            </button>
-          </section>
+          <RaiseList
+            class="order-4 lg:mt-8"
+            :rows="raises"
+            :can-undo="canUndo"
+            @try="tryOut"
+            @undo="undo"
+          />
         </div>
       </div>
     </div>
@@ -402,23 +318,10 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
         <p class="mt-1 text-muted">
           {{ $t(`australia.overall.${checked.outcome}`) }}
         </p>
-        <ul class="mt-3">
-          <li
-            v-for="check in checks"
-            :key="check.id"
-            class="flex items-start gap-3 border-b border-default py-3"
-          >
-            <UIcon
-              :name="check.outcome === 'met' ? 'i-lucide-check' : check.outcome === 'not_met' ? 'i-lucide-x' : 'i-lucide-circle-help'"
-              class="mt-1 size-5 shrink-0"
-              :class="{ 'text-warm': check.outcome === 'not_met' }"
-            />
-            <p>
-              <span class="block text-sm text-muted">{{ $t(`outcome.${check.outcome}`) }}</span>
-              {{ reasonText(check.reason) }}
-            </p>
-          </li>
-        </ul>
+        <CheckList
+          class="mt-3"
+          :checks="checks"
+        />
       </section>
 
       <section>
@@ -503,24 +406,6 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
           {{ $t(`${note}.text`) }}
         </p>
       </section>
-    </div>
-
-    <p
-      class="sr-only"
-      aria-live="polite"
-    >
-      {{ announced }}
-    </p>
-    <div
-      v-show="!ticketVisible"
-      data-score-bar
-      class="fixed inset-x-0 bottom-0 z-10 flex justify-around gap-4 border-t border-paper-line bg-paper px-5 py-2.5 text-paper-text"
-      aria-hidden="true"
-    >
-      <span
-        v-for="{ version, assessment } in tests"
-        :key="version.id"
-      >{{ $t(`australia.short.${version.id}`) }} <b class="text-xl">{{ assessment.score.guaranteed }}</b></span>
     </div>
   </div>
 </template>

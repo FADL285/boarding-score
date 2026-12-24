@@ -1,0 +1,114 @@
+{
+  "sources": [
+    "ca_rounds"
+  ],
+  "sourceType": "official",
+  "lastVerified": "2026-12-23",
+  "rounds": [
+    {
+      "number": 461,
+      "date": "2026-12-17",
+      "category": "researchers",
+      "invitations": 500,
+      "cutoff": 518
+    },
+    {
+      "number": 460,
+      "date": "2026-12-16",
+      "category": "french",
+      "invitations": 3000,
+      "cutoff": 424
+    },
+    {
+      "number": 459,
+      "date": "2026-12-14",
+      "category": "military",
+      "invitations": 2,
+      "cutoff": 367
+    },
+    {
+      "number": 458,
+      "date": "2026-12-09",
+      "category": "experience",
+      "invitations": 6000,
+      "cutoff": 550
+    },
+    {
+      "number": 457,
+      "date": "2026-12-07",
+      "category": "nominee",
+      "invitations": 717,
+      "cutoff": 688
+    },
+    {
+      "number": 456,
+      "date": "2026-11-26",
+      "category": "stem",
+      "invitations": 600,
+      "cutoff": 547
+    },
+    {
+      "number": 455,
+      "date": "2026-11-25",
+      "category": "french",
+      "invitations": 6000,
+      "cutoff": 401
+    },
+    {
+      "number": 454,
+      "date": "2026-11-23",
+      "category": "nominee",
+      "invitations": 1999,
+      "cutoff": 673
+    },
+    {
+      "number": 453,
+      "date": "2026-10-28",
+      "category": "transport",
+      "invitations": 150,
+      "cutoff": 477
+    },
+    {
+      "number": 452,
+      "date": "2026-10-27",
+      "category": "french",
+      "invitations": 5000,
+      "cutoff": 407
+    },
+    {
+      "number": 451,
+      "date": "2026-10-26",
+      "category": "nominee",
+      "invitations": 792,
+      "cutoff": 761
+    },
+    {
+      "number": 450,
+      "date": "2026-10-16",
+      "category": "french",
+      "invitations": 5000,
+      "cutoff": 435
+    },
+    {
+      "number": 449,
+      "date": "2026-10-15",
+      "category": "experience",
+      "invitations": 2500,
+      "cutoff": 519
+    },
+    {
+      "number": 448,
+      "date": "2026-10-13",
+      "category": "nominee",
+      "invitations": 752,
+      "cutoff": 772
+    },
+    {
+      "number": 447,
+      "date": "2026-10-01",
+      "category": "trades",
+      "invitations": 3500,
+      "cutoff": 476
+    }
+  ]
+}

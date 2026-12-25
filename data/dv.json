@@ -3,15 +3,20 @@
   "opens": null,
   "closes": null,
   "officialSite": "https://dvprogram.state.gov/",
+  "filings": [
+    "2027-01-08",
+    "2027-01-12"
+  ],
   "orders": [
     {
       "id": "second_pause",
       "date": "2026-12-23",
       "sources": [
-        "us_ivannikov_stay"
+        "us_ivannikov_stay",
+        "us_ivannikov_own_stay"
       ],
       "sourceType": "secondary",
-      "lastVerified": "2026-12-24"
+      "lastVerified": "2026-12-25"
     },
     {
       "id": "paused",
@@ -20,7 +25,7 @@
         "us_kuznetsova_stay"
       ],
       "sourceType": "secondary",
-      "lastVerified": "2026-12-24"
+      "lastVerified": "2026-12-25"
     },
     {
       "id": "deadline",
@@ -29,7 +34,7 @@
         "us_ivannikov"
       ],
       "sourceType": "secondary",
-      "lastVerified": "2026-12-24"
+      "lastVerified": "2026-12-25"
     },
     {
       "id": "stay",
@@ -42,10 +47,11 @@
     }
   ],
   "sources": [
-    "us_ca9_stay"
+    "us_kuznetsova_stay",
+    "us_ivannikov_stay"
   ],
-  "sourceType": "official",
-  "lastVerified": "2026-12-24",
+  "sourceType": "secondary",
+  "lastVerified": "2026-12-25",
   "entry": {
     "fee": {
       "currency": "USD",

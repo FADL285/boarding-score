@@ -45,12 +45,16 @@ usePageMeta(() => t('dv.title'), () => t('dv.lead'))
       <p class="mt-3">
         <SourceNote :value="status" />
       </p>
-      <p
+      <div
         v-if="state === 'not_open'"
-        class="mt-3 text-[15px]"
+        class="mt-3 space-y-2 text-[15px]"
       >
-        {{ $t('dv.checked') }}
-      </p>
+        <p>{{ $t('dv.why') }}</p>
+        <p v-if="today <= status.filings[1]">
+          {{ $t('dv.next', { first: day(status.filings[0]), last: day(status.filings[1]) }) }}
+        </p>
+        <p>{{ $t('dv.checked') }}</p>
+      </div>
       <p class="ticket-stub flex items-center">
         <ExternalLink
           :href="status.officialSite"

@@ -95,13 +95,13 @@ test('deleting everything in another tab stops the question and clears it', asyn
 test('the browser model is hidden in Arabic', async ({ page }) => {
   await pretend(page, { state: 'available' })
   await page.goto('/ar/canada')
-  await expect(page.locator('[data-ask]')).toBeVisible()
+  await expect(page.locator('[data-ask] > button')).toBeVisible()
   await expect(area(page)).toHaveCount(0)
 })
 
 test('the browser model is hidden on a device that cannot run it', async ({ page }) => {
   await pretend(page, { state: 'unavailable' })
   await page.goto('/canada')
-  await expect(page.locator('[data-ask]')).toBeVisible()
+  await expect(page.locator('[data-ask] > button')).toBeVisible()
   await expect(area(page)).toHaveCount(0)
 })

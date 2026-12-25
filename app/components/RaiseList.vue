@@ -14,7 +14,10 @@ const shown = computed(() => all.value ? props.rows : props.rows.slice(0, 5))
 </script>
 
 <template>
-  <section :inert="!ready">
+  <section
+    :inert="!ready"
+    data-not-sent
+  >
     <h2 class="text-2xl font-semibold">
       {{ $t('calc.raise.title') }}
     </h2>

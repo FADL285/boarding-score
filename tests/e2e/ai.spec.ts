@@ -1,11 +1,13 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { BrowserContext, Page, Route } from '@playwright/test'
+import draws from '../../data/draws.json' with { type: 'json' }
 
 // No real company is called. Every address outside the site is answered here or fails the test.
 const key = `sk-or-v1-${'t'.repeat(40)}`
 const cors = { 'access-control-allow-origin': '*' }
 const chat = 'https://openrouter.ai/api/v1/chat/completions'
-const answer = (text: string) => (route: Route) => route.fulfill({ headers: cors, json: { choices: [{ message: { content: text }, finish_reason: 'stop' }] } })
+const answer = (text: string) => (route: Route) => route.fulfill({ headers: { ...cors, 'content-type': 'text/event-stream' }, body: `data: ${JSON.stringify({ choices: [{ delta: { content: text }, finish_reason: 'stop' }] })}\n\ndata: [DONE]\n\n` })
 
 let seen: string[] = []
 let unexpected: string[] = []
@@ -35,7 +37,12 @@ async function connect(page: Page, remember = false): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Connected to OpenRouter' })).toBeVisible()
 }
 /** Moves inside the page, so a key in memory survives. */
-const openCanada = (page: Page) => page.getByRole('main').getByRole('link', { name: 'Canada' }).click()
+async function openCanada(page: Page, first = async () => {}): Promise<void> {
+  await page.getByRole('main').getByRole('link', { name: 'Canada' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Express Entry')
+  await first()
+  await page.getByRole('button', { name: 'Ask about this page' }).click()
+}
 async function askFirst(page: Page, text = 'What next?'): Promise<void> {
   await page.getByLabel('Your question').fill(text)
   await page.getByRole('button', { name: 'Send', exact: true }).click()
@@ -93,6 +100,28 @@ test('nothing is sent before consent, and a reply shows no HTML and no unknown l
   expect(body).not.toContain(key)
 })
 
+test('a Google key comes with Google\'s conditions, and the question goes to Google only', async ({ page, context }) => {
+  let sent = ''
+  await context.route('https://generativelanguage.googleapis.com/**', (route) => {
+    sent = route.request().url()
+    return route.fulfill({ headers: { ...cors, 'content-type': 'text/event-stream' }, body: `data: ${JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'Try a language test.' }] } }] })}\n\n` })
+  })
+  await page.goto('/connect')
+  await page.getByText('Google Gemini', { exact: true }).click()
+  await expect(page.getByText('people may read them')).toBeVisible()
+  await page.getByLabel('Google Gemini key').fill(`AIza${'k'.repeat(35)}`)
+  await page.getByRole('button', { name: 'Use this key' }).click()
+  await expect(page.getByRole('heading', { name: 'Connected to Google Gemini' })).toBeVisible()
+  await openCanada(page)
+  await page.getByLabel('Your question').fill('What next?')
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
+  await expect(page.getByRole('group', { name: 'Send this to Google Gemini?' })).toContainText('people may read them')
+  expect(sent).toBe('')
+  await page.getByRole('button', { name: 'Agree and send' }).click()
+  await expect(page.locator('[data-ask]')).toContainText('Try a language test.')
+  expect(sent).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse')
+})
+
 test('a refused key keeps the question and shows none of the company\'s text', async ({ page, context }) => {
   await context.route(chat, route => route.fulfill({ status: 401, headers: cors, json: { error: { message: `bad ${key}` } } }))
   await connect(page)
@@ -117,17 +146,17 @@ async function startSignIn(page: Page): Promise<URL> {
 const exchange = 'https://openrouter.ai/api/v1/auth/keys'
 const back = (target: URL, code = 'c0de') => `/openrouter?code=${code}&state=${target.searchParams.get('state')}`
 
-test('sign-in connects once, and the code leaves the address and the storage', async ({ page, context }) => {
+test('sign-in connects once, and the code leaves the address and the storage', async ({ page, context, baseURL }) => {
   let exchanges = 0
   await context.route(exchange, (route) => {
     exchanges++
     return route.fulfill({ headers: cors, json: { key } })
   })
   const target = await startSignIn(page)
-  expect(target.searchParams.get('callback_url')).toBe('http://localhost:8787/openrouter')
+  expect(target.searchParams.get('callback_url')).toBe(`${baseURL}/openrouter`)
   await page.goto(back(target))
   await expect(page.getByRole('heading', { name: 'Connected to OpenRouter' })).toBeVisible()
-  expect(page.url()).toBe('http://localhost:8787/connect')
+  expect(page.url()).toBe(`${baseURL}/connect`)
   expect(await stored(page)).not.toMatch(/c0de|verifier|sk-or/)
 
   await page.goto(back(target))
@@ -202,8 +231,7 @@ test('deleting in another tab cancels a reply and clears the key, the chat and t
     await answer('Late reply')(route).catch(() => {})
   })
   await connect(page, true)
-  await openCanada(page)
-  await page.getByRole('button', { name: 'Get a provincial nomination' }).click()
+  await openCanada(page, () => page.getByRole('button', { name: 'Get a provincial nomination' }).click())
   await Promise.all([page.waitForRequest(chat), askFirst(page)])
   const settled = settle(page, chat)
   await eraseIn(context)
@@ -230,6 +258,90 @@ test('a page the browser brings back after a deletion starts again', async ({ pa
   await expect(page.getByLabel('OpenRouter key')).toBeVisible()
 })
 
+test('the chat stays open between pages and always sends the open one', async ({ page, context }) => {
+  const bodies: string[] = []
+  await context.route(chat, (route) => {
+    bodies.push(route.request().postData() ?? '')
+    return answer(`Reply ${bodies.length}`)(route)
+  })
+  await connect(page)
+  await openCanada(page)
+  await page.getByRole('button', { name: 'How does my score compare with recent rounds?' }).click()
+  await page.getByRole('button', { name: 'Agree and send' }).click()
+  const ask = page.locator('[data-ask]')
+  await expect(ask).toContainText('Reply 1')
+  // The newest round, who it was for, and the gap already worked out.
+  const { cutoff } = draws.rounds[0]!
+  expect(bodies[0]).toContain(`Researchers. Round 461, 17 December 2026. Invitations: ${draws.rounds[0]!.invitations}. Lowest score: ${cutoff}. My 355 is ${cutoff - 355} points below it.`)
+  // The guide and the fees of the same country, for general questions.
+  expect(bodies[0]).toContain('Right of permanent residence')
+
+  // On a phone the chat covers the page, so the visitor closes it first.
+  await page.getByRole('button', { name: 'Close the chat' }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'US lottery' }).click()
+  await expect(page).toHaveURL('/dv')
+  await page.getByRole('button', { name: 'Ask about this page' }).click()
+  await expect(ask).toContainText('Knows the text of this page')
+  await expect(ask).toContainText('Reply 1')
+  await page.getByLabel('Your question').fill('Can I enter now?')
+  await page.keyboard.press('Enter')
+  await expect(ask).toContainText('Reply 2')
+  expect(bodies[1]).toContain('Who can enter')
+  expect(bodies[1]).not.toContain('Researchers. Round')
+  await page.getByRole('button', { name: 'New chat' }).click()
+  await expect(ask).not.toContainText('Reply 1')
+})
+
+for (const path of ['/canada', '/ar/dv']) {
+  test(`${path}: the chat opens without a key, passes axe and closes with Escape`, async ({ page }) => {
+    await page.goto(path)
+    const button = page.locator('[data-ask] > button')
+    await button.click()
+    const panel = page.locator('[data-ask] dialog')
+    await expect(panel.getByRole('link')).toBeVisible()
+    await expect(panel).toHaveCSS('opacity', '1')
+    expect((await new AxeBuilder({ page }).include('[data-ask]').analyze()).violations).toEqual([])
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+    await expect(button).toBeFocused()
+  })
+}
+
+test('a chat replaced before its first word leaves the new one empty', async ({ page, context }) => {
+  await context.route(chat, () => new Promise(() => {}))
+  await connect(page)
+  await openCanada(page)
+  await Promise.all([page.waitForRequest(chat), askFirst(page)])
+  await page.getByRole('button', { name: 'New chat' }).click()
+  await expect(page.getByLabel('Your question')).toHaveValue('')
+  await expect(page.locator('[data-ask]')).not.toContainText('What next?')
+})
+
+test('an account without credit is offered the free models, and the choice is kept', async ({ page, context }) => {
+  const models: string[] = []
+  await context.route(chat, (route) => {
+    const { model = 'quick' } = route.request().postDataJSON()
+    models.push(model)
+    return model === 'quick' ? answer('A free reply')(route) : route.fulfill({ status: 402, headers: cors, json: { error: { code: 402 } } })
+  })
+  await connect(page)
+  await openCanada(page)
+  await askFirst(page)
+  const ask = page.locator('[data-ask]')
+  await expect(ask).toContainText('Claude Sonnet 5.6 is a paid model')
+  await ask.getByRole('button', { name: 'Ask the free models instead' }).click()
+  // Free hosts may keep what they receive, so the visitor agrees again.
+  await expect(ask).toContainText('may keep what you send')
+  expect(models).toHaveLength(1)
+  await ask.getByRole('button', { name: 'Agree and send' }).click()
+  await expect(ask).toContainText('A free reply')
+  await expect(ask).toContainText('What next?')
+  expect(models[1]).toBe('quick')
+
+  await connect(page)
+  await expect(page.getByRole('radio', { name: 'Free models' })).toBeChecked()
+})
+
 test('the visitor can stop a reply', async ({ page, context }) => {
   await context.route(chat, () => {})
   await connect(page)
@@ -238,4 +350,120 @@ test('the visitor can stop a reply', async ({ page, context }) => {
   await page.getByRole('button', { name: 'Stop' }).click()
   await expect(page.getByLabel('Your question')).toHaveValue('What next?')
   await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+const events = (...items: object[]) => (route: Route) => route.fulfill({ headers: { ...cors, 'content-type': 'text/event-stream' }, body: items.map(item => `data: ${JSON.stringify({ choices: [item] })}\n\n`).join('') })
+
+test('a model can open another page, and its thinking is there to read', async ({ page, context }) => {
+  const bodies: { messages: { role: string, content: string }[] }[] = []
+  await context.route(chat, (route) => {
+    bodies.push(route.request().postDataJSON())
+    return bodies.length === 1
+      ? events({ delta: { reasoning: 'They ask about the lottery.' } }, { delta: { tool_calls: [{ index: 0, id: 'c1', function: { name: 'read_page', arguments: '{"page":"dv"}' } }] }, finish_reason: 'tool_calls' })(route)
+      : answer('Not open yet. [Official site](https://dvprogram.state.gov/)')(route)
+  })
+  await connect(page)
+  await openCanada(page)
+  await askFirst(page, 'Is the US lottery open?')
+  const ask = page.locator('[data-ask]')
+  await expect(ask).toContainText('Not open yet.')
+  // The link comes from the page the model opened, not from the one on screen.
+  await expect(ask.getByRole('link', { name: 'Official site' })).toBeVisible()
+  expect(bodies[1]!.messages.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'c1', content: expect.stringContaining('Who can enter') })
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+
+  await ask.getByText('How it got here').click()
+  await expect(ask).toContainText('They ask about the lottery.')
+  await expect(ask).toContainText('Opened: US Diversity Visa lottery')
+  expect((await new AxeBuilder({ page }).include('[data-ask]').analyze()).violations).toEqual([])
+})
+
+for (const [path, connected] of [['canada', 'Canada'], ['australia', 'Australia'], ['austria', 'Austria'], ['germany', 'Germany']] as const) {
+  test(`${path}: a model gets plain words, and never the birth date`, async ({ page, context }) => {
+    let sent = ''
+    await context.route(chat, (route) => {
+      sent = route.request().postDataJSON().messages[1].content
+      return answer('Fine.')(route)
+    })
+    await connect(page)
+    await page.getByRole('main').getByRole('link', { name: connected }).first().click()
+    await page.getByText('Use my birth date instead').click()
+    await page.getByLabel('Birth date').fill('1991-02-03')
+    await page.getByLabel('Birth date').blur()
+    await page.getByRole('button', { name: 'Ask about this page' }).click()
+    await askFirst(page)
+    await expect(page.locator('[data-ask]')).toContainText('Fine.')
+    expect(sent).toMatch(/My age in this result: 3\d\./)
+    expect(sent).not.toMatch(/1991|3 February/)
+    const words = sent.replace(/\(https:[^)]*\)/g, '')
+    // Names from the code, and what is left of raw data.
+    expect(words.match(/\b[a-z]+[A-Z]\w*|\b[a-z]+_[a-z_]+|undefined|\bnull\b|\[object/g)).toBeNull()
+  })
+}
+
+test('Stop works while the guide is still loading', async ({ page, context }) => {
+  await context.route(chat, answer('Fine.'))
+  await connect(page)
+  await openCanada(page)
+  await askFirst(page)
+  const ask = page.locator('[data-ask]')
+  await expect(ask).toContainText('Fine.')
+  await page.route('**/guides/canada', () => {})
+  await page.getByLabel('Your question').fill('And now?')
+  await page.keyboard.press('Enter')
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await expect(page.getByLabel('Your question')).toHaveValue('And now?')
+  await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeEnabled()
+})
+
+test('nothing can be agreed to before it is there to read', async ({ page, context }) => {
+  await context.route(chat, answer('Fine.'))
+  let release = () => {}
+  const held = new Promise<void>(resolve => release = resolve)
+  await page.route('**/guides/canada', async (route) => {
+    await held
+    await route.continue()
+  })
+  await connect(page)
+  await openCanada(page)
+  await page.getByLabel('Your question').fill('What next?')
+  await page.keyboard.press('Enter')
+  const agree = page.getByRole('button', { name: 'Agree and send' })
+  await expect(agree).toBeDisabled()
+  release()
+  await expect(agree).toBeEnabled()
+  await agree.click()
+  await expect(page.locator('[data-ask]')).toContainText('Fine.')
+})
+
+for (const prefix of ['', '/ar']) {
+  test(`the chat button keeps one place on every page${prefix && ' in Arabic'}, clear of the score`, async ({ page }) => {
+    const button = page.locator('[data-ask] > button')
+    const places = new Set<string>()
+    for (const path of ['', '/canada', '/australia', '/austria', '/germany', '/fees', '/dv', '/compare', '/dates', '/guides', '/connect', '/privacy']) {
+      await page.goto(`${prefix}${path}` || '/')
+      await expect(button).toBeVisible()
+      places.add(JSON.stringify(await button.boundingBox()))
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+      const bar = page.locator('[data-score-bar]')
+      if (await bar.count()) {
+        await expect(bar).toBeVisible()
+        const area = (await button.boundingBox())!
+        for (const score of await bar.locator('span').all()) {
+          const box = (await score.boundingBox())!
+          expect(box.x + box.width <= area.x || box.x >= area.x + area.width).toBe(true)
+        }
+      }
+      places.add(JSON.stringify(await button.boundingBox()))
+    }
+    expect([...places]).toHaveLength(1)
+  })
+}
+
+test('each build keeps its files in a folder of its own, so a cached one never mixes with the next', async ({ page }) => {
+  await page.goto('/ar/canada')
+  const files = await page.evaluate(() => performance.getEntriesByType('resource').map(({ name }) => new URL(name).pathname).filter(path => /\.(js|css)$/.test(path)))
+  expect(files.length).toBeGreaterThan(1)
+  expect(new Set(files.map(file => /^\/_nuxt\/\w+\//.exec(file)?.[0])).size).toBe(1)
+  expect(files[0]).toMatch(/^\/_nuxt\/\w+\/[^/]+$/)
 })

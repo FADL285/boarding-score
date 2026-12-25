@@ -3,7 +3,7 @@ export type Inline = { kind: 'text' | 'bold', text: string } | { kind: 'link', t
 export type Block = { kind: 'paragraph', content: Inline[] } | { kind: 'list', ordered: boolean, items: Inline[][] }
 
 // An image comes first, so that it stays text and is not read as a link.
-const inlinePattern = /!\[[^\]]*\]\([^)]*\)|\*\*(.+?)\*\*|\[([^\]]+)\]\((\S+?)\)|(https?:\/\/[^\s<>()]+)/g
+const inlinePattern = /!\[[^\]]*\]\([^)]*\)|\*\*(.+?)\*\*|\[([^\]]+)\]\((\S+?)\)|(https?:\/\/[^\s<>()]+)|\*(?![\s*])([^*]+?)\*|`([^`]+)`/g
 
 /** A link works only if it is exactly one of the sources we gave the model. */
 function inline(text: string, allowed: Set<string>): Inline[] {
@@ -13,18 +13,23 @@ function inline(text: string, allowed: Set<string>): Inline[] {
     if (item.text) parts.push(item)
   }
   for (const match of text.matchAll(inlinePattern)) {
-    const [whole, bold, label, target, bare] = match
+    const [whole, bold, label, target, bare, slanted, code] = match
     if (whole.startsWith('![')) continue
     add({ kind: 'text', text: text.slice(end, match.index) })
     end = match.index + whole.length
     if (bold) {
-      add({ kind: 'bold', text: bold })
+      inline(bold, allowed).forEach(part => add(part.kind === 'text' ? { ...part, kind: 'bold' } : part))
     } else if (label && target) {
       add(allowed.has(target) ? { kind: 'link', text: label, url: target } : { kind: 'text', text: label })
     } else if (bare) {
       const url = allowed.has(bare) ? bare : bare.replace(/[.,;:!?،؛؟]+$/, '')
       add(allowed.has(url) ? { kind: 'link', text: url, url } : { kind: 'text', text: url })
       add({ kind: 'text', text: bare.slice(url.length) })
+    } else if (slanted) {
+      // The marks go and the words stay.
+      inline(slanted, allowed).forEach(add)
+    } else {
+      add({ kind: 'text', text: code ?? '' })
     }
   }
   add({ kind: 'text', text: text.slice(end) })

@@ -1,21 +1,31 @@
-import { AiFailed, askAi, exchangeCode, keyProblem, providerIds, providers, randomText, signInUrl } from '~~/lib/ai'
-import type { AiProblem, ProviderId, Turn } from '~~/lib/ai'
+import { AiFailed, askAi, exchangeCode, keyProblem, providerIds, providers, randomText, signInUrl, unlessStopped } from '~~/lib/ai'
+import type { AiProblem, ProviderId, Tool, Turn } from '~~/lib/ai'
 
 type Connection = { provider: ProviderId, key: string, model: string, remember: boolean }
-type Chat = { turns: Turn[], busy: boolean, problem: AiProblem | null }
+/** How a reply came about. Shown to the visitor, and never sent back to a model. */
+export type Work = { thoughts: string, pages: string[], switched: boolean, seconds: number }
+export type Material = { instructions: string, data: string, links: string[] }
+/** `draft` is the part of the reply that has arrived. */
+type Chat = { turns: (Turn & { work?: Work })[], draft: string, work: Work, busy: boolean, problem: AiProblem | null }
 type SignIn = { verifier: string, state: string, locale: 'en' | 'ar', remember: boolean, at: number }
 
 const prefix = 'boarding-score:'
 const keyItem = `${prefix}key`
 const signInItem = `${prefix}sign-in`
+/** The last model chosen, so connecting again does not go back to a paid one. */
+const modelItem = `${prefix}model`
 /** When everything was last deleted. Other tabs compare it, so none of them brings a key back. */
 export const deletedItem = `${prefix}deleted`
 const signInLife = 10 * 60_000
 
 // Module state on purpose: useState would write a key into the page's own data. Nothing here changes during the build.
 const connection = shallowRef<Connection | null>(null)
-const chats = reactive<Record<string, Chat>>({})
-const agreed = reactive(new Set<ProviderId>())
+const noWork = (): Work => ({ thoughts: '', pages: [], switched: false, seconds: 0 })
+const emptyChat = (): Chat => ({ turns: [], draft: '', work: noWork(), busy: false, problem: null })
+/** One chat for the whole visit. Each question takes the page that is open at that moment. */
+const chat = ref(emptyChat())
+/** Free models have their own conditions, so agreeing to a paid one does not cover them. */
+const agreed = reactive(new Set<string>())
 const signIn = ref<'done' | 'refused' | 'failed' | null>(null)
 let work = new AbortController()
 let seenDeletion: string | null = null
@@ -42,7 +52,7 @@ function forget(): void {
   connection.value = null
   signIn.value = null
   agreed.clear()
-  for (const id of Object.keys(chats)) Reflect.deleteProperty(chats, id)
+  chat.value = emptyChat()
   sessionStorage.removeItem(signInItem)
   seenDeletion = localStorage.getItem(deletedItem)
 }
@@ -51,7 +61,10 @@ export function useAi() {
   const config = useRuntimeConfig()
   const enabled = providerIds.filter(id => config.public.aiProviders.split(',').includes(id))
 
-  function connect(provider: ProviderId, key: string, remember: boolean, model = providers[provider].models[0].id): void {
+  function connect(provider: ProviderId, key: string, remember: boolean, choice?: string): void {
+    if (choice) localStorage.setItem(modelItem, choice)
+    const { models } = providers[provider]
+    const model = (models.find(item => item.id === (choice ?? localStorage.getItem(modelItem))) ?? models[0]).id
     connection.value = { provider, key, model, remember }
     if (remember) localStorage.setItem(keyItem, JSON.stringify({ provider, key, model, deleted: localStorage.getItem(deletedItem) }))
     else localStorage.removeItem(keyItem)
@@ -120,27 +133,55 @@ export function useAi() {
     return locale
   }
 
-  /** True once a reply is in. A failed question is taken back, so it can be sent again. */
-  async function ask(id: string, prompt: { instructions: string, data: string }, question: string): Promise<boolean> {
+  /** True once a reply is in. A question that got no words back is taken back, so it can be sent again. */
+  async function ask(material: Promise<Material>, reader: (found: (title: string, links: string[]) => void) => Tool, question: string): Promise<boolean> {
     const current = connection.value
-    if (!current || chats[id]?.busy) return false
+    // Kept, because a deletion puts a new chat in its place.
+    const mine = chat.value
+    if (!current || mine.busy) return false
     const { signal } = work
-    chats[id] ??= { turns: [], busy: false, problem: null }
-    const chat = chats[id]
-    chat.turns.push({ from: 'visitor', text: question })
-    Object.assign(chat, { busy: true, problem: null })
+    mine.turns.push({ from: 'visitor', text: question })
+    Object.assign(mine, { draft: '', work: noWork(), busy: true, problem: null })
+    const links: string[] = []
+    const started = Date.now()
+    const done = (): Work => ({ ...mine.work, seconds: Math.round((Date.now() - started) / 1000) })
     try {
-      const reply = await askAi(current.provider, current.key, current.model, { ...prompt, turns: chat.turns }, signal)
+      const { links: own, ...prompt } = await unlessStopped(material, signal)
+      links.push(...own)
+      const tool = reader((title, more) => {
+        // A page that arrives after Stop belongs to no reply.
+        if (signal.aborted) return
+        links.push(...more)
+        if (!mine.work.pages.includes(title)) mine.work.pages.push(title)
+      })
+      const reply = await askAi(current.provider, current.key, current.model, { ...prompt, tool, turns: mine.turns }, signal, {
+        text: (text) => {
+          if (!signal.aborted) mine.draft = text
+        },
+        thoughts: (thoughts) => {
+          if (!signal.aborted) mine.work.thoughts = thoughts
+        },
+        switched: () => mine.work.switched = true
+      })
       signal.throwIfAborted()
-      chat.turns.push(reply)
+      mine.turns.push({ ...reply, links, work: done() })
       return true
     } catch (error) {
-      chat.turns.pop()
-      if (!signal.aborted) chat.problem = error instanceof AiFailed ? error.code : 'failed'
+      if (signal.aborted && mine.draft.trim()) {
+        mine.turns.push({ from: 'ai', text: mine.draft.trim(), cut: true, links, work: done() })
+        return true
+      }
+      mine.turns.pop()
+      if (!signal.aborted) mine.problem = error instanceof AiFailed ? error.code : 'failed'
       return false
     } finally {
-      chat.busy = false
+      Object.assign(mine, { draft: '', busy: false })
     }
+  }
+
+  function newChat(): void {
+    stop()
+    chat.value = emptyChat()
   }
 
   /** Takes the code out of the address at once. */
@@ -170,5 +211,5 @@ export function useAi() {
     })
   }
 
-  return { enabled, connection: readonly(connection), chats, agreed, signIn: readonly(signIn), connect, disconnect, deleteEverything, startSignIn, takeCode, finishSignIn, ask, stop, watchTabs }
+  return { enabled, connection: readonly(connection), chat, agreed, signIn: readonly(signIn), connect, disconnect, deleteEverything, startSignIn, takeCode, finishSignIn, ask, stop, newChat, watchTabs }
 }

@@ -223,6 +223,143 @@
   color-scheme: dark;
 }
 
+@utility chat-button {
+  position: fixed;
+  z-index: 20;
+  inset-block-end: .75rem;
+  inset-inline-end: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 24px;
+  font-weight: 600;
+  color: #0a333a;
+  background: #fff;
+  box-shadow: 0 6px 24px #0006;
+  cursor: pointer;
+}
+
+/* The chat button keeps one place on every page. What else sits at the bottom edge makes room for it. */
+@utility score-bar {
+  body:has([data-ask]) & {
+    min-height: 72px;
+    align-items: center;
+    padding-inline-end: 8rem;
+
+    @media (width >= 40rem) { padding-inline-end: 16rem; }
+  }
+}
+
+@utility language-offer {
+  body:has([data-ask]) & { bottom: 5.5rem; }
+}
+
+/* Paper like the ticket, so the colours of the page are set again for what is inside. */
+@utility chat-panel {
+  --ui-text: var(--paper-text);
+  --ui-text-muted: var(--paper-dim);
+  --ui-border: var(--paper-line);
+  --ui-bg-elevated: color-mix(in srgb, var(--paper-text) 9%, transparent);
+  --ui-bg-accented: color-mix(in srgb, var(--paper-text) 18%, transparent);
+  --ground-dim: var(--paper-dim);
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  color: var(--paper-text);
+  background: var(--paper);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: .2s;
+  transition-timing-function: cubic-bezier(.23, 1, .32, 1);
+  transition-behavior: allow-discrete;
+
+  @media (width >= 40rem) {
+    inset: auto 1rem 1rem auto;
+    width: 25rem;
+    height: min(40rem, 100dvh - 2rem);
+    border-radius: 14px;
+    box-shadow: 0 12px 48px #0008;
+
+    [dir="rtl"] & { inset: auto auto 1rem 1rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) { transform: translateY(12px); }
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transform: none;
+
+    @starting-style {
+      opacity: 0;
+
+      @media (prefers-reduced-motion: no-preference) { transform: translateY(12px); }
+    }
+  }
+
+  & :focus-visible { outline-color: var(--accent); }
+}
+
+@utility chat-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover { background: var(--ui-bg-elevated); }
+}
+
+@utility chat-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  color: var(--paper);
+  background: var(--paper-text);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: .4;
+    cursor: default;
+  }
+}
+
+@utility chat-agree {
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--paper-text);
+  cursor: pointer;
+
+  &:disabled { opacity: .4; }
+}
+
+@utility chat-question {
+  width: fit-content;
+  max-width: 88%;
+  margin-inline-start: auto;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border-end-end-radius: 3px;
+  color: var(--ground-text);
+  background: var(--ground);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 @utility barcode-line {
   transform-box: fill-box;
   transform-origin: bottom;

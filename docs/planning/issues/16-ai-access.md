@@ -24,3 +24,7 @@ Fadl agreed in round 4.
 ## Change after review (2026-12-23)
 
 No direct Gemini key in v1. [Google's terms](https://ai.google.dev/gemini-api/terms) say the API is not for consumer use and forbid personal information in unpaid use. Gemini models stay reachable through OpenRouter.
+
+## Change (2026-12-25)
+
+Fadl decided to offer a direct Gemini key like OpenAI and Anthropic. The visitor brings the key, free or paid. The connect page and the consent before the first question say what Google's terms allow on free use.

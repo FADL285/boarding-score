@@ -27,7 +27,7 @@ for (const file of globSync('**/*.html', { cwd: out })) {
 // Only the companies this build offers, read from the build itself so the two cannot differ.
 const offered = /aiProviders:"([^"]*)"/.exec(readFileSync(join(out, 'index.html'), 'utf8'))
 if (!offered) throw new Error('The built page does not say which AI companies it offers.')
-const companies = { openrouter: 'https://openrouter.ai', openai: 'https://api.openai.com', anthropic: 'https://api.anthropic.com' }
+const companies = { openrouter: 'https://openrouter.ai', openai: 'https://api.openai.com', anthropic: 'https://api.anthropic.com', gemini: 'https://generativelanguage.googleapis.com' }
 const connect = offered[1].split(',').filter(Boolean).map((id) => {
   if (!companies[id]) throw new Error(`Unknown AI company "${id}" in NUXT_PUBLIC_AI_PROVIDERS.`)
   return companies[id]

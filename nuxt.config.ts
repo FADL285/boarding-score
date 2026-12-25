@@ -2,7 +2,7 @@ const indexable = process.env.NUXT_SITE_INDEXABLE === 'true'
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 if (indexable && !process.env.NUXT_PUBLIC_SITE_URL) throw new Error('Set NUXT_PUBLIC_SITE_URL before letting search engines in.')
 // A launch build offers a company only after a real key has been tested from the public address. NUXT_PUBLIC_AI_PROVIDERS names them.
-const aiProviders = process.env.NUXT_PUBLIC_AI_PROVIDERS ?? (indexable ? '' : 'openrouter,openai,anthropic')
+const aiProviders = process.env.NUXT_PUBLIC_AI_PROVIDERS ?? (indexable ? '' : 'openrouter,openai,anthropic,gemini')
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -13,6 +13,10 @@ export default defineNuxtConfig({
     '@nuxtjs/sitemap',
     '@nuxtjs/robots'
   ],
+
+  // Browsers keep these files for a year, and a script can keep its name while the style sheet it loads gets a new one.
+  // A folder for each build stops a returning visitor from loading last week's styles over today's.
+  $production: { app: { buildAssetsDir: `/_nuxt/${Date.now().toString(36)}/` } },
 
   devtools: {
     enabled: true

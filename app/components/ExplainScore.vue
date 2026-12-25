@@ -16,6 +16,8 @@ const props = defineProps<{
   conditions?: string
   checks: { id: string, outcome: Outcome }[]
   raises: { text: string, deltas: { value: number }[] }[]
+  /** Comparisons the page has already worked out, for the chat. */
+  notes?: string[]
 }>()
 
 const { t, locale } = useI18n()
@@ -67,6 +69,17 @@ const parts = computed(() => promptParts(props.answers, props.results.map(result
 const prompt = computed(() => promptText(titles.value, badge, parts.value))
 /** Rebuilt for each question, so it always holds the answers on the page. */
 const material = () => ({ instructions: titles.value.intro, data: promptData(titles.value, badge, parts.value) })
+const { enabled } = useAi()
+const { open: chatOpen, offer } = useChatPage()
+offer(() => [
+  ...paragraphs.value.map(({ name, text }, index) => `${name ? `${name}: ` : ''}${text} ${t('askAi.age', { age: parts.value.results[index]!.age })}`),
+  `${others.value} ${t('askAi.apart')}`,
+  ...(props.raises.length
+    ? [`\n## ${t('calc.raise.title')}`, ...props.raises.map(({ text, deltas }) =>
+        `- ${text}: ${deltas.map(({ value }, index) => [props.results[index]?.name, signed(value)].filter(Boolean).join(' ')).join('. ')}`)]
+    : []),
+  ...(props.notes ?? [])
+].join('\n').replace(/[\u2066-\u2069]/g, ''))
 const { copy, copied } = useClipboard({ legacy: true, copiedDuring: 4000 })
 /** Home pages only. Answers never go in an address. */
 const apps = [
@@ -80,6 +93,7 @@ const apps = [
   <section
     class="grid gap-x-16 gap-y-10 lg:grid-cols-[1.12fr_1fr]"
     data-explain
+    data-not-sent
   >
     <div>
       <h2 class="text-2xl font-semibold">
@@ -157,12 +171,14 @@ const apps = [
           </p>
         </template>
       </details>
-      <AskAi
-        class="mt-8"
-        :country="country"
-        :material="material"
-        :links="parts.sources.map(source => source.url)"
-      />
+      <button
+        v-if="enabled.length"
+        type="button"
+        class="chip mt-3 font-semibold"
+        @click="chatOpen = true"
+      >
+        {{ $t('askAi.about') }}
+      </button>
       <AskBrowser
         v-if="browserModel && locale === 'en'"
         class="mt-8"

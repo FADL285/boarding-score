@@ -33,6 +33,7 @@ function set(event: Event): void {
 <template>
   <details
     :open="open"
+    data-not-sent
     class="text-[15px]"
     @toggle="open = ($event.target as HTMLDetailsElement).open"
   >

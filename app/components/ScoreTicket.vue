@@ -64,7 +64,7 @@ const announced = refDebounced(computed(() => props.scores.map(({ label, value }
   <div
     v-show="!visible"
     data-score-bar
-    class="fixed inset-x-0 bottom-0 z-10 flex justify-around gap-4 border-t border-paper-line bg-paper px-5 py-2.5 text-paper-text"
+    class="score-bar fixed inset-x-0 bottom-0 z-10 flex justify-around gap-4 border-t border-paper-line bg-paper px-5 py-2.5 text-paper-text"
     aria-hidden="true"
   >
     <span

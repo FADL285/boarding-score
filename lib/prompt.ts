@@ -2,7 +2,7 @@ import { ageOn } from './core'
 import type { Assessment } from './types'
 
 type Source = { id: string, title: string, url: string, official: boolean }
-type PromptParts = { answers: object, results: object[], rules: object, sources: Source[] }
+type PromptParts = { answers: object, results: { age: number }[], rules: object, sources: Source[] }
 
 function sourceIds(value: unknown): string[] {
   if (Array.isArray(value)) return value.flatMap(sourceIds)
@@ -18,7 +18,7 @@ export function sourcesIn(rules: object, all: Source[]): Source[] {
 
 /** Kept out because they only help the page, or are listed once under the sources. */
 const pageOnly = ['sources', 'compareKey']
-const trimmed = (value: object): object => JSON.parse(JSON.stringify(value, (key, item) =>
+const trimmed = <Value extends object>(value: Value): Value => JSON.parse(JSON.stringify(value, (key, item) =>
   pageOnly.includes(key) || (Array.isArray(item) && !item.length) ? undefined : item))
 
 /**

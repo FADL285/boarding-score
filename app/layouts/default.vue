@@ -1,3 +1,7 @@
+<script setup lang="ts">
+const { enabled } = useAi()
+</script>
+
 <template>
   <div class="flex min-h-dvh flex-col">
     <a
@@ -12,6 +16,8 @@
     >
       <slot />
     </main>
-    <SiteFooter />
+    <!-- The chat button would cover the last links. -->
+    <SiteFooter :class="{ 'pb-24': enabled.length }" />
+    <LazyChatWidget v-if="enabled.length" />
   </div>
 </template>

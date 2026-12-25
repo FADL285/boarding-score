@@ -5,6 +5,11 @@ const source = 'https://www.canada.ca/en/page.html'
 const parse = (text: string) => parseReply(text, [source])
 
 describe('parseReply', () => {
+  it('drops the marks of italics and code, and leaves a lone star', () => {
+    const [block] = parseReply('*Note: ask* `CRS`, 2 * 3 * 4', [])
+    expect(block?.kind === 'paragraph' && block.content.map(part => part.text).join('')).toBe('Note: ask CRS, 2 * 3 * 4')
+  })
+
   it('reads paragraphs, bold, headings and both kinds of list', () => {
     expect(parse('## Your **score**\nOne\ntwo **three**\n\n- a\n- **b**\n\n1. c\n2) d')).toMatchSnapshot()
   })

@@ -270,9 +270,11 @@ test('the chat stays open between pages and always sends the open one', async ({
   await page.getByRole('button', { name: 'Agree and send' }).click()
   const ask = page.locator('[data-ask]')
   await expect(ask).toContainText('Reply 1')
-  // The newest round on the page, and its cut-off.
-  expect(bodies[0]).toContain('recentRounds')
-  expect(bodies[0]).toContain(String(draws.rounds[0]!.cutoff))
+  // The newest round, who it was for, and the gap already worked out.
+  const { cutoff } = draws.rounds[0]!
+  expect(bodies[0]).toContain(`Researchers. Round 461, 17 December 2026. Lowest score: ${cutoff}. My 355 is ${cutoff - 355} points below it.`)
+  // The guide and the fees of the same country, for general questions.
+  expect(bodies[0]).toContain('Right of permanent residence')
 
   // On a phone the chat covers the page, so the visitor closes it first.
   await page.getByRole('button', { name: 'Close the chat' }).click()
@@ -285,7 +287,7 @@ test('the chat stays open between pages and always sends the open one', async ({
   await page.keyboard.press('Enter')
   await expect(ask).toContainText('Reply 2')
   expect(bodies[1]).toContain('Who can enter')
-  expect(bodies[1]).not.toContain('recentRounds')
+  expect(bodies[1]).not.toContain('Researchers. Round')
   await page.getByRole('button', { name: 'New chat' }).click()
   await expect(ask).not.toContainText('Reply 1')
 })
@@ -318,9 +320,9 @@ test('a chat replaced before its first word leaves the new one empty', async ({ 
 test('an account without credit is offered the free models, and the choice is kept', async ({ page, context }) => {
   const models: string[] = []
   await context.route(chat, (route) => {
-    const { model } = route.request().postDataJSON()
+    const { model = 'quick' } = route.request().postDataJSON()
     models.push(model)
-    return model === 'openrouter/free' ? answer('A free reply')(route) : route.fulfill({ status: 402, headers: cors, json: { error: { code: 402 } } })
+    return model === 'quick' ? answer('A free reply')(route) : route.fulfill({ status: 402, headers: cors, json: { error: { code: 402 } } })
   })
   await connect(page)
   await openCanada(page)
@@ -334,7 +336,7 @@ test('an account without credit is offered the free models, and the choice is ke
   await ask.getByRole('button', { name: 'Agree and send' }).click()
   await expect(ask).toContainText('A free reply')
   await expect(ask).toContainText('What next?')
-  expect(models[1]).toBe('openrouter/free')
+  expect(models[1]).toBe('quick')
 
   await connect(page)
   await expect(page.getByRole('radio', { name: 'Free models' })).toBeChecked()
@@ -349,3 +351,52 @@ test('the visitor can stop a reply', async ({ page, context }) => {
   await expect(page.getByLabel('Your question')).toHaveValue('What next?')
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
+
+const events = (...items: object[]) => (route: Route) => route.fulfill({ headers: { ...cors, 'content-type': 'text/event-stream' }, body: items.map(item => `data: ${JSON.stringify({ choices: [item] })}\n\n`).join('') })
+
+test('a model can open another page, and its thinking is there to read', async ({ page, context }) => {
+  const bodies: { messages: { role: string, content: string }[] }[] = []
+  await context.route(chat, (route) => {
+    bodies.push(route.request().postDataJSON())
+    return bodies.length === 1
+      ? events({ delta: { reasoning: 'They ask about the lottery.' } }, { delta: { tool_calls: [{ index: 0, id: 'c1', function: { name: 'read_page', arguments: '{"page":"dv"}' } }] }, finish_reason: 'tool_calls' })(route)
+      : answer('Not open yet. [Official site](https://dvprogram.state.gov/)')(route)
+  })
+  await connect(page)
+  await openCanada(page)
+  await askFirst(page, 'Is the US lottery open?')
+  const ask = page.locator('[data-ask]')
+  await expect(ask).toContainText('Not open yet.')
+  // The link comes from the page the model opened, not from the one on screen.
+  await expect(ask.getByRole('link', { name: 'Official site' })).toBeVisible()
+  expect(bodies[1]!.messages.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'c1', content: expect.stringContaining('Who can enter') })
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+
+  await ask.getByText('How it got here').click()
+  await expect(ask).toContainText('They ask about the lottery.')
+  await expect(ask).toContainText('Opened: US Diversity Visa lottery')
+  expect((await new AxeBuilder({ page }).include('[data-ask]').analyze()).violations).toEqual([])
+})
+
+for (const [path, connected] of [['canada', 'Canada'], ['australia', 'Australia'], ['austria', 'Austria'], ['germany', 'Germany']] as const) {
+  test(`${path}: a model gets plain words, and never the birth date`, async ({ page, context }) => {
+    let sent = ''
+    await context.route(chat, (route) => {
+      sent = route.request().postDataJSON().messages[1].content
+      return answer('Fine.')(route)
+    })
+    await connect(page)
+    await page.getByRole('main').getByRole('link', { name: connected }).first().click()
+    await page.getByText('Use my birth date instead').click()
+    await page.getByLabel('Birth date').fill('1991-02-03')
+    await page.getByLabel('Birth date').blur()
+    await page.getByRole('button', { name: 'Ask about this page' }).click()
+    await askFirst(page)
+    await expect(page.locator('[data-ask]')).toContainText('Fine.')
+    expect(sent).toMatch(/My age in this result: 3\d\./)
+    expect(sent).not.toMatch(/1991|3 February/)
+    const words = sent.replace(/\(https:[^)]*\)/g, '')
+    // Names from the code, and what is left of raw data.
+    expect(words.match(/\b[a-z]+[A-Z]\w*|\b[a-z]+_[a-z_]+|undefined|\bnull\b|\[object/g)).toBeNull()
+  })
+}

@@ -26,9 +26,10 @@ function company(...parts: [number, string][]): void {
   }), { headers: { 'Content-Type': 'text/event-stream' } }))
 }
 const texts: string[] = []
+const thoughts: string[] = []
 async function ask(minutes: number) {
-  texts.length = 0
-  const reply = askAi('openrouter', `sk-or-${'k'.repeat(30)}`, 'openrouter/free', { instructions: '', data: '', turns: [{ from: 'visitor', text: 'Why?' }] }, new AbortController().signal, text => texts.push(text))
+  texts.length = thoughts.length = 0
+  const reply = askAi('openrouter', `sk-or-${'k'.repeat(30)}`, 'openrouter/free', { instructions: '', data: '', turns: [{ from: 'visitor', text: 'Why?' }] }, new AbortController().signal, { text: text => texts.push(text), thoughts: text => thoughts.push(text) })
     .catch((error: unknown) => error)
   await vi.advanceTimersByTimeAsync(minutes * 60_000)
   return reply
@@ -38,6 +39,7 @@ it('waits for a model that thinks for minutes, and shows each word as it comes',
   company([100, alive], [100, alive], [100, thought], [100, word('More ')], [100, word('points.')], [1, 'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n'])
   expect(await ask(9)).toEqual({ from: 'ai', text: 'More points.', cut: false })
   expect(texts).toEqual(['More ', 'More points.'])
+  expect(thoughts.at(-1)).toBe('Let me see')
 })
 
 it('gives up on a company that goes silent', async () => {

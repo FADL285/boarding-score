@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AiFailed, askAi, exchangeCode, freeModel, keyProblem, providerIds, providers, signInUrl } from '../lib/ai'
 import type { ProviderId, Turn } from '../lib/ai'
+import { readPageTool, requestedPage } from '../lib/site-pages'
 
 const key = `sk-or-${'k'.repeat(30)}`
 const question: Turn = { from: 'visitor', text: 'Why?' }
@@ -127,8 +128,113 @@ describe('askAi', () => {
   })
 
   it('asks OpenRouter for hosts that do not keep data, except for free models', () => {
-    expect(providers.openrouter.body('any', prompt)).toHaveProperty('provider.data_collection', 'deny')
-    expect(providers.openrouter.body(freeModel, prompt)).not.toHaveProperty('provider')
+    expect(providers.openrouter.body('any', prompt, [])).toHaveProperty('provider.data_collection', 'deny')
+    expect(providers.openrouter.body(freeModel, prompt, [])).not.toHaveProperty('provider')
+  })
+})
+
+/** One stream for each request, in order. */
+function streams(...replies: unknown[][]) {
+  const bodies: Record<string, unknown>[] = []
+  vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+    bodies.push(JSON.parse(String(init.body)))
+    const events = replies[bodies.length - 1]!
+    return new Response(events.map(event => `data: ${JSON.stringify(event)}\n\n`).join(''), { headers: { 'Content-Type': 'text/event-stream' } })
+  })
+  return bodies
+}
+
+describe('a model that opens a page', () => {
+  const thinking = { type: 'thinking', thinking: 'Fees?', signature: 'signed' }
+  const asks: Record<ProviderId, unknown[]> = {
+    openrouter: [
+      { choices: [{ delta: { content: 'One moment', reasoning: 'Fe', reasoning_details: [{ type: 'reasoning.text', index: 0, text: 'Fe' }] } }] },
+      { choices: [{ delta: { reasoning: 'es?', reasoning_details: [{ type: 'reasoning.text', index: 0, text: 'es?', signature: 'signed' }] } }] },
+      { choices: [{ delta: { tool_calls: [{ index: 0, id: 'c1', function: { name: 'read_page', arguments: '{"pa' } }] } }] },
+      { choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: 'ge":"fees"}' } }] }, finish_reason: 'tool_calls' }] }
+    ],
+    openai: [
+      { type: 'response.output_item.done', item: { type: 'reasoning', id: 'r1', encrypted_content: 'signed' } },
+      { type: 'response.output_item.done', item: { type: 'function_call', id: 'f1', call_id: 'c1', name: 'read_page', arguments: '{"page":"fees"}' } },
+      { type: 'response.completed' }
+    ],
+    anthropic: [
+      { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'thinking_delta', thinking: 'Fees?' } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'signed' } },
+      { type: 'content_block_stop', index: 0 },
+      { type: 'content_block_start', index: 1, content_block: { type: 'tool_use', id: 'c1', name: 'read_page', input: {} } },
+      { type: 'content_block_delta', index: 1, delta: { type: 'input_json_delta', partial_json: '{"page":' } },
+      { type: 'content_block_delta', index: 1, delta: { type: 'input_json_delta', partial_json: '"fees"}' } },
+      { type: 'content_block_stop', index: 1 },
+      { type: 'message_delta', delta: { stop_reason: 'tool_use' } }
+    ],
+    gemini: [
+      { candidates: [{ content: { parts: [{ text: 'Fees?', thought: true }] } }] },
+      { candidates: [{ finishReason: 'STOP', content: { parts: [{ thoughtSignature: 'signed', functionCall: { id: 'c1', name: 'read_page', args: { page: 'fees' } } }] } }] }
+    ]
+  }
+  const sentBack: Record<ProviderId, unknown[]> = {
+    openrouter: [
+      { role: 'assistant', content: 'One moment', tool_calls: [{ id: 'c1', type: 'function', function: { name: 'read_page', arguments: '{"page":"fees"}' } }], reasoning_details: [{ type: 'reasoning.text', index: 0, text: 'Fees?', signature: 'signed' }] },
+      { role: 'tool', tool_call_id: 'c1', content: 'PAGE' }
+    ],
+    openai: [
+      { type: 'reasoning', id: 'r1', encrypted_content: 'signed' },
+      { type: 'function_call', id: 'f1', call_id: 'c1', name: 'read_page', arguments: '{"page":"fees"}' },
+      { type: 'function_call_output', call_id: 'c1', output: 'PAGE' }
+    ],
+    anthropic: [
+      { role: 'assistant', content: [thinking, { type: 'tool_use', id: 'c1', name: 'read_page', input: { page: 'fees' } }] },
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'c1', content: 'PAGE' }] }
+    ],
+    gemini: [
+      { role: 'model', parts: [{ text: 'Fees?', thought: true }, { thoughtSignature: 'signed', functionCall: { id: 'c1', name: 'read_page', args: { page: 'fees' } } }] },
+      { role: 'user', parts: [{ functionResponse: { id: 'c1', name: 'read_page', response: { result: 'PAGE' } } }] }
+    ]
+  }
+  const tool = () => ({ ...readPageTool, run: vi.fn(async (_input: unknown) => 'PAGE') })
+
+  it.each(providerIds)('%s: gets the page, with its own message back unchanged', async (id) => {
+    const bodies = streams(asks[id], good[id])
+    const mine = tool()
+    const thoughts: string[] = []
+    expect(await askAi(id, key, 'm', { ...prompt, tool: mine }, quiet(), { thoughts: text => thoughts.push(text) })).toEqual(hello)
+    expect(mine.run).toHaveBeenCalledExactlyOnceWith({ page: 'fees' })
+    const [first, second] = bodies.map(body => (body.messages ?? body.input ?? body.contents) as unknown[])
+    expect(second).toEqual([...first!, ...sentBack[id]])
+    expect(bodies[1]!.tools).toEqual(bodies[0]!.tools)
+    if (id !== 'openai') expect(thoughts).toContain('Fees?')
+  })
+
+  it('stops giving pages to a model that never answers', async () => {
+    streams(...Array.from({ length: 5 }, () => asks.openrouter))
+    const mine = tool()
+    await expect(askAi('openrouter', key, 'm', { ...prompt, tool: mine }, quiet())).rejects.toMatchObject({ code: 'empty' })
+    expect(mine.run).toHaveBeenCalledTimes(2)
+  })
+
+  it('opens only pages of this site', () => {
+    expect(requestedPage({ page: '/guides/austria' })).toBe('guides/austria')
+    for (const input of [null, 'fees', {}, { page: 'https://evil.example/fees' }, { page: '../connect' }]) expect(requestedPage(input)).toBeNull()
+  })
+})
+
+describe('free models', () => {
+  it('asks the quick ones first, then OpenRouter\'s own choice', async () => {
+    const bodies = streams([{ error: { code: 429 } }], good.openrouter)
+    const switched = vi.fn()
+    expect(await askAi('openrouter', key, freeModel, prompt, quiet(), { switched })).toEqual(hello)
+    expect((bodies[0]!.models as string[]).every(model => model.endsWith(':free'))).toBe(true)
+    expect(bodies[0]).not.toHaveProperty('model')
+    expect(bodies[1]).toMatchObject({ model: freeModel })
+    expect(switched).toHaveBeenCalledOnce()
+  })
+
+  it('does not ask twice when the key is wrong', async () => {
+    const bodies = streams([{ error: { code: 401 } }])
+    await expect(askAi('openrouter', key, freeModel, prompt, quiet())).rejects.toMatchObject({ code: 'key' })
+    expect(bodies).toHaveLength(1)
   })
 })
 

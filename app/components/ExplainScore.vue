@@ -16,6 +16,8 @@ const props = defineProps<{
   conditions?: string
   checks: { id: string, outcome: Outcome }[]
   raises: { text: string, deltas: { value: number }[] }[]
+  /** Comparisons the page has already worked out, for the chat. */
+  notes?: string[]
 }>()
 
 const { t, locale } = useI18n()
@@ -69,7 +71,15 @@ const prompt = computed(() => promptText(titles.value, badge, parts.value))
 const material = () => ({ instructions: titles.value.intro, data: promptData(titles.value, badge, parts.value) })
 const { enabled } = useAi()
 const { open: chatOpen, offer } = useChatPage()
-offer(() => ({ ...material(), links: parts.value.sources.map(source => source.url) }))
+offer(() => [
+  ...paragraphs.value.map(({ name, text }, index) => `${name ? `${name}: ` : ''}${text} ${t('askAi.age', { age: parts.value.results[index]!.age })}`),
+  `${others.value} ${t('askAi.apart')}`,
+  ...(props.raises.length
+    ? [`\n## ${t('calc.raise.title')}`, ...props.raises.map(({ text, deltas }) =>
+        `- ${text}: ${deltas.map(({ value }, index) => [props.results[index]?.name, signed(value)].filter(Boolean).join(' ')).join('. ')}`)]
+    : []),
+  ...(props.notes ?? [])
+].join('\n').replace(/[\u2066-\u2069]/g, ''))
 const { copy, copied } = useClipboard({ legacy: true, copiedDuring: 4000 })
 /** Home pages only. Answers never go in an address. */
 const apps = [
@@ -83,6 +93,7 @@ const apps = [
   <section
     class="grid gap-x-16 gap-y-10 lg:grid-cols-[1.12fr_1fr]"
     data-explain
+    data-not-sent
   >
     <div>
       <h2 class="text-2xl font-semibold">

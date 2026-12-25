@@ -46,6 +46,14 @@ const rules = { worker: canadaRules.programs.worker, experience: canadaRules.pro
 const reasonText = ({ id, params }: { id: string, params?: Record<string, string | number> }) =>
   t(`canada.check.${id}`, { ...params, ...(typeof params?.amount === 'number' ? { amount: amount(params.amount) } : {}) })
 
+/** The gaps are worked out here, so no model has to subtract. */
+const roundNotes = computed(() => [`\n## ${t('canada.draws.title')}`, t('canada.draws.text'), ...draws.rounds.map((round) => {
+  const gap = score.value.guaranteed - round.cutoff
+  return `- ${t(`canada.category.${round.category}`)}. ${t('canada.draws.when', { number: round.number, date: day(round.date) })}. ${t('canada.draws.cutoff')}: ${round.cutoff}. ${round.date < canadaRules.crs.from
+    ? t('canada.draws.old')
+    : t(`canada.draws.${gap < 0 ? 'below' : 'reached'}`, { score: score.value.guaranteed, gap: Math.abs(gap) })}`
+})])
+
 const reportUrl = `https://github.com/FADL285/boarding-score/issues/new?title=${encodeURIComponent(`Wrong number: Canada, ${canadaRules.crs.id}`)}&body=${encodeURIComponent(`Rule and source: ${canadaRules.crs.id} (${canadaRules.crs.sources.join(', ')})\n\nWhich number is wrong, and what does the official page say?\n`)}`
 </script>
 
@@ -133,6 +141,7 @@ const reportUrl = `https://github.com/FADL285/boarding-score/issues/new?title=${
       :conditions="$t(`canada.overall.${assessment.outcome}`)"
       :checks="[]"
       :raises="raises"
+      :notes="roundNotes"
     />
 
     <section class="mt-12">
@@ -228,6 +237,7 @@ const reportUrl = `https://github.com/FADL285/boarding-score/issues/new?title=${
         <p
           v-for="item in assessment.ageChanges.items"
           :key="item.affects"
+          :data-not-sent="item.date !== null || undefined"
           class="mt-3 text-[15px] text-muted"
         >
           <b class="font-semibold text-default">{{ $t(item.affects === 'grid' ? 'canada.grid.short' : 'canada.short') }}:</b>
@@ -246,7 +256,10 @@ const reportUrl = `https://github.com/FADL285/boarding-score/issues/new?title=${
       <p class="mt-1 max-w-[68ch] text-muted">
         {{ $t('canada.draws.text') }}
       </p>
-      <table class="mt-4 w-full border-collapse tabular-nums">
+      <table
+        class="mt-4 w-full border-collapse tabular-nums"
+        data-not-sent
+      >
         <thead>
           <tr class="border-b border-default align-bottom text-[15px] text-muted">
             <th

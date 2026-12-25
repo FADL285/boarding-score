@@ -1,8 +1,12 @@
 // Calls an AI company straight from the visitor's browser with the visitor's own key. Nothing passes through us.
 
 export type ProviderId = 'openrouter' | 'openai' | 'anthropic' | 'gemini'
-export type Turn = { from: 'visitor' | 'ai', text: string, /** The reply stopped before its end, at the length limit or a content filter. */ cut?: boolean, /** The only addresses the reply may link to: the sources of the page it was asked on. */ links?: string[] }
-export type Prompt = { instructions: string, data: string, turns: Turn[] }
+export type Turn = { from: 'visitor' | 'ai', text: string, /** The reply stopped before its end, at the length limit or a content filter. */ cut?: boolean, /** The only addresses the reply may link to: the sources of the pages it was given. */ links?: string[] }
+export type Prompt = { instructions: string, data: string, turns: Turn[], tool?: Tool }
+/** Something the model may ask the page to do. It runs in the visitor's browser. */
+export type Tool = { name: string, description: string, parameters: object, run: (input: unknown) => Promise<string> }
+/** Each gets the whole text so far. A model that asks for a page starts its text again. */
+export type Live = { text?: (text: string) => void, thoughts?: (thoughts: string) => void, switched?: () => void }
 export type AiProblem = 'key' | 'credit' | 'limit' | 'network' | 'slow' | 'empty' | 'failed'
 
 /** Carries an id only. What a company writes back can repeat part of the key. */
@@ -20,11 +24,20 @@ type Provider = {
   models: [Model, ...Model[]]
   url: (model: string) => string
   headers: (key: string) => Record<string, string>
-  body: (model: string, prompt: Prompt) => object
+  /** `rounds` holds what the model asked for so far and what it got, in the company's own format. */
+  body: (model: string, prompt: Prompt, rounds: object[]) => object
+  /** One for each stream, because calls and signatures arrive in pieces. */
+  reader: () => Reader
+}
+type Reader = {
   /** One event of the stream. `end` says how the reply finished. */
   read: (event: unknown) => Step
+  calls: () => Call[]
+  /** The model's own message, unchanged as the companies require, followed by the results. */
+  round: (results: string[]) => object[]
 }
-type Step = { text?: string, end?: 'whole' | 'cut', problem?: AiProblem }
+type Step = { text?: string, thought?: string, end?: 'whole' | 'cut', problem?: AiProblem }
+type Call = { id?: string, name: string, input: unknown }
 
 const maxTokens = 8000
 const maxTurns = 10
@@ -32,6 +45,13 @@ const maxTurns = 10
 const patience = 120_000
 export const maxQuestion = 2000
 export const freeModel = 'openrouter/free'
+/** Asked before OpenRouter's own random choice, which can be a very large and slow model. In order: good Arabic and no long thinking first. */
+const quickFree = ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3.5-lightning:free']
+const quick = 'quick'
+/** How long the quick ones get to show a first sign of an answer. */
+const quickPatience = 30_000
+/** Requests for one question. After the third the model is told to answer. */
+const maxRounds = 5
 
 const messages = ({ data, turns }: Prompt): { role: 'user' | 'assistant', content: string }[] => {
   const recent = turns.slice(-maxTurns)
@@ -39,8 +59,17 @@ const messages = ({ data, turns }: Prompt): { role: 'user' | 'assistant', conten
   while (recent[0]?.from === 'ai') recent.shift()
   return [{ role: 'user', content: data }, ...recent.map(({ from, text }) => ({ role: from === 'ai' ? 'assistant' as const : 'user' as const, content: text }))]
 }
+const described = ({ name, description, parameters }: Tool): object => ({ name, description, parameters })
 const problems: Record<number, AiProblem> = { 401: 'key', 402: 'credit', 403: 'key', 429: 'limit' }
 
+/** A model can write a broken call. It then gets the tool's own complaint back. */
+const parsed = (json: string): unknown => {
+  try {
+    return JSON.parse(json || '{}')
+  } catch {
+    return null
+  }
+}
 const ended = (reason: string | null | undefined, whole: string): Step['end'] => reason ? reason === whole ? 'whole' : 'cut' : undefined
 
 export const providers: Record<ProviderId, Provider> = {
@@ -55,22 +84,51 @@ export const providers: Record<ProviderId, Provider> = {
     ],
     url: () => 'https://openrouter.ai/api/v1/chat/completions',
     headers: key => ({ Authorization: `Bearer ${key}` }),
-    body: (model, prompt) => ({
-      model,
+    body: (model, prompt, rounds) => ({
+      ...(model === quick
+        ? { models: quickFree }
+        // Many free models think at their highest level unless told otherwise. A model without this level gets its nearest one.
+        : { model, reasoning: { effort: 'low' } }),
       // OpenRouter checks the credit for the longest reply this allows, before the model starts. Free models are not checked.
-      max_tokens: model === freeModel ? maxTokens : maxTokens / 2,
+      max_tokens: model === freeModel || model === quick ? maxTokens : maxTokens / 2,
       stream: true,
-      // Many free models think at their highest level unless told otherwise. A model without this level gets its nearest one.
-      reasoning: { effort: 'low' },
-      messages: [{ role: 'system', content: prompt.instructions }, ...messages(prompt)],
+      messages: [{ role: 'system', content: prompt.instructions }, ...messages(prompt), ...rounds],
+      ...(prompt.tool && { tools: [{ type: 'function', function: described(prompt.tool) }] }),
       // Free hosts usually keep what they receive, so asking them not to would leave none.
-      ...(model === freeModel ? {} : { provider: { data_collection: 'deny' } })
+      ...(model === freeModel || model === quick ? {} : { provider: { data_collection: 'deny' } })
     }),
-    read: (event) => {
-      const { choices, error } = event as { choices?: { delta?: { content?: string }, finish_reason?: string | null }[], error?: { code?: number } }
-      if (error) return { problem: problems[error.code ?? 0] ?? 'failed' }
-      const { delta, finish_reason: reason } = choices?.[0] ?? {}
-      return { text: delta?.content, end: ended(reason, 'stop') }
+    reader: () => {
+      type Detail = { type?: string, index?: number, text?: string, summary?: string }
+      type Part = { index?: number, id?: string, function?: { name?: string, arguments?: string } }
+      let content = ''
+      const details: Detail[] = []
+      const calls: { id: string, type: 'function', function: { name: string, arguments: string } }[] = []
+      return {
+        read: (event) => {
+          const { choices, error } = event as { choices?: { delta?: { content?: string, reasoning?: string, reasoning_details?: Detail[], tool_calls?: Part[] }, finish_reason?: string | null }[], error?: { code?: number } }
+          if (error) return { problem: problems[error.code ?? 0] ?? 'failed' }
+          const { delta, finish_reason: reason } = choices?.[0] ?? {}
+          content += delta?.content ?? ''
+          for (const detail of delta?.reasoning_details ?? []) {
+            const last = details.at(-1)
+            if (last && detail.type === 'reasoning.text' && last.type === detail.type && last.index === detail.index) Object.assign(last, detail, { text: (last.text ?? '') + (detail.text ?? '') })
+            else details.push({ ...detail })
+          }
+          for (const { index = 0, id, function: part } of delta?.tool_calls ?? []) {
+            const call = calls[index] ??= { id: '', type: 'function', function: { name: '', arguments: '' } }
+            call.id ||= id ?? ''
+            call.function.name ||= part?.name ?? ''
+            call.function.arguments += part?.arguments ?? ''
+          }
+          const thought = delta?.reasoning ?? delta?.reasoning_details?.map(({ text, summary }) => text ?? summary ?? '').join('')
+          return { text: delta?.content, thought, end: ended(reason, 'stop') }
+        },
+        calls: () => calls.filter(Boolean).map(call => ({ id: call.id, name: call.function.name, input: parsed(call.function.arguments) })),
+        round: results => [
+          { role: 'assistant', content: content || null, tool_calls: calls.filter(Boolean), ...(details.length && { reasoning_details: details }) },
+          ...calls.filter(Boolean).map(({ id }, index) => ({ role: 'tool', tool_call_id: id, content: results[index] }))
+        ]
+      }
     }
   },
   openai: {
@@ -79,18 +137,33 @@ export const providers: Record<ProviderId, Provider> = {
     models: [{ id: 'gpt-6.2-sol', name: 'GPT-6.2 Sol' }, { id: 'gpt-6-luna', name: 'GPT-6 Luna' }],
     url: () => 'https://api.openai.com/v1/responses',
     headers: key => ({ Authorization: `Bearer ${key}` }),
-    body: (model, prompt) => ({ model, max_output_tokens: maxTokens, store: false, stream: true, instructions: prompt.instructions, input: messages(prompt) }),
-    read: (event) => {
-      const { type, delta, item, code, response } = event as { type?: string, delta?: string, item?: { type?: string }, code?: string, response?: { error?: { code?: string } } }
-      switch (type) {
-        // A reply can hold more than one message.
-        case 'response.output_item.added': return { text: item?.type === 'message' ? '\n\n' : '' }
-        case 'response.output_text.delta': return { text: delta }
-        case 'response.completed': return { end: 'whole' }
-        case 'response.incomplete': return { end: 'cut' }
-        case 'response.failed':
-        case 'error': return { problem: (code ?? response?.error?.code) === 'rate_limit_exceeded' ? 'limit' : 'failed' }
-        default: return {}
+    body: (model, prompt, rounds) => ({
+      model, max_output_tokens: maxTokens, store: false, stream: true, instructions: prompt.instructions, input: [...messages(prompt), ...rounds],
+      ...(prompt.tool && { tools: [{ type: 'function', ...described(prompt.tool), strict: false }] })
+    }),
+    reader: () => {
+      type Item = { type?: string, call_id?: string, name?: string, arguments?: string }
+      const items: Item[] = []
+      const calls = (): Item[] => items.filter(item => item.type === 'function_call')
+      return {
+        read: (event) => {
+          const { type, delta, item, code, response } = event as { type?: string, delta?: string, item?: Item, code?: string, response?: { error?: { code?: string } } }
+          switch (type) {
+            // A reply can hold more than one message.
+            case 'response.output_item.added': return { text: item?.type === 'message' ? '\n\n' : '' }
+            case 'response.output_item.done':
+              if (item) items.push(item)
+              return {}
+            case 'response.output_text.delta': return { text: delta }
+            case 'response.completed': return { end: 'whole' }
+            case 'response.incomplete': return { end: 'cut' }
+            case 'response.failed':
+            case 'error': return { problem: (code ?? response?.error?.code) === 'rate_limit_exceeded' ? 'limit' : 'failed' }
+            default: return {}
+          }
+        },
+        calls: () => calls().map(call => ({ id: call.call_id, name: call.name ?? '', input: parsed(call.arguments ?? '') })),
+        round: results => [...items, ...calls().map((call, index) => ({ type: 'function_call_output', call_id: call.call_id, output: results[index] }))]
       }
     }
   },
@@ -100,12 +173,44 @@ export const providers: Record<ProviderId, Provider> = {
     models: [{ id: 'claude-sonnet-5-6', name: 'Claude Sonnet 5.6' }, { id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5' }],
     url: () => 'https://api.anthropic.com/v1/messages',
     headers: key => ({ 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true' }),
-    body: (model, prompt) => ({ model, max_tokens: maxTokens, stream: true, system: prompt.instructions, messages: messages(prompt) }),
-    read: (event) => {
-      const { type, delta, error } = event as { type?: string, delta?: { type?: string, text?: string, stop_reason?: string }, error?: { type?: string } }
-      if (type === 'error') return { problem: error?.type === 'rate_limit_error' ? 'limit' : 'failed' }
-      if (type === 'content_block_delta') return { text: delta?.type === 'text_delta' ? delta.text : '' }
-      return type === 'message_delta' ? { end: ended(delta?.stop_reason, 'end_turn') } : {}
+    body: (model, prompt, rounds) => ({
+      model, max_tokens: maxTokens, stream: true, system: prompt.instructions, messages: [...messages(prompt), ...rounds],
+      thinking: { type: 'adaptive', display: 'summarized' },
+      ...(prompt.tool && { tools: [{ name: prompt.tool.name, description: prompt.tool.description, input_schema: prompt.tool.parameters }] })
+    }),
+    reader: () => {
+      type Block = { type?: string, id?: string, name?: string, text?: string, thinking?: string, signature?: string, input?: unknown }
+      const blocks: Block[] = []
+      const inputs: string[] = []
+      const calls = (): Block[] => blocks.filter(block => block?.type === 'tool_use')
+      return {
+        read: (event) => {
+          const { type, index = 0, content_block: start, delta, error } = event as {
+            type?: string
+            index?: number
+            content_block?: Block
+            error?: { type?: string }
+            delta?: { type?: string, text?: string, thinking?: string, signature?: string, partial_json?: string, stop_reason?: string }
+          }
+          const block = blocks[index]
+          if (type === 'error') return { problem: error?.type === 'rate_limit_error' ? 'limit' : 'failed' }
+          if (type === 'content_block_start' && start) blocks[index] = { ...start }
+          if (type === 'content_block_stop' && block?.type === 'tool_use') block.input = parsed(inputs[index] ?? '') ?? {}
+          if (type === 'content_block_delta') {
+            if (block && delta?.text) block.text = (block.text ?? '') + delta.text
+            if (block && delta?.thinking) block.thinking = (block.thinking ?? '') + delta.thinking
+            if (block && delta?.signature) block.signature = (block.signature ?? '') + delta.signature
+            if (delta?.partial_json) inputs[index] = (inputs[index] ?? '') + delta.partial_json
+            return { text: delta?.text, thought: delta?.thinking }
+          }
+          return type === 'message_delta' ? { end: ended(delta?.stop_reason, 'end_turn') } : {}
+        },
+        calls: () => calls().map(({ id, name = '', input }) => ({ id, name, input })),
+        round: results => [
+          { role: 'assistant', content: blocks.filter(Boolean) },
+          { role: 'user', content: calls().map(({ id }, index) => ({ type: 'tool_result', tool_use_id: id, content: results[index] })) }
+        ]
+      }
     }
   },
   gemini: {
@@ -115,16 +220,33 @@ export const providers: Record<ProviderId, Provider> = {
     models: [{ id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash' }, { id: 'gemini-4-neon', name: 'Gemini 4 Neon' }],
     url: model => `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
     headers: key => ({ 'x-goog-api-key': key }),
-    body: (_model, prompt) => ({
+    body: (_model, prompt, rounds) => ({
       systemInstruction: { parts: [{ text: prompt.instructions }] },
-      contents: messages(prompt).map(({ role, content }) => ({ role: role === 'assistant' ? 'model' : 'user', parts: [{ text: content }] })),
-      generationConfig: { maxOutputTokens: maxTokens }
+      contents: [...messages(prompt).map(({ role, content }) => ({ role: role === 'assistant' ? 'model' : 'user', parts: [{ text: content }] })), ...rounds],
+      generationConfig: { maxOutputTokens: maxTokens, thinkingConfig: { includeThoughts: true } },
+      ...(prompt.tool && { tools: [{ functionDeclarations: [described(prompt.tool)] }] })
     }),
-    read: (event) => {
-      const { candidates, error } = event as { candidates?: { content?: { parts?: { text?: string, thought?: boolean }[] }, finishReason?: string }[], error?: { code?: number } }
-      if (error) return { problem: problems[error.code ?? 0] ?? 'failed' }
-      const { content, finishReason } = candidates?.[0] ?? {}
-      return { text: (content?.parts ?? []).filter(part => !part.thought).map(part => part.text ?? '').join(''), end: ended(finishReason, 'STOP') }
+    reader: () => {
+      type Part = { text?: string, thought?: boolean, functionCall?: { id?: string, name?: string, args?: unknown } }
+      const all: Part[] = []
+      const calls = (): Part[] => all.filter(part => part.functionCall)
+      const words = (parts: Part[], thought: boolean): string => parts.filter(part => Boolean(part.thought) === thought).map(part => part.text ?? '').join('')
+      return {
+        read: (event) => {
+          const { candidates, error } = event as { candidates?: { content?: { parts?: Part[] }, finishReason?: string }[], error?: { code?: number } }
+          if (error) return { problem: problems[error.code ?? 0] ?? 'failed' }
+          const { content, finishReason } = candidates?.[0] ?? {}
+          const parts = content?.parts ?? []
+          all.push(...parts)
+          return { text: words(parts, false), thought: words(parts, true), end: ended(finishReason, 'STOP') }
+        },
+        calls: () => calls().map(({ functionCall: call }) => ({ id: call!.id, name: call!.name ?? '', input: call!.args })),
+        // Each part keeps its signature, which Google checks.
+        round: results => [
+          { role: 'model', parts: all },
+          { role: 'user', parts: calls().map(({ functionCall: call }, index) => ({ functionResponse: { id: call!.id, name: call!.name, response: { result: results[index] } } })) }
+        ]
+      }
     }
   }
 }
@@ -191,23 +313,58 @@ async function* events(body: ReadableStream<Uint8Array>, working: () => void): A
   }
 }
 
-/** `onText` gets the whole text so far. A reply that breaks off keeps what arrived, marked as cut. */
-export async function askAi(id: ProviderId, key: string, model: string, prompt: Prompt, signal: AbortSignal, onText: (text: string) => void = () => {}): Promise<Turn> {
-  const { url, headers, body, read } = providers[id]
+/** Free models: the quick ones first, then whatever OpenRouter finds. */
+export async function askAi(id: ProviderId, key: string, model: string, prompt: Prompt, signal: AbortSignal, live: Live = {}): Promise<Turn> {
+  if (model !== freeModel) return converse(id, key, model, prompt, signal, live)
+  const late = new AbortController()
+  const timer = setTimeout(() => late.abort(new AiFailed('slow')), quickPatience)
+  try {
+    return await converse(id, key, quick, prompt, AbortSignal.any([signal, late.signal]), live, () => clearTimeout(timer))
+  } catch (error) {
+    if (signal.aborted || !(error instanceof AiFailed) || !['slow', 'limit', 'failed', 'empty'].includes(error.code)) throw error
+  } finally {
+    clearTimeout(timer)
+  }
+  live.thoughts?.('')
+  live.switched?.()
+  return converse(id, key, model, prompt, signal, live)
+}
+
+/** A reply that breaks off keeps what arrived, marked as cut. */
+async function converse(id: ProviderId, key: string, model: string, prompt: Prompt, signal: AbortSignal, live: Live, started: () => void = () => {}): Promise<Turn> {
+  const { url, headers, body, reader } = providers[id]
+  const rounds: object[] = []
   let text = ''
+  let thoughts = ''
   let end: Step['end']
   try {
-    await post(url(model), headers(key), body(model, prompt), signal, async (response, working) => {
-      if (!response.headers.get('Content-Type')?.includes('text/event-stream') || !response.body) throw new AiFailed('failed')
-      for await (const event of events(response.body, working)) {
-        const step = read(event)
-        if (step.problem) throw new AiFailed(step.problem)
-        end = step.end ?? end
-        if (!step.text) continue
-        text = (text + step.text).trimStart()
-        onText(text)
-      }
-    })
+    for (let round = 1; round <= maxRounds; round++) {
+      const { read, calls, round: next } = reader()
+      await post(url(model), headers(key), body(model, prompt, rounds), signal, async (response, working) => {
+        if (!response.headers.get('Content-Type')?.includes('text/event-stream') || !response.body) throw new AiFailed('failed')
+        for await (const event of events(response.body, working)) {
+          const step = read(event)
+          if (step.problem) throw new AiFailed(step.problem)
+          end = step.end ?? end
+          if (step.text?.trim() || step.thought || calls().length) started()
+          if (step.thought) live.thoughts?.(thoughts += step.thought)
+          if (!step.text) continue
+          text = (text + step.text).trimStart()
+          live.text?.(text)
+        }
+      })
+      const asked = calls()
+      if (!asked.length || !prompt.tool) break
+      const { name, run } = prompt.tool
+      const results = await Promise.all(asked.map(call => round > 2 ? 'No more pages. Answer now with what you have.' : call.name === name ? run(call.input) : 'There is no such tool.'))
+      signal.throwIfAborted()
+      rounds.push(...next(results))
+      // Words before a request for a page only announce it.
+      text = ''
+      end = undefined
+      live.text?.('')
+      if (thoughts) thoughts += '\n\n'
+    }
   } catch (error) {
     if (signal.aborted || !text.trim()) throw error
     end = 'cut'

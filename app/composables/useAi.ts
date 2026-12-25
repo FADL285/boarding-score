@@ -1,9 +1,12 @@
 import { AiFailed, askAi, exchangeCode, keyProblem, providerIds, providers, randomText, signInUrl } from '~~/lib/ai'
-import type { AiProblem, ProviderId, Turn } from '~~/lib/ai'
+import type { AiProblem, ProviderId, Tool, Turn } from '~~/lib/ai'
 
 type Connection = { provider: ProviderId, key: string, model: string, remember: boolean }
+/** How a reply came about. Shown to the visitor, and never sent back to a model. */
+export type Work = { thoughts: string, pages: string[], switched: boolean, seconds: number }
+type Material = { instructions: string, data: string, links: string[] }
 /** `draft` is the part of the reply that has arrived. */
-type Chat = { turns: Turn[], draft: string, busy: boolean, problem: AiProblem | null }
+type Chat = { turns: (Turn & { work?: Work })[], draft: string, work: Work, busy: boolean, problem: AiProblem | null }
 type SignIn = { verifier: string, state: string, locale: 'en' | 'ar', remember: boolean, at: number }
 
 const prefix = 'boarding-score:'
@@ -17,7 +20,8 @@ const signInLife = 10 * 60_000
 
 // Module state on purpose: useState would write a key into the page's own data. Nothing here changes during the build.
 const connection = shallowRef<Connection | null>(null)
-const emptyChat = (): Chat => ({ turns: [], draft: '', busy: false, problem: null })
+const noWork = (): Work => ({ thoughts: '', pages: [], switched: false, seconds: 0 })
+const emptyChat = (): Chat => ({ turns: [], draft: '', work: noWork(), busy: false, problem: null })
 /** One chat for the whole visit. Each question takes the page that is open at that moment. */
 const chat = ref(emptyChat())
 /** Free models have their own conditions, so agreeing to a paid one does not cover them. */
@@ -130,24 +134,40 @@ export function useAi() {
   }
 
   /** True once a reply is in. A question that got no words back is taken back, so it can be sent again. */
-  async function ask(prompt: { instructions: string, data: string }, links: string[], question: string): Promise<boolean> {
+  async function ask(material: Promise<Material>, reader: (found: (title: string, links: string[]) => void) => Tool, question: string): Promise<boolean> {
     const current = connection.value
     // Kept, because a deletion puts a new chat in its place.
     const mine = chat.value
     if (!current || mine.busy) return false
     const { signal } = work
     mine.turns.push({ from: 'visitor', text: question })
-    Object.assign(mine, { draft: '', busy: true, problem: null })
+    Object.assign(mine, { draft: '', work: noWork(), busy: true, problem: null })
+    const links: string[] = []
+    const started = Date.now()
+    const done = (): Work => ({ ...mine.work, seconds: Math.round((Date.now() - started) / 1000) })
     try {
-      const reply = await askAi(current.provider, current.key, current.model, { ...prompt, turns: mine.turns }, signal, (text) => {
-        if (!signal.aborted) mine.draft = text
+      const { links: own, ...prompt } = await material
+      signal.throwIfAborted()
+      links.push(...own)
+      const tool = reader((title, more) => {
+        links.push(...more)
+        if (!mine.work.pages.includes(title)) mine.work.pages.push(title)
+      })
+      const reply = await askAi(current.provider, current.key, current.model, { ...prompt, tool, turns: mine.turns }, signal, {
+        text: (text) => {
+          if (!signal.aborted) mine.draft = text
+        },
+        thoughts: (thoughts) => {
+          if (!signal.aborted) mine.work.thoughts = thoughts
+        },
+        switched: () => mine.work.switched = true
       })
       signal.throwIfAborted()
-      mine.turns.push({ ...reply, links })
+      mine.turns.push({ ...reply, links, work: done() })
       return true
     } catch (error) {
       if (signal.aborted && mine.draft.trim()) {
-        mine.turns.push({ from: 'ai', text: mine.draft.trim(), cut: true, links })
+        mine.turns.push({ from: 'ai', text: mine.draft.trim(), cut: true, links, work: done() })
         return true
       }
       mine.turns.pop()

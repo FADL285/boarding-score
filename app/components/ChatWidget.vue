@@ -8,7 +8,7 @@ const localePath = useLocalePath()
 const id = useId()
 const ready = useMounted()
 const { connection, chat, agreed, connect, ask, stop, newChat } = useAi()
-const { open, calculator, read } = useChatPage()
+const { open, calculator, summary, read, reader } = useChatPage()
 
 const company = computed(() => connection.value && providers[connection.value.provider])
 const free = computed(() => connection.value?.model === freeModel)
@@ -28,7 +28,13 @@ const { arrivedState } = useScroll(log, { offset: { bottom: 40 } })
 const question = ref('')
 const consent = ref(false)
 /** What would be sent, while the visitor decides. It follows the calculator behind the chat. */
-const preview = computed(() => consent.value ? read().data : '')
+const preview = ref('')
+watch([consent, summary], async (_now, _before, onCleanup) => {
+  let current = true
+  onCleanup(() => current = false)
+  const text = consent.value ? (await read()).data : ''
+  if (current) preview.value = text
+}, { flush: 'post' })
 const answered = ref(false)
 
 // A phone gives the chat the whole screen, so the page behind it has to stay still.
@@ -56,7 +62,12 @@ function scrollDown(): void {
   void nextTick(() => log.value?.scrollTo({ top: log.value.scrollHeight }))
 }
 // Follows the reply only while the visitor is at its end.
-watch(() => chat.value.draft, () => {
+/** The end of what the model is thinking, starting at a whole word. */
+const thinking = computed(() => {
+  const { thoughts } = chat.value.work
+  return thoughts.length > 240 ? `… ${thoughts.slice(-240).replace(/^\S*\s+/, '')}` : thoughts
+})
+watch([() => chat.value.draft, thinking, () => chat.value.work.pages.length], () => {
   if (arrivedState.bottom) scrollDown()
 })
 watch([() => chat.value.turns.length, consent, () => chat.value.problem], scrollDown)
@@ -81,9 +92,8 @@ async function send(text = question.value.trim()): Promise<void> {
   answered.value = false
   question.value = ''
   field.value?.focus()
-  const { links, ...prompt } = read()
   const mine = chat.value
-  const done = await ask(prompt, links, text)
+  const done = await ask(read(), reader, text)
   // A new chat may have taken its place meanwhile.
   if (chat.value !== mine) return
   answered.value = done
@@ -248,6 +258,23 @@ watch(connection, (now) => {
             >
               {{ turn.text }}
             </p>
+            <details
+              v-if="turn.work && (turn.work.thoughts || turn.work.pages.length)"
+              class="mt-1 text-sm text-muted"
+            >
+              <summary class="min-h-11 cursor-pointer py-3">
+                {{ $t('askAi.how', { count: turn.work.seconds }) }}
+              </summary>
+              <ChatWork :work="turn.work" />
+              <p
+                v-if="turn.work.thoughts"
+                dir="auto"
+                class="mt-2 max-h-60 overflow-y-auto wrap-anywhere whitespace-pre-line"
+                tabindex="0"
+              >
+                {{ turn.work.thoughts }}
+              </p>
+            </details>
             <p
               v-if="turn.cut"
               class="mt-2 text-sm text-muted"
@@ -263,18 +290,24 @@ watch(connection, (now) => {
                 aria-hidden="true"
               >{{ $t('askAi.seconds', { count: seconds }) }}</span>
             </h3>
+            <ChatWork
+              class="mt-1 text-sm text-muted"
+              :work="chat.work"
+            />
+            <p
+              v-if="thinking && !chat.draft"
+              dir="auto"
+              class="mt-2 border-s-2 border-default ps-3 text-sm wrap-anywhere text-muted"
+              data-thinking
+            >
+              {{ thinking }}
+            </p>
             <AiReply
               v-if="chat.draft"
               class="mt-1"
               :text="chat.draft"
               :links="[]"
             />
-            <p
-              v-else-if="free && seconds >= 15"
-              class="mt-1"
-            >
-              {{ $t('askAi.patient') }}
-            </p>
           </li>
         </ol>
         <div

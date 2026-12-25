@@ -7,5 +7,8 @@ const shown = useTransition(() => props.value, { duration: 320, disabled: comput
 </script>
 
 <template>
-  <span class="tabular-nums">{{ Math.round(shown) }}</span>
+  <span
+    class="tabular-nums"
+    :data-value="value"
+  >{{ Math.round(shown) }}</span>
 </template>

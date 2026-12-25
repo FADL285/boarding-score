@@ -9,6 +9,8 @@ type SignIn = { verifier: string, state: string, locale: 'en' | 'ar', remember: 
 const prefix = 'boarding-score:'
 const keyItem = `${prefix}key`
 const signInItem = `${prefix}sign-in`
+/** The last model chosen, so connecting again does not go back to a paid one. */
+const modelItem = `${prefix}model`
 /** When everything was last deleted. Other tabs compare it, so none of them brings a key back. */
 export const deletedItem = `${prefix}deleted`
 const signInLife = 10 * 60_000
@@ -18,7 +20,8 @@ const connection = shallowRef<Connection | null>(null)
 const emptyChat = (): Chat => ({ turns: [], draft: '', busy: false, problem: null })
 /** One chat for the whole visit. Each question takes the page that is open at that moment. */
 const chat = ref(emptyChat())
-const agreed = reactive(new Set<ProviderId>())
+/** Free models have their own conditions, so agreeing to a paid one does not cover them. */
+const agreed = reactive(new Set<string>())
 const signIn = ref<'done' | 'refused' | 'failed' | null>(null)
 let work = new AbortController()
 let seenDeletion: string | null = null
@@ -54,7 +57,10 @@ export function useAi() {
   const config = useRuntimeConfig()
   const enabled = providerIds.filter(id => config.public.aiProviders.split(',').includes(id))
 
-  function connect(provider: ProviderId, key: string, remember: boolean, model = providers[provider].models[0].id): void {
+  function connect(provider: ProviderId, key: string, remember: boolean, choice?: string): void {
+    if (choice) localStorage.setItem(modelItem, choice)
+    const { models } = providers[provider]
+    const model = (models.find(item => item.id === (choice ?? localStorage.getItem(modelItem))) ?? models[0]).id
     connection.value = { provider, key, model, remember }
     if (remember) localStorage.setItem(keyItem, JSON.stringify({ provider, key, model, deleted: localStorage.getItem(deletedItem) }))
     else localStorage.removeItem(keyItem)

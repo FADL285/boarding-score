@@ -315,6 +315,31 @@ test('a chat replaced before its first word leaves the new one empty', async ({ 
   await expect(page.locator('[data-ask]')).not.toContainText('What next?')
 })
 
+test('an account without credit is offered the free models, and the choice is kept', async ({ page, context }) => {
+  const models: string[] = []
+  await context.route(chat, (route) => {
+    const { model } = route.request().postDataJSON()
+    models.push(model)
+    return model === 'openrouter/free' ? answer('A free reply')(route) : route.fulfill({ status: 402, headers: cors, json: { error: { code: 402 } } })
+  })
+  await connect(page)
+  await openCanada(page)
+  await askFirst(page)
+  const ask = page.locator('[data-ask]')
+  await expect(ask).toContainText('Claude Sonnet 5.6 is a paid model')
+  await ask.getByRole('button', { name: 'Ask the free models instead' }).click()
+  // Free hosts may keep what they receive, so the visitor agrees again.
+  await expect(ask).toContainText('may keep what you send')
+  expect(models).toHaveLength(1)
+  await ask.getByRole('button', { name: 'Agree and send' }).click()
+  await expect(ask).toContainText('A free reply')
+  await expect(ask).toContainText('What next?')
+  expect(models[1]).toBe('openrouter/free')
+
+  await connect(page)
+  await expect(page.getByRole('radio', { name: 'Free models' })).toBeChecked()
+})
+
 test('the visitor can stop a reply', async ({ page, context }) => {
   await context.route(chat, () => {})
   await connect(page)

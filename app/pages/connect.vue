@@ -90,10 +90,10 @@ usePageMeta(() => t('connect.title'), () => t('connect.lead'))
           :options="company.models.map(item => ({ value: item.id, label: item.id === freeModel ? $t('connect.freeName') : item.name }))"
         />
         <p
-          v-if="model === freeModel"
+          v-if="connection.provider === 'openrouter'"
           class="mt-3"
         >
-          {{ $t('connect.free') }}
+          {{ $t(model === freeModel ? 'connect.free' : 'connect.paid') }}
         </p>
         <div class="mt-5 flex flex-wrap gap-2">
           <button

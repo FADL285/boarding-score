@@ -57,7 +57,8 @@ export const providers: Record<ProviderId, Provider> = {
     headers: key => ({ Authorization: `Bearer ${key}` }),
     body: (model, prompt) => ({
       model,
-      max_tokens: maxTokens,
+      // OpenRouter checks the credit for the longest reply this allows, before the model starts. Free models are not checked.
+      max_tokens: model === freeModel ? maxTokens : maxTokens / 2,
       stream: true,
       // Many free models think at their highest level unless told otherwise. A model without this level gets its nearest one.
       reasoning: { effort: 'low' },

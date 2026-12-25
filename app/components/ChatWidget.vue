@@ -7,12 +7,14 @@ const route = useRoute()
 const localePath = useLocalePath()
 const id = useId()
 const ready = useMounted()
-const { connection, chat, agreed, ask, stop, newChat } = useAi()
+const { connection, chat, agreed, connect, ask, stop, newChat } = useAi()
 const { open, calculator, read } = useChatPage()
 
 const company = computed(() => connection.value && providers[connection.value.provider])
 const free = computed(() => connection.value?.model === freeModel)
 const model = computed(() => free.value ? t('connect.freeName') : company.value?.models.find(item => item.id === connection.value?.model)?.name)
+const terms = computed(() => free.value ? freeModel : connection.value?.provider ?? '')
+const unpaid = computed(() => chat.value.problem === 'credit' && connection.value?.provider === 'openrouter' && !free.value)
 const suggestions = computed(() => calculator.value
   ? ['raise', 'missing', ...(String(route.name).startsWith('canada') ? ['rounds'] : [])]
   : ['summary', 'unknown'])
@@ -69,7 +71,7 @@ watch(() => chat.value.busy, (busy) => {
 
 async function send(text = question.value.trim()): Promise<void> {
   if (!text || !connection.value || chat.value.busy) return
-  if (!agreed.has(connection.value.provider)) {
+  if (!agreed.has(terms.value)) {
     question.value = text
     consent.value = true
     await nextTick()
@@ -88,10 +90,19 @@ async function send(text = question.value.trim()): Promise<void> {
   if (!done && connection.value) question.value ||= text
 }
 function agree(): void {
-  if (connection.value) agreed.add(connection.value.provider)
+  agreed.add(terms.value)
   consent.value = false
   // The field is open again only after this update.
   void nextTick(() => send())
+}
+/** The question is still in its field. The free models' own conditions come before it is sent. */
+async function useFree(): Promise<void> {
+  if (!connection.value) return
+  const { provider, key, remember } = connection.value
+  connect(provider, key, remember, freeModel)
+  chat.value.problem = null
+  await nextTick()
+  await send()
 }
 function refuse(): void {
   consent.value = false
@@ -322,14 +333,23 @@ watch(connection, (now) => {
             </button>
           </div>
         </div>
-        <p
+        <div
           v-if="chat.problem"
           role="alert"
-          class="font-semibold"
-          :class="{ 'mt-5': chat.turns.length }"
+          class="mt-5"
         >
-          {{ $t(`askAi.problem.${chat.problem}`) }}
-        </p>
+          <p class="font-semibold">
+            {{ unpaid ? $t('askAi.unpaid.text', { model }) : $t(`askAi.problem.${chat.problem}`) }}
+          </p>
+          <button
+            v-if="unpaid"
+            type="button"
+            class="chat-agree mt-3"
+            @click="useFree"
+          >
+            {{ $t('askAi.unpaid.button') }}
+          </button>
+        </div>
       </div>
 
       <form

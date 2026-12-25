@@ -358,7 +358,7 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
           <p
             v-for="item in assessment.ageChanges.items"
             :key="item.affects"
-            :data-not-sent="item.date !== null || undefined"
+            :data-not-sent="item.date !== null ? 'birth' : undefined"
             class="mt-3 text-[15px] text-muted"
           >
             <b class="font-semibold text-default">{{ $t(`australia.short.${version.id}`) }}:</b>

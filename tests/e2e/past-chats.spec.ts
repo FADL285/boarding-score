@@ -112,6 +112,27 @@ test('a past chat can be read without a key, deleted, and taken back', async ({ 
   expect(await records(page)).toEqual([])
 })
 
+test('a question about selected text comes back with that text', async ({ page, context }) => {
+  await context.route(chat, answer('About that text'))
+  await start(page)
+  await page.getByRole('button', { name: 'Close the chat' }).click()
+  const heading = page.getByRole('heading', { level: 1 })
+  await heading.evaluate(element => getSelection()!.selectAllChildren(element))
+  // The keyboard's way: the chat button takes the selection.
+  await page.waitForTimeout(400)
+  await page.locator('[data-ask] > button').focus()
+  await page.keyboard.press('Enter')
+  const quote = ask(page).locator('.chat-quote')
+  await expect(quote).toBeVisible()
+  const text = (await quote.textContent())!.trim()
+  await send(page, 'What does this mean?')
+  await expect(ask(page)).toContainText('About that text')
+  await expect.poll(async () => JSON.stringify(await records(page))).toContain(`"quote":${JSON.stringify(text)}`)
+  await open(page)
+  await page.getByRole('button', { name: /^What does this mean/ }).click()
+  await expect(quote).toHaveText(text)
+})
+
 /** Real streaming, which a routed reply cannot do: the first words arrive and the rest never does. */
 const halfReply = (): void => {
   const real = window.fetch

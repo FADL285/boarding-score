@@ -4,7 +4,7 @@ import { randomText } from './ai'
 import type { Turn } from './ai'
 
 export type ChatPage = { path: string, title: string }
-export type SavedTurn = Pick<Turn, 'from' | 'text' | 'cut' | 'links'>
+export type SavedTurn = Pick<Turn, 'from' | 'text' | 'quote' | 'cut' | 'links'>
 export type SavedChat = {
   id: string
   /** The last change. */

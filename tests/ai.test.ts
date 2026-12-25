@@ -119,6 +119,13 @@ describe('askAi', () => {
     await expect(askAi(id, key, 'm', prompt, quiet())).rejects.toMatchObject({ code })
   })
 
+  it('marks every line of the selected text and keeps it apart from the question', async () => {
+    const fake = vi.fn(async () => new Response('', { status: 500 }))
+    vi.stubGlobal('fetch', fake)
+    await askAi('anthropic', key, 'm', { ...prompt, turns: [{ ...question, quote: 'One\nTwo' }] }, quiet()).catch(() => {})
+    const { messages } = JSON.parse(String((fake.mock.calls[0] as unknown as [string, RequestInit])[1].body)) as { messages: { content: string }[] }
+    expect(messages.at(-1)!.content).toBe('> One\n> Two\n\nWhy?')
+  })
   it('sends recent turns only, starting with the visitor', async () => {
     const turns = Array.from({ length: 13 }, (_, index): Turn => ({ from: index % 2 ? 'ai' : 'visitor', text: String(index) }))
     const fake = stream(...good.anthropic)

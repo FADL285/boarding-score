@@ -3,10 +3,7 @@
   "opens": null,
   "closes": null,
   "officialSite": "https://dvprogram.state.gov/",
-  "filings": [
-    "2027-01-08",
-    "2027-01-12"
-  ],
+  "papersUntil": "2027-01-12",
   "orders": [
     {
       "id": "second_pause",

@@ -170,3 +170,20 @@ test('search engines get the page data in the HTML itself, and the texts are ask
     expect(html).not.toMatch(/rel="?prefetch"?[^>]*\.png/)
   }
 })
+
+test('no menu cuts its text, on phones or beside the ticket', async ({ page }) => {
+  for (const width of [320, 390, 480, 1024]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/ar/canada')
+    await page.evaluate(() => document.fonts.ready)
+    const cut = await page.locator('select').evaluateAll(menus => menus.filter((menu) => {
+      const style = getComputedStyle(menu)
+      const pen = document.createElement('canvas').getContext('2d')!
+      pen.font = style.font
+      const text = Math.max(...[...(menu as HTMLSelectElement).options].map(option => pen.measureText(option.text).width))
+      // About 22 pixels go to the arrow.
+      return text + 22 > menu.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+    }).length)
+    expect(cut, `${width} pixels wide`).toBe(0)
+  }
+})

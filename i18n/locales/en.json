@@ -1111,7 +1111,7 @@
       "not_open": "Not open yet, and no date announced"
     },
     "why": "Two courts ordered the State Department to open registration, one by 31 December 2026 and the other by mid-January 2027. Both orders are paused while the government appeals, so neither deadline applies now.",
-    "next": "Next, both sides send the appeals court their papers on the pauses, by {first} and {last}. These are not opening dates, and the court has not said when it will decide.",
+    "next": "The appeals court takes papers on the pauses until {date}. That is not an opening date, and the court has not said when it will decide.",
     "checked": "The State Department's site blocks our automatic checks. Look there for the announcement itself.",
     "site": "Open the official site",
     "orders": {

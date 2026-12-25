@@ -236,8 +236,8 @@ export const dvSchema = z.strictObject({
   opens: date.nullable(),
   closes: date.nullable(),
   officialSite: z.url({ protocol: /^https$/ }),
-  /** When papers on whether the orders stay paused are due. Not decision dates. */
-  filings: z.tuple([date, date]),
+  /** The last day for papers on whether the orders stay paused. Not a decision date. */
+  papersUntil: date,
   orders: z.array(z.strictObject({ id: z.string(), date, ...sourced })),
   entry: z.strictObject({
     fee: z.strictObject({ currency: z.string(), amount: z.number() }),

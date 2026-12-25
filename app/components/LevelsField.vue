@@ -37,7 +37,7 @@ function set(index: number, event: Event): void {
     >
       {{ note }}
     </p>
-    <div class="clear-both grid grid-cols-2 gap-3 pt-3">
+    <div class="clear-both grid gap-3 pt-3 min-[30rem]:grid-cols-2">
       <label
         v-for="(ability, index) in abilities"
         :key="ability"

@@ -21,45 +21,86 @@ usePageMeta(() => t('dv.title'), () => t('dv.lead'))
 </script>
 
 <template>
-  <div class="grid items-start gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.12fr]">
+  <div class="grid items-start gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.12fr] lg:grid-rows-[auto_1fr]">
     <PageHead
       :title="$t('dv.title')"
       :lead="$t('dv.lead')"
     />
-    <section
-      class="ticket"
-      aria-labelledby="status"
-    >
-      <h2
-        id="status"
-        class="text-sm text-paper-dim"
+    <!-- Two separate columns on wide screens, so a tall card leaves no gap beside it. On phones this wrapper disappears. -->
+    <div class="contents lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block lg:space-y-8">
+      <section
+        class="ticket"
+        aria-labelledby="status"
       >
-        {{ $t('dv.program', { program: status.program }) }}
-      </h2>
-      <p
-        class="mt-1 text-3xl leading-snug font-bold"
-        :data-state="state"
-      >
-        {{ state === 'open' && !date ? $t('dv.state.open_undated') : $t(`dv.state.${state}`, { date: date ? day(date) : '' }) }}
-      </p>
-      <p class="mt-3">
-        <SourceNote :value="status" />
-      </p>
-      <p
-        v-if="state === 'not_open'"
-        class="mt-3 text-[15px]"
-      >
-        {{ $t('dv.checked') }}
-      </p>
-      <p class="ticket-stub flex items-center">
-        <ExternalLink
-          :href="status.officialSite"
-          class="inline-flex min-h-11 items-center font-semibold underline decoration-accent-mark decoration-2 underline-offset-4"
+        <h2
+          id="status"
+          class="text-sm text-paper-dim"
         >
-          {{ $t('dv.site') }}
-        </ExternalLink>
-      </p>
-    </section>
+          {{ $t('dv.program', { program: status.program }) }}
+        </h2>
+        <p
+          class="mt-1 text-3xl leading-snug font-bold"
+          :data-state="state"
+        >
+          {{ state === 'open' && !date ? $t('dv.state.open_undated') : $t(`dv.state.${state}`, { date: date ? day(date) : '' }) }}
+        </p>
+        <p class="mt-3">
+          <SourceNote :value="status" />
+        </p>
+        <div
+          v-if="state === 'not_open'"
+          class="mt-3 space-y-2 text-[15px]"
+        >
+          <p>{{ $t('dv.why') }}</p>
+          <p v-if="today <= status.papersUntil">
+            {{ $t('dv.next', { date: day(status.papersUntil) }) }}
+          </p>
+          <p>{{ $t('dv.checked') }}</p>
+        </div>
+        <p class="ticket-stub flex items-center">
+          <ExternalLink
+            :href="status.officialSite"
+            class="inline-flex min-h-11 items-center font-semibold underline decoration-accent-mark decoration-2 underline-offset-4"
+          >
+            {{ $t('dv.site') }}
+          </ExternalLink>
+        </p>
+      </section>
+      <div class="space-y-8">
+        <section>
+          <h2 class="text-2xl font-semibold">
+            {{ $t('dv.scam.title') }}
+          </h2>
+          <p class="mt-2 text-muted">
+            {{ $t(state === 'open' ? 'dv.scam.open' : 'dv.scam.text') }}
+          </p>
+        </section>
+        <section v-if="state === 'not_open'">
+          <h2 class="text-2xl font-semibold">
+            {{ $t('dv.orders.title') }}
+          </h2>
+          <ul class="mt-1">
+            <li
+              v-for="order in status.orders"
+              :key="order.id"
+              class="border-b border-default py-3"
+            >
+              <time
+                :datetime="order.date"
+                class="font-semibold"
+              >{{ day(order.date) }}</time>
+              <p class="text-muted">
+                {{ $t(`dv.orders.${order.id}`) }}
+                <SourceNote
+                  :value="order"
+                  class="mt-1"
+                />
+              </p>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
     <section>
       <h2 class="text-2xl font-semibold">
         {{ $t('dv.entry.title') }}
@@ -85,39 +126,5 @@ usePageMeta(() => t('dv.title'), () => t('dv.lead'))
         <SourceNote :value="status.entry" />
       </p>
     </section>
-    <div class="space-y-8">
-      <section>
-        <h2 class="text-2xl font-semibold">
-          {{ $t('dv.scam.title') }}
-        </h2>
-        <p class="mt-2 text-muted">
-          {{ $t(state === 'open' ? 'dv.scam.open' : 'dv.scam.text') }}
-        </p>
-      </section>
-      <section v-if="state === 'not_open'">
-        <h2 class="text-2xl font-semibold">
-          {{ $t('dv.orders.title') }}
-        </h2>
-        <ul class="mt-1">
-          <li
-            v-for="order in status.orders"
-            :key="order.id"
-            class="border-b border-default py-3"
-          >
-            <time
-              :datetime="order.date"
-              class="font-semibold"
-            >{{ day(order.date) }}</time>
-            <p class="text-muted">
-              {{ $t(`dv.orders.${order.id}`) }}
-              <SourceNote
-                :value="order"
-                class="mt-1"
-              />
-            </p>
-          </li>
-        </ul>
-      </section>
-    </div>
   </div>
 </template>

@@ -94,8 +94,15 @@ test('dates move from coming up to past', async ({ page }) => {
 })
 
 test('lottery page gives the state and the official site', async ({ page }) => {
+  await page.clock.setFixedTime('2027-01-12T12:00:00Z')
   await page.goto('/dv')
   await expect(page.locator('[data-state="not_open"]')).toHaveText('Not open yet, and no date announced')
+  const ticket = page.locator('.ticket')
+  await expect(ticket).toContainText('Both orders are paused')
+  await expect(ticket).toContainText('until 12 January 2027. That is not an opening date')
+  await page.clock.setFixedTime('2027-01-13T12:00:00Z')
+  await page.reload()
+  await expect(ticket).not.toContainText('12 January 2027')
   await expect(page.getByRole('link', { name: 'Open the official site' })).toHaveAttribute('href', 'https://dvprogram.state.gov/')
 })
 

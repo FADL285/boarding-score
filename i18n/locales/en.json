@@ -1110,14 +1110,16 @@
       "open_undated": "Open. No closing date announced",
       "not_open": "Not open yet, and no date announced"
     },
-    "checked": "The court order says the State Department did not open registration for this program. We could not read the State Department site itself, so check it before you act.",
+    "why": "Two courts ordered the State Department to open registration, one by 31 December 2026 and the other by mid-January 2027. Both orders are paused while the government appeals, so neither deadline applies now.",
+    "next": "The appeals court takes papers on the pauses until {date}. That is not an opening date, and the court has not said when it will decide.",
+    "checked": "The State Department's site blocks our automatic checks. Look there for the announcement itself.",
     "site": "Open the official site",
     "orders": {
       "title": "Why the date is unclear",
       "paused": "An appeals court paused an earlier order that would have opened registration by the end of December.",
       "deadline": "In a separate case, another court told the government to open registration within 30 days. That order is now paused.",
       "stay": "An appeals court paused an order that required registration to open by 1 November. That let registration stay closed during the appeal.",
-      "second_pause": "An appeals court paused this order too. While both pauses last, no court deadline to open registration applies. The last papers on whether the pauses continue are due on 12 January 2027."
+      "second_pause": "An appeals court paused this order too, and the court that gave it paused it until the appeal is decided."
     },
     "scam": {
       "title": "Lottery scams",

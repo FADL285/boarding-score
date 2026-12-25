@@ -170,3 +170,40 @@ test('search engines get the page data in the HTML itself, and the texts are ask
     expect(html).not.toMatch(/rel="?prefetch"?[^>]*\.png/)
   }
 })
+
+test('no menu cuts its text, on phones or beside the ticket', async ({ page }) => {
+  for (const width of [320, 390, 480, 1024]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/ar/canada')
+    await page.evaluate(() => document.fonts.ready)
+    const cut = await page.locator('select').evaluateAll(menus => menus.filter((menu) => {
+      const style = getComputedStyle(menu)
+      const pen = document.createElement('canvas').getContext('2d')!
+      pen.font = style.font
+      const text = Math.max(...[...(menu as HTMLSelectElement).options].map(option => pen.measureText(option.text).width))
+      // About 22 pixels go to the arrow.
+      return text + 22 > menu.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+    }).length)
+    expect(cut, `${width} pixels wide`).toBe(0)
+  }
+})
+
+test('the language menus show the right level before any script runs', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
+  const page = await context.newPage()
+  await page.goto('/canada')
+  await expect(page.locator('main form select').first()).toHaveValue('8')
+  await context.close()
+})
+
+test('no tall column leaves an empty space under the introduction', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  for (const [path, next] of [['/dv', 'Who can enter'], ['/ar/dv', 'من يمكنه التقديم'], ['/connect', 'Delete everything'], ['/ar/connect', 'احذف كل شيء']] as const) {
+    await page.goto(path)
+    const lead = (await page.locator('h1 + p').boundingBox())!
+    const heading = (await page.getByRole('heading', { name: next, exact: true }).boundingBox())!
+    const gap = heading.y - lead.y - lead.height
+    expect(gap, path).toBeGreaterThan(0)
+    expect(gap, path).toBeLessThan(90)
+  }
+})

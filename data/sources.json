@@ -593,5 +593,12 @@
     "publisher": "US Court of Appeals for the Ninth Circuit, copy on CourtListener",
     "url": "https://storage.courtlistener.com/recap/gov.uscourts.ca9.410a9eb4-8d6d-47d2-88e0-c2c61bfa5179/gov.uscourts.ca9.410a9eb4-8d6d-47d2-88e0-c2c61bfa5179.12.0.pdf",
     "official": false
+  },
+  {
+    "id": "us_ivannikov_own_stay",
+    "title": "Ivannikov v. Rubio, stay of 23 December 2026 (PDF)",
+    "publisher": "US District Court, Central District of California, copy on CourtListener",
+    "url": "https://storage.courtlistener.com/recap/gov.uscourts.cacd.1045954/gov.uscourts.cacd.1045954.27.0.pdf",
+    "official": false
   }
 ]

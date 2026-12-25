@@ -37,7 +37,7 @@ function set(index: number, event: Event): void {
     >
       {{ note }}
     </p>
-    <div class="clear-both grid grid-cols-2 gap-3 pt-3">
+    <div class="clear-both grid gap-3 pt-3 min-[30rem]:grid-cols-2">
       <label
         v-for="(ability, index) in abilities"
         :key="ability"
@@ -45,13 +45,13 @@ function set(index: number, event: Event): void {
         <span class="block text-[15px]">{{ $t(`canada.ability.${ability}`) }}</span>
         <select
           class="field mt-1 w-full"
-          :value="model[index]"
           @change="set(index, $event)"
         >
           <option
             v-for="level in [3, 4, 5, 6, 7, 8, 9, 10]"
             :key="level"
             :value="level"
+            :selected="level === model[index]"
           >{{ label(level, index) }}</option>
         </select>
       </label>

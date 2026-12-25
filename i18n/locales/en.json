@@ -1394,7 +1394,7 @@
       "deleteShort": "Delete",
       "deleted": "Chat deleted.",
       "undo": "Undo",
-      "failed": "The chat could not be deleted. Try again.",
+      "failed": "That did not work. Try again.",
       "where": "Chats are saved only in this browser, up to the latest {count}. Anyone who uses it can read them, so delete them on a shared device.",
       "note": "The chat above is from {date}. Your answers and the figures on the site may have changed since. If you ask again, its latest messages are sent with your question and the page you have open.",
       "page": "Open the page it was about",

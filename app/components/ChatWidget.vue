@@ -9,7 +9,7 @@ const route = useRoute()
 const localePath = useLocalePath()
 const id = useId()
 const ready = useMounted()
-const { connection, chat, agreed, connect, ask, stop, newChat, past, unsaved, refreshPast, openPast } = useAi()
+const { connection, chat, agreed, connect, ask, stop, newChat, past, refreshPast, openPast } = useAi()
 const { date } = useFormats()
 const { open, calculator, summary, read, reader } = useChatPage()
 
@@ -398,7 +398,7 @@ watch(connection, (now) => {
           </li>
         </ol>
         <p
-          v-if="unsaved && chat.turns.length && !chat.busy"
+          v-if="chat.unsaved && chat.turns.length && !chat.busy"
           class="mt-5 text-sm text-muted"
         >
           {{ $t('askAi.past.unsaved') }}

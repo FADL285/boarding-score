@@ -54,15 +54,20 @@ async function run(mode: IDBTransactionMode, work: (store: IDBObjectStore) => vo
   })
 }
 
+/** The last "Delete everything" in any tab. Asked inside each step, because it can change while the database opens. */
+type LastDeletion = () => string | null
+
 /** Newest first. */
-export async function readChats(deleted: string | null): Promise<SavedChat[]> {
+export async function readChats(deletion: LastDeletion): Promise<SavedChat[]> {
   let all: SavedChat[] = []
-  await run('readonly', (store) => {
-    store.index('at').getAll().onsuccess = event => all = (event.target as IDBRequest<SavedChat[]>).result
+  await run('readwrite', (store) => {
+    store.index('at').getAll().onsuccess = (event) => {
+      all = (event.target as IDBRequest<SavedChat[]>).result
+      const now = deletion()
+      for (const { id, deleted } of all) if (deleted !== now) store.delete(id)
+    }
   })
-  const late = all.filter(chat => chat.deleted !== deleted)
-  if (late.length) await run('readwrite', store => late.forEach(({ id }) => store.delete(id)))
-  return all.filter(chat => chat.deleted === deleted).reverse()
+  return all.filter(({ deleted }) => deleted === deletion()).reverse()
 }
 
 /**
@@ -70,12 +75,12 @@ export async function readChats(deleted: string | null): Promise<SavedChat[]> {
  * Returns the id it was saved under, which is a new one when another tab went on with the same chat, so neither loses words.
  * Returns null when the chat was deleted meanwhile.
  */
-export async function writeChat(chat: SavedChat, seen: number | null): Promise<string | null> {
+export async function writeChat(chat: SavedChat, seen: number | null, deletion: LastDeletion): Promise<string | null> {
   let id: string | null = chat.id
   await run('readwrite', (store) => {
     store.get(chat.id).onsuccess = (event) => {
       const existing = (event.target as IDBRequest<SavedChat | undefined>).result
-      if (!existing && seen !== null) {
+      if (chat.deleted !== deletion() || (!existing && seen !== null)) {
         id = null
         return
       }

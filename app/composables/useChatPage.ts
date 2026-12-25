@@ -65,6 +65,7 @@ export function useChatPage() {
   async function read(): Promise<Material> {
     // Taken before any waiting, so it is the page as it was when the visitor asked.
     const here = mainText(document.querySelector('main'), words())
+    const path = route.path.replace(/^\/ar(?=\/|$)/, '') || '/'
     const result = summary.value
     const country = own.value && String(route.name).split('___')[0]
     // Without these a general question about the country would have no answer. The chat still works if one does not load.
@@ -72,7 +73,7 @@ export function useChatPage() {
       ? (await Promise.allSettled([page(`guides/${country}` as SitePage), fees(country)])).flatMap(item => item.status === 'fulfilled' ? [item.value] : [])
       : []
     return {
-      page: { path: route.path.replace(/^\/ar(?=\/|$)/, '') || '/', title: here.title },
+      page: { path, title: here.title },
       instructions: `${t('askAi.intro')}\n${t('askAi.style')}`,
       data: [
         ...(result ? [`# ${t('askAi.result')}\n${result}`] : []),

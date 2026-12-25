@@ -27,7 +27,8 @@ async function remove(saved: SavedChat): Promise<void> {
   list.value?.querySelector<HTMLElement>('[data-undo]')?.focus()
 }
 async function undo(saved: SavedChat): Promise<void> {
-  await undoRemove(saved)
+  failed.value = !await undoRemove(saved)
+  if (failed.value) return
   removed.value = null
   await nextTick()
   list.value?.querySelector<HTMLElement>(`[data-chat="${saved.id}"]`)?.focus()

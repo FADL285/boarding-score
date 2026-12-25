@@ -20,6 +20,8 @@ type Chat = {
   seen: number | null
   /** For a chat brought back: how many turns it had, and when it last changed. */
   earlier: { turns: number, at: number } | null
+  /** The browser refused to save it. */
+  unsaved: boolean
 }
 type SignIn = { verifier: string, state: string, locale: 'en' | 'ar', remember: boolean, at: number }
 
@@ -35,7 +37,7 @@ const signInLife = 10 * 60_000
 // Module state on purpose: useState would write a key into the page's own data. Nothing here changes during the build.
 const connection = shallowRef<Connection | null>(null)
 const noWork = (): Work => ({ thoughts: '', pages: [], switched: false, seconds: 0 })
-const emptyChat = (): Chat => ({ id: randomText(), turns: [], draft: '', work: noWork(), busy: false, problem: null, page: null, seen: null, earlier: null })
+const emptyChat = (): Chat => ({ id: randomText(), turns: [], draft: '', work: noWork(), busy: false, problem: null, page: null, seen: null, earlier: null, unsaved: false })
 /** The open chat. Each question takes the page that is open at that moment. */
 const chat = ref(emptyChat())
 /** Free models have their own conditions, so agreeing to a paid one does not cover them. */
@@ -43,7 +45,6 @@ const agreed = reactive(new Set<string>())
 const signIn = ref<'done' | 'refused' | 'failed' | null>(null)
 /** Saved chats, newest first. Read when the chat window opens. */
 const past = shallowRef<SavedChat[]>([])
-const unsaved = ref(false)
 const tab = randomText()
 /** How often a reply is saved while it arrives, for a page that closes before its end. */
 const savePause = 2000
@@ -93,30 +94,32 @@ function wordsOf({ turns, draft, busy }: Chat): SavedTurn[] {
   return all.map(({ from, text, cut, links }) => ({ from, text, ...(cut && { cut }), ...(links && { links: links.filter(link => text.includes(link)) }) }))
 }
 
+const lastDeletion = (): string | null => localStorage.getItem(deletedItem)
+
 /** `deletion` is the one this tab knew of when the question was asked. After a newer one nothing is saved. */
 async function keep(mine: Chat, deletion: string | null): Promise<void> {
   try {
     await queued(async () => {
-      if (localStorage.getItem(deletedItem) !== deletion) return
       const turns = wordsOf(mine)
       if (!turns.length) {
         if (mine.seen !== null) await removeChat(mine.id)
         mine.seen = null
         return
       }
-      const at = Date.now()
-      const id = await writeChat({ id: mine.id, at, page: { path: '/', title: '', ...mine.page }, turns, tab, deleted: deletion }, mine.seen)
+      // Always later than the last one, so another tab can tell the two apart.
+      const at = Math.max(Date.now(), (mine.seen ?? 0) + 1)
+      const id = await writeChat({ id: mine.id, at, page: { path: '/', title: '', ...mine.page }, turns, tab, deleted: deletion }, mine.seen, lastDeletion)
       if (id) Object.assign(mine, { id, seen: at })
     })
-    unsaved.value = false
+    mine.unsaved = false
   } catch {
-    unsaved.value = true
+    mine.unsaved = true
   }
 }
 
 async function refreshPast(): Promise<void> {
   try {
-    past.value = await queued(() => readChats(localStorage.getItem(deletedItem)))
+    past.value = await queued(() => readChats(lastDeletion))
   } catch {
     // Without storage there is nothing to go back to.
     past.value = []
@@ -276,9 +279,11 @@ export function useAi() {
     return removed
   }
 
-  async function undoRemove(saved: SavedChat): Promise<void> {
-    if (saved.deleted === localStorage.getItem(deletedItem)) await queued(() => writeChat(saved, null)).catch(() => unsaved.value = true)
+  /** False when it could not be written back. */
+  async function undoRemove(saved: SavedChat): Promise<boolean> {
+    const back = await queued(() => writeChat(saved, null, lastDeletion)).then(() => true, () => false)
     await refreshPast()
+    return back
   }
 
   /** Takes the code out of the address at once. */
@@ -315,5 +320,5 @@ export function useAi() {
     })
   }
 
-  return { enabled, connection: readonly(connection), chat, agreed, signIn: readonly(signIn), connect, disconnect, deleteEverything, startSignIn, takeCode, finishSignIn, ask, stop, newChat, past, unsaved: readonly(unsaved), refreshPast, openPast, removePast, undoRemove, watchTabs }
+  return { enabled, connection: readonly(connection), chat, agreed, signIn: readonly(signIn), connect, disconnect, deleteEverything, startSignIn, takeCode, finishSignIn, ask, stop, newChat, past, refreshPast, openPast, removePast, undoRemove, watchTabs }
 }

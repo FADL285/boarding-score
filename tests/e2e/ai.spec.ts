@@ -459,3 +459,11 @@ for (const prefix of ['', '/ar']) {
     expect([...places]).toHaveLength(1)
   })
 }
+
+test('each build keeps its files in a folder of its own, so a cached one never mixes with the next', async ({ page }) => {
+  await page.goto('/ar/canada')
+  const files = await page.evaluate(() => performance.getEntriesByType('resource').map(({ name }) => new URL(name).pathname).filter(path => /\.(js|css)$/.test(path)))
+  expect(files.length).toBeGreaterThan(1)
+  expect(new Set(files.map(file => /^\/_nuxt\/\w+\//.exec(file)?.[0])).size).toBe(1)
+  expect(files[0]).toMatch(/^\/_nuxt\/\w+\/[^/]+$/)
+})

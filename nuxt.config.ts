@@ -14,6 +14,10 @@ export default defineNuxtConfig({
     '@nuxtjs/robots'
   ],
 
+  // Browsers keep these files for a year, and a script can keep its name while the style sheet it loads gets a new one.
+  // A folder for each build stops a returning visitor from loading last week's styles over today's.
+  $production: { app: { buildAssetsDir: `/_nuxt/${Date.now().toString(36)}/` } },
+
   devtools: {
     enabled: true
   },

@@ -50,9 +50,10 @@ export default defineNuxtConfig({
 
   hooks: {
     // Every page would otherwise fetch the icons of all the sites we link to, in case the visitor opens another page.
+    // Cloudflare refuses the same early request for scripts with a 503. Links still load their page's files early.
     'build:manifest': (manifest) => {
       for (const file of Object.values(manifest)) {
-        if (file.resourceType === 'image') file.prefetch = false
+        file.prefetch = false
       }
     }
   },

@@ -99,7 +99,7 @@ test('lottery page gives the state and the official site', async ({ page }) => {
   await expect(page.locator('[data-state="not_open"]')).toHaveText('Not open yet, and no date announced')
   const ticket = page.locator('.ticket')
   await expect(ticket).toContainText('Both orders are paused')
-  await expect(ticket).toContainText('by 8 January 2027 and 12 January 2027. These are not opening dates')
+  await expect(ticket).toContainText('until 12 January 2027. That is not an opening date')
   await page.clock.setFixedTime('2027-01-13T12:00:00Z')
   await page.reload()
   await expect(ticket).not.toContainText('12 January 2027')

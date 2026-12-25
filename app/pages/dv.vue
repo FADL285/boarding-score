@@ -50,8 +50,8 @@ usePageMeta(() => t('dv.title'), () => t('dv.lead'))
         class="mt-3 space-y-2 text-[15px]"
       >
         <p>{{ $t('dv.why') }}</p>
-        <p v-if="today <= status.filings[1]">
-          {{ $t('dv.next', { first: day(status.filings[0]), last: day(status.filings[1]) }) }}
+        <p v-if="today <= status.papersUntil">
+          {{ $t('dv.next', { date: day(status.papersUntil) }) }}
         </p>
         <p>{{ $t('dv.checked') }}</p>
       </div>

@@ -35,13 +35,13 @@ async function ask(minutes: number) {
 }
 
 it('waits for a model that thinks for minutes, and shows each word as it comes', async () => {
-  company([100, thought], [100, thought], [100, word('More ')], [100, word('points.')], [1, 'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n'])
-  expect(await ask(7)).toEqual({ from: 'ai', text: 'More points.', cut: false })
+  company([100, alive], [100, alive], [100, thought], [100, word('More ')], [100, word('points.')], [1, 'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n'])
+  expect(await ask(9)).toEqual({ from: 'ai', text: 'More points.', cut: false })
   expect(texts).toEqual(['More ', 'More points.'])
 })
 
-it('gives up on a company that only keeps the connection open', async () => {
-  company([30, alive], [30, alive], [30, alive], [50, alive])
+it('gives up on a company that goes silent', async () => {
+  company([30, alive], [130, alive])
   expect(await ask(3)).toMatchObject({ code: 'slow' })
 })
 

@@ -111,7 +111,8 @@ describe('askAi', () => {
     ['openrouter', { error: { code: 429, message: key }, choices: [{ delta: { content: '' }, finish_reason: 'error' }] }, 'limit'],
     ['openai', { type: 'response.failed', response: { error: { code: 'rate_limit_exceeded' } } }, 'limit'],
     ['openai', { type: 'error', code: 'server_error' }, 'failed'],
-    ['anthropic', { type: 'error', error: { type: 'overloaded_error' } }, 'failed']
+    ['anthropic', { type: 'error', error: { type: 'overloaded_error' } }, 'failed'],
+    ['gemini', { error: { code: 429, status: 'RESOURCE_EXHAUSTED' } }, 'limit']
   ])('%s: reports an error that comes after status 200', async (id, event, code) => {
     stream(event)
     await expect(askAi(id, key, 'm', prompt, quiet())).rejects.toMatchObject({ code })

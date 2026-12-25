@@ -24,8 +24,9 @@ const log = useTemplateRef('log')
 const { arrivedState } = useScroll(log, { offset: { bottom: 40 } })
 
 const question = ref('')
-/** What would be sent, while the visitor decides. */
-const consent = ref<string | null>(null)
+const consent = ref(false)
+/** What would be sent, while the visitor decides. It follows the calculator behind the chat. */
+const preview = computed(() => consent.value ? read().data : '')
 const answered = ref(false)
 
 // A phone gives the chat the whole screen, so the page behind it has to stay still.
@@ -36,9 +37,13 @@ watch(open, (now) => {
   else panel.value?.showModal()
   scrollDown()
 })
+onMounted(() => {
+  // An open window cannot change between the two forms.
+  useEventListener(matchMedia('(min-width: 40rem)'), 'change', () => open.value = false)
+})
 /** A link inside the chat leads to a page that a phone would otherwise keep covered. */
 watch(() => route.path, () => {
-  consent.value = null
+  consent.value = false
   if (panel.value?.matches(':modal')) open.value = false
 })
 useEventListener('keydown', (event) => {
@@ -64,10 +69,9 @@ watch(() => chat.value.busy, (busy) => {
 
 async function send(text = question.value.trim()): Promise<void> {
   if (!text || !connection.value || chat.value.busy) return
-  const { links, ...prompt } = read()
   if (!agreed.has(connection.value.provider)) {
     question.value = text
-    consent.value = prompt.data
+    consent.value = true
     await nextTick()
     agreeButton.value?.focus()
     return
@@ -75,17 +79,22 @@ async function send(text = question.value.trim()): Promise<void> {
   answered.value = false
   question.value = ''
   field.value?.focus()
-  answered.value = await ask(prompt, links, text)
-  if (!answered.value && connection.value) question.value ||= text
+  const { links, ...prompt } = read()
+  const mine = chat.value
+  const done = await ask(prompt, links, text)
+  // A new chat may have taken its place meanwhile.
+  if (chat.value !== mine) return
+  answered.value = done
+  if (!done && connection.value) question.value ||= text
 }
 function agree(): void {
   if (connection.value) agreed.add(connection.value.provider)
-  consent.value = null
+  consent.value = false
   // The field is open again only after this update.
   void nextTick(() => send())
 }
 function refuse(): void {
-  consent.value = null
+  consent.value = false
   void nextTick(() => field.value?.focus())
 }
 /** Enter sends, Shift and Enter start a new line. An Enter that picks a word on a keyboard with suggestions does neither. */
@@ -101,7 +110,7 @@ function restart(): void {
 }
 // The consent names one company, so it closes when the company changes or everything is deleted.
 watch(connection, (now) => {
-  consent.value = null
+  consent.value = false
   if (!now) question.value = ''
 })
 </script>
@@ -292,7 +301,7 @@ watch(connection, (now) => {
               dir="auto"
               class="text-sm wrap-anywhere whitespace-pre-line text-muted"
             >
-              {{ consent }}
+              {{ preview }}
             </p>
           </details>
           <div class="mt-2 flex flex-wrap gap-2">
@@ -343,7 +352,7 @@ watch(connection, (now) => {
             enterkeyhint="send"
             :placeholder="$t('askAi.hint')"
             :maxlength="maxQuestion"
-            :disabled="consent !== null"
+            :disabled="consent"
             class="field block max-h-36 w-full field-sizing-content resize-none py-2.5"
             @keydown.enter="enter"
           />
@@ -365,7 +374,7 @@ watch(connection, (now) => {
             type="submit"
             class="chat-send"
             :aria-label="$t('askAi.send')"
-            :disabled="!question.trim() || consent !== null"
+            :disabled="!question.trim() || consent"
           >
             <UIcon
               name="i-lucide-arrow-up"

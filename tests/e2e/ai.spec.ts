@@ -305,6 +305,16 @@ for (const path of ['/canada', '/ar/dv']) {
   })
 }
 
+test('a chat replaced before its first word leaves the new one empty', async ({ page, context }) => {
+  await context.route(chat, () => new Promise(() => {}))
+  await connect(page)
+  await openCanada(page)
+  await Promise.all([page.waitForRequest(chat), askFirst(page)])
+  await page.getByRole('button', { name: 'New chat' }).click()
+  await expect(page.getByLabel('Your question')).toHaveValue('')
+  await expect(page.locator('[data-ask]')).not.toContainText('What next?')
+})
+
 test('the visitor can stop a reply', async ({ page, context }) => {
   await context.route(chat, () => {})
   await connect(page)

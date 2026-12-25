@@ -28,7 +28,7 @@ type Step = { text?: string, end?: 'whole' | 'cut', problem?: AiProblem }
 
 const maxTokens = 8000
 const maxTurns = 10
-/** Counted from the last sign of work, not from the start: a free model can think for minutes before its first word. */
+/** Counted from the last thing that arrived, not from the start: a free model can think for minutes before its first word. */
 const patience = 120_000
 export const maxQuestion = 2000
 export const freeModel = 'openrouter/free'
@@ -120,7 +120,9 @@ export const providers: Record<ProviderId, Provider> = {
       generationConfig: { maxOutputTokens: maxTokens }
     }),
     read: (event) => {
-      const { content, finishReason } = (event as { candidates?: { content?: { parts?: { text?: string, thought?: boolean }[] }, finishReason?: string }[] }).candidates?.[0] ?? {}
+      const { candidates, error } = event as { candidates?: { content?: { parts?: { text?: string, thought?: boolean }[] }, finishReason?: string }[], error?: { code?: number } }
+      if (error) return { problem: problems[error.code ?? 0] ?? 'failed' }
+      const { content, finishReason } = candidates?.[0] ?? {}
       return { text: (content?.parts ?? []).filter(part => !part.thought).map(part => part.text ?? '').join(''), end: ended(finishReason, 'STOP') }
     }
   }
@@ -166,14 +168,15 @@ async function post<Reply>(url: string, headers: Record<string, string>, body: o
   }
 }
 
-/** The JSON of each event. All four companies put it on one `data:` line. Comments that only keep the connection open are left out. */
-async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<unknown> {
+/** The JSON of each event. All four companies put it on one `data:` line. Comments between them say that the company is still working. */
+async function* events(body: ReadableStream<Uint8Array>, working: () => void): AsyncGenerator<unknown> {
   const reader = body.getReader()
   const decoder = new TextDecoder()
   let rest = ''
   try {
     for (;;) {
       const { done, value } = await reader.read()
+      working()
       const lines = (rest + decoder.decode(value, { stream: !done })).split(/\r?\n/)
       rest = done ? '' : lines.pop()!
       for (const line of lines) {
@@ -195,8 +198,7 @@ export async function askAi(id: ProviderId, key: string, model: string, prompt: 
   try {
     await post(url(model), headers(key), body(model, prompt), signal, async (response, working) => {
       if (!response.headers.get('Content-Type')?.includes('text/event-stream') || !response.body) throw new AiFailed('failed')
-      for await (const event of events(response.body)) {
-        working()
+      for await (const event of events(response.body, working)) {
         const step = read(event)
         if (step.problem) throw new AiFailed(step.problem)
         end = step.end ?? end

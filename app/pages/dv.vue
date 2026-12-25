@@ -66,7 +66,7 @@ usePageMeta(() => t('dv.title'), () => t('dv.lead'))
           </ExternalLink>
         </p>
       </section>
-      <div class="order-last space-y-8">
+      <div class="space-y-8">
         <section>
           <h2 class="text-2xl font-semibold">
             {{ $t('dv.scam.title') }}

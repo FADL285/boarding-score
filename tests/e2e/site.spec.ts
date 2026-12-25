@@ -202,6 +202,8 @@ test('no tall column leaves an empty space under the introduction', async ({ pag
     await page.goto(path)
     const lead = (await page.locator('h1 + p').boundingBox())!
     const heading = (await page.getByRole('heading', { name: next, exact: true }).boundingBox())!
-    expect(heading.y - lead.y - lead.height, path).toBeLessThan(90)
+    const gap = heading.y - lead.y - lead.height
+    expect(gap, path).toBeGreaterThan(0)
+    expect(gap, path).toBeLessThan(90)
   }
 })

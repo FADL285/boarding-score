@@ -1,12 +1,26 @@
 import { AiFailed, askAi, exchangeCode, keyProblem, providerIds, providers, randomText, signInUrl, unlessStopped } from '~~/lib/ai'
 import type { AiProblem, ProviderId, Tool, Turn } from '~~/lib/ai'
+import { clearChats, readChats, removeChat, writeChat } from '~~/lib/chats'
+import type { ChatPage, SavedChat, SavedTurn } from '~~/lib/chats'
 
 type Connection = { provider: ProviderId, key: string, model: string, remember: boolean }
 /** How a reply came about. Shown to the visitor, and never sent back to a model. */
 export type Work = { thoughts: string, pages: string[], switched: boolean, seconds: number }
-export type Material = { instructions: string, data: string, links: string[] }
-/** `draft` is the part of the reply that has arrived. */
-type Chat = { turns: (Turn & { work?: Work })[], draft: string, work: Work, busy: boolean, problem: AiProblem | null }
+export type Material = { instructions: string, data: string, links: string[], page: ChatPage }
+type Chat = {
+  id: string
+  turns: (Turn & { work?: Work })[]
+  /** The part of the reply that has arrived. */
+  draft: string
+  work: Work
+  busy: boolean
+  problem: AiProblem | null
+  page: ChatPage | null
+  /** The last change to the saved copy that this tab knows of, or null without one. */
+  seen: number | null
+  /** For a chat brought back: how many turns it had, and when it last changed. */
+  earlier: { turns: number, at: number } | null
+}
 type SignIn = { verifier: string, state: string, locale: 'en' | 'ar', remember: boolean, at: number }
 
 const prefix = 'boarding-score:'
@@ -21,12 +35,20 @@ const signInLife = 10 * 60_000
 // Module state on purpose: useState would write a key into the page's own data. Nothing here changes during the build.
 const connection = shallowRef<Connection | null>(null)
 const noWork = (): Work => ({ thoughts: '', pages: [], switched: false, seconds: 0 })
-const emptyChat = (): Chat => ({ turns: [], draft: '', work: noWork(), busy: false, problem: null })
-/** One chat for the whole visit. Each question takes the page that is open at that moment. */
+const emptyChat = (): Chat => ({ id: randomText(), turns: [], draft: '', work: noWork(), busy: false, problem: null, page: null, seen: null, earlier: null })
+/** The open chat. Each question takes the page that is open at that moment. */
 const chat = ref(emptyChat())
 /** Free models have their own conditions, so agreeing to a paid one does not cover them. */
 const agreed = reactive(new Set<string>())
 const signIn = ref<'done' | 'refused' | 'failed' | null>(null)
+/** Saved chats, newest first. Read when the chat window opens. */
+const past = shallowRef<SavedChat[]>([])
+const unsaved = ref(false)
+const tab = randomText()
+/** How often a reply is saved while it arrives, for a page that closes before its end. */
+const savePause = 2000
+let saving: Promise<unknown> = Promise.resolve()
+let tabs: BroadcastChannel | null = null
 let work = new AbortController()
 let seenDeletion: string | null = null
 /** What OpenRouter sent back in the address. */
@@ -53,8 +75,52 @@ function forget(): void {
   signIn.value = null
   agreed.clear()
   chat.value = emptyChat()
+  past.value = []
   sessionStorage.removeItem(signInItem)
   seenDeletion = localStorage.getItem(deletedItem)
+}
+
+/** One database step after another, so each sees what the last one did. */
+function queued<T>(step: () => Promise<T>): Promise<T> {
+  const next = saving.then(step)
+  saving = next.catch(() => {})
+  return next
+}
+
+/** What is worth keeping now. A question counts once its reply has words. */
+function wordsOf({ turns, draft, busy }: Chat): SavedTurn[] {
+  const all: Turn[] = !busy ? turns : draft.trim() ? [...turns, { from: 'ai', text: draft.trim(), cut: true }] : turns.slice(0, -1)
+  return all.map(({ from, text, cut, links }) => ({ from, text, ...(cut && { cut }), ...(links && { links: links.filter(link => text.includes(link)) }) }))
+}
+
+/** `deletion` is the one this tab knew of when the question was asked. After a newer one nothing is saved. */
+async function keep(mine: Chat, deletion: string | null): Promise<void> {
+  try {
+    await queued(async () => {
+      if (localStorage.getItem(deletedItem) !== deletion) return
+      const turns = wordsOf(mine)
+      if (!turns.length) {
+        if (mine.seen !== null) await removeChat(mine.id)
+        mine.seen = null
+        return
+      }
+      const at = Date.now()
+      const id = await writeChat({ id: mine.id, at, page: { path: '/', title: '', ...mine.page }, turns, tab, deleted: deletion }, mine.seen)
+      if (id) Object.assign(mine, { id, seen: at })
+    })
+    unsaved.value = false
+  } catch {
+    unsaved.value = true
+  }
+}
+
+async function refreshPast(): Promise<void> {
+  try {
+    past.value = await queued(() => readChats(localStorage.getItem(deletedItem)))
+  } catch {
+    // Without storage there is nothing to go back to.
+    past.value = []
+  }
 }
 
 export function useAi() {
@@ -88,11 +154,13 @@ export function useAi() {
     connection.value = { provider: id, key, model: (known ?? providers[id].models[0]).id, remember: true }
   }
 
-  function deleteEverything(): void {
+  /** False when saved chats could not be deleted. */
+  async function deleteEverything(): Promise<boolean> {
     forget()
     for (const item of Object.keys(localStorage)) if (item.startsWith(prefix)) localStorage.removeItem(item)
     seenDeletion = String(Date.now())
     localStorage.setItem(deletedItem, seenDeletion)
+    return queued(clearChats).then(() => true, () => false)
   }
 
   async function startSignIn(locale: SignIn['locale'], remember: boolean): Promise<void> {
@@ -140,13 +208,16 @@ export function useAi() {
     const mine = chat.value
     if (!current || mine.busy) return false
     const { signal } = work
+    const deletion = seenDeletion
+    let saved = 0
     mine.turns.push({ from: 'visitor', text: question })
     Object.assign(mine, { draft: '', work: noWork(), busy: true, problem: null })
     const links: string[] = []
     const started = Date.now()
     const done = (): Work => ({ ...mine.work, seconds: Math.round((Date.now() - started) / 1000) })
     try {
-      const { links: own, ...prompt } = await unlessStopped(material, signal)
+      const { links: own, page, ...prompt } = await unlessStopped(material, signal)
+      mine.page ??= page
       links.push(...own)
       const tool = reader((title, more) => {
         links.push(...more)
@@ -154,7 +225,11 @@ export function useAi() {
       })
       const reply = await askAi(current.provider, current.key, current.model, { ...prompt, tool, turns: mine.turns }, signal, {
         text: (text) => {
-          if (!signal.aborted) mine.draft = text
+          if (signal.aborted) return
+          mine.draft = text
+          if (!text.trim() || Date.now() - saved < savePause) return
+          saved = Date.now()
+          void keep(mine, deletion)
         },
         thoughts: (thoughts) => {
           if (!signal.aborted) mine.work.thoughts = thoughts
@@ -174,12 +249,36 @@ export function useAi() {
       return false
     } finally {
       Object.assign(mine, { draft: '', busy: false })
+      void keep(mine, deletion).then(refreshPast)
     }
   }
 
   function newChat(): void {
     stop()
     chat.value = emptyChat()
+  }
+
+  /** Brings a saved chat back. The next question continues it, with the page that is open then. */
+  function openPast({ id, at, page, turns }: SavedChat): void {
+    const { value: now } = chat
+    // Another tab may have gone on with the chat that is open here.
+    if (id === now.id && (now.busy || at === now.seen)) return
+    stop()
+    chat.value = { ...emptyChat(), id, page, turns: turns.map(turn => ({ ...turn })), seen: at, earlier: { turns: turns.length, at } }
+  }
+
+  /** False when it is still there. */
+  async function removePast({ id }: SavedChat): Promise<boolean> {
+    if (id === chat.value.id) newChat()
+    const removed = await queued(() => removeChat(id)).then(() => true, () => false)
+    if (removed) tabs?.postMessage(id)
+    await refreshPast()
+    return removed
+  }
+
+  async function undoRemove(saved: SavedChat): Promise<void> {
+    if (saved.deleted === localStorage.getItem(deletedItem)) await queued(() => writeChat(saved, null)).catch(() => unsaved.value = true)
+    await refreshPast()
   }
 
   /** Takes the code out of the address at once. */
@@ -193,6 +292,13 @@ export function useAi() {
   function watchTabs(): void {
     if (location.pathname !== '/openrouter') sessionStorage.removeItem(signInItem)
     restore()
+    if ('BroadcastChannel' in window) {
+      tabs = new BroadcastChannel(`${prefix}chats`)
+      tabs.onmessage = ({ data }) => {
+        if (data === chat.value.id) newChat()
+        if (past.value.length) void refreshPast()
+      }
+    }
     window.addEventListener('storage', ({ key, newValue }) => {
       // A null key means that all storage was cleared.
       if (key === deletedItem || key === null) forget()
@@ -209,5 +315,5 @@ export function useAi() {
     })
   }
 
-  return { enabled, connection: readonly(connection), chat, agreed, signIn: readonly(signIn), connect, disconnect, deleteEverything, startSignIn, takeCode, finishSignIn, ask, stop, newChat, watchTabs }
+  return { enabled, connection: readonly(connection), chat, agreed, signIn: readonly(signIn), connect, disconnect, deleteEverything, startSignIn, takeCode, finishSignIn, ask, stop, newChat, past, unsaved: readonly(unsaved), refreshPast, openPast, removePast, undoRemove, watchTabs }
 }

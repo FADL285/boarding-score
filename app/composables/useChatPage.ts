@@ -72,6 +72,7 @@ export function useChatPage() {
       ? (await Promise.allSettled([page(`guides/${country}` as SitePage), fees(country)])).flatMap(item => item.status === 'fulfilled' ? [item.value] : [])
       : []
     return {
+      page: { path: route.path.replace(/^\/ar(?=\/|$)/, '') || '/', title: here.title },
       instructions: `${t('askAi.intro')}\n${t('askAi.style')}`,
       data: [
         ...(result ? [`# ${t('askAi.result')}\n${result}`] : []),

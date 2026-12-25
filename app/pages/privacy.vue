@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
-const sections = ['answers', 'ai', 'key', 'mcp', 'hosting', 'third'] as const
+const sections = ['answers', 'ai', 'key', 'chats', 'mcp', 'hosting', 'third'] as const
 
 usePageMeta(() => t('privacy.title'), () => t('privacy.lead'))
 </script>

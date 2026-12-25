@@ -4,7 +4,9 @@ export type SitePage = typeof sitePages[number]
 
 /** Null for anything that is not one of our pages, whatever the model wrote. */
 export function requestedPage(input: unknown): SitePage | null {
-  const page = String(Object(input).page).replace(/^\/+|\/+$/g, '')
+  const asked: unknown = Object(input).page
+  if (typeof asked !== 'string') return null
+  const page = asked.replace(/^\/+|\/+$/g, '')
   return sitePages.find(item => item === page) ?? null
 }
 

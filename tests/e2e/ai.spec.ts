@@ -146,17 +146,17 @@ async function startSignIn(page: Page): Promise<URL> {
 const exchange = 'https://openrouter.ai/api/v1/auth/keys'
 const back = (target: URL, code = 'c0de') => `/openrouter?code=${code}&state=${target.searchParams.get('state')}`
 
-test('sign-in connects once, and the code leaves the address and the storage', async ({ page, context }) => {
+test('sign-in connects once, and the code leaves the address and the storage', async ({ page, context, baseURL }) => {
   let exchanges = 0
   await context.route(exchange, (route) => {
     exchanges++
     return route.fulfill({ headers: cors, json: { key } })
   })
   const target = await startSignIn(page)
-  expect(target.searchParams.get('callback_url')).toBe('http://localhost:8787/openrouter')
+  expect(target.searchParams.get('callback_url')).toBe(`${baseURL}/openrouter`)
   await page.goto(back(target))
   await expect(page.getByRole('heading', { name: 'Connected to OpenRouter' })).toBeVisible()
-  expect(page.url()).toBe('http://localhost:8787/connect')
+  expect(page.url()).toBe(`${baseURL}/connect`)
   expect(await stored(page)).not.toMatch(/c0de|verifier|sk-or/)
 
   await page.goto(back(target))

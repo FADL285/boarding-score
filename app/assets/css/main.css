@@ -332,6 +332,8 @@
   color: var(--paper);
   background: var(--paper-text);
   cursor: pointer;
+
+  &:disabled { opacity: .4; }
 }
 
 @utility chat-question {

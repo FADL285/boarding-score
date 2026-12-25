@@ -18,16 +18,18 @@ function inline(text: string, allowed: Set<string>): Inline[] {
     add({ kind: 'text', text: text.slice(end, match.index) })
     end = match.index + whole.length
     if (bold) {
-      add({ kind: 'bold', text: bold })
+      inline(bold, allowed).forEach(part => add(part.kind === 'text' ? { ...part, kind: 'bold' } : part))
     } else if (label && target) {
       add(allowed.has(target) ? { kind: 'link', text: label, url: target } : { kind: 'text', text: label })
     } else if (bare) {
       const url = allowed.has(bare) ? bare : bare.replace(/[.,;:!?،؛؟]+$/, '')
       add(allowed.has(url) ? { kind: 'link', text: url, url } : { kind: 'text', text: url })
       add({ kind: 'text', text: bare.slice(url.length) })
-    } else {
+    } else if (slanted) {
       // The marks go and the words stay.
-      add({ kind: 'text', text: slanted ?? code ?? '' })
+      inline(slanted, allowed).forEach(add)
+    } else {
+      add({ kind: 'text', text: code ?? '' })
     }
   }
   add({ kind: 'text', text: text.slice(end) })

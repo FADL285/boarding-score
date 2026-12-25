@@ -5,6 +5,12 @@ const source = 'https://www.canada.ca/en/page.html'
 const parse = (text: string) => parseReply(text, [source])
 
 describe('parseReply', () => {
+  it('keeps a link inside bold or italics', () => {
+    for (const reply of ['*[Official](https://a.example/)*', '**[Official](https://a.example/)**']) {
+      expect(parseReply(reply, ['https://a.example/'])).toEqual([{ kind: 'paragraph', content: [{ kind: 'link', text: 'Official', url: 'https://a.example/' }] }])
+    }
+  })
+
   it('drops the marks of italics and code, and leaves a lone star', () => {
     const [block] = parseReply('*Note: ask* `CRS`, 2 * 3 * 4', [])
     expect(block?.kind === 'paragraph' && block.content.map(part => part.text).join('')).toBe('Note: ask CRS, 2 * 3 * 4')

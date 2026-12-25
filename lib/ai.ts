@@ -313,6 +313,16 @@ async function* events(body: ReadableStream<Uint8Array>, working: () => void): A
   }
 }
 
+/** Stop has to work while something else is still loading. */
+export function unlessStopped<Value>(work: Promise<Value>, signal: AbortSignal): Promise<Value> {
+  return new Promise((resolve, reject) => {
+    const stop = (): void => reject(signal.reason)
+    if (signal.aborted) stop()
+    signal.addEventListener('abort', stop, { once: true })
+    void work.then(resolve, reject).finally(() => signal.removeEventListener('abort', stop))
+  })
+}
+
 /** Free models: the quick ones first, then whatever OpenRouter finds. */
 export async function askAi(id: ProviderId, key: string, model: string, prompt: Prompt, signal: AbortSignal, live: Live = {}): Promise<Turn> {
   if (model !== freeModel) return converse(id, key, model, prompt, signal, live)
@@ -356,8 +366,7 @@ async function converse(id: ProviderId, key: string, model: string, prompt: Prom
       const asked = calls()
       if (!asked.length || !prompt.tool) break
       const { name, run } = prompt.tool
-      const results = await Promise.all(asked.map(call => round > 2 ? 'No more pages. Answer now with what you have.' : call.name === name ? run(call.input) : 'There is no such tool.'))
-      signal.throwIfAborted()
+      const results = await unlessStopped(Promise.all(asked.map(call => round > 2 ? 'No more pages. Answer now with what you have.' : call.name === name ? run(call.input) : 'There is no such tool.')), signal)
       rounds.push(...next(results))
       // Words before a request for a page only announce it.
       text = ''

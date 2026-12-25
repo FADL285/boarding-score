@@ -49,7 +49,7 @@ const reasonText = ({ id, params }: { id: string, params?: Record<string, string
 /** The gaps are worked out here, so no model has to subtract. */
 const roundNotes = computed(() => [`\n## ${t('canada.draws.title')}`, t('canada.draws.text'), ...draws.rounds.map((round) => {
   const gap = score.value.guaranteed - round.cutoff
-  return `- ${t(`canada.category.${round.category}`)}. ${t('canada.draws.when', { number: round.number, date: day(round.date) })}. ${t('canada.draws.cutoff')}: ${round.cutoff}. ${round.date < canadaRules.crs.from
+  return `- ${t(`canada.category.${round.category}`)}. ${t('canada.draws.when', { number: round.number, date: day(round.date) })}. ${t('canada.draws.invitations')}: ${round.invitations}. ${t('canada.draws.cutoff')}: ${round.cutoff}. ${round.date < canadaRules.crs.from
     ? t('canada.draws.old')
     : t(`canada.draws.${gap < 0 ? 'below' : 'reached'}`, { score: score.value.guaranteed, gap: Math.abs(gap) })}`
 })])

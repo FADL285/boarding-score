@@ -272,7 +272,7 @@ test('the chat stays open between pages and always sends the open one', async ({
   await expect(ask).toContainText('Reply 1')
   // The newest round, who it was for, and the gap already worked out.
   const { cutoff } = draws.rounds[0]!
-  expect(bodies[0]).toContain(`Researchers. Round 461, 17 December 2026. Lowest score: ${cutoff}. My 355 is ${cutoff - 355} points below it.`)
+  expect(bodies[0]).toContain(`Researchers. Round 461, 17 December 2026. Invitations: ${draws.rounds[0]!.invitations}. Lowest score: ${cutoff}. My 355 is ${cutoff - 355} points below it.`)
   // The guide and the fees of the same country, for general questions.
   expect(bodies[0]).toContain('Right of permanent residence')
 
@@ -400,3 +400,38 @@ for (const [path, connected] of [['canada', 'Canada'], ['australia', 'Australia'
     expect(words.match(/\b[a-z]+[A-Z]\w*|\b[a-z]+_[a-z_]+|undefined|\bnull\b|\[object/g)).toBeNull()
   })
 }
+
+test('Stop works while the guide is still loading', async ({ page, context }) => {
+  await context.route(chat, answer('Fine.'))
+  await connect(page)
+  await openCanada(page)
+  await askFirst(page)
+  const ask = page.locator('[data-ask]')
+  await expect(ask).toContainText('Fine.')
+  await page.route('**/guides/canada', () => {})
+  await page.getByLabel('Your question').fill('And now?')
+  await page.keyboard.press('Enter')
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await expect(page.getByLabel('Your question')).toHaveValue('And now?')
+  await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeEnabled()
+})
+
+test('nothing can be agreed to before it is there to read', async ({ page, context }) => {
+  await context.route(chat, answer('Fine.'))
+  let release = () => {}
+  const held = new Promise<void>(resolve => release = resolve)
+  await page.route('**/guides/canada', async (route) => {
+    await held
+    await route.continue()
+  })
+  await connect(page)
+  await openCanada(page)
+  await page.getByLabel('Your question').fill('What next?')
+  await page.keyboard.press('Enter')
+  const agree = page.getByRole('button', { name: 'Agree and send' })
+  await expect(agree).toBeDisabled()
+  release()
+  await expect(agree).toBeEnabled()
+  await agree.click()
+  await expect(page.locator('[data-ask]')).toContainText('Fine.')
+})

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useEventListener, useIntervalFn, useMounted, useScroll } from '@vueuse/core'
 import { freeModel, maxQuestion, providers } from '~~/lib/ai'
+import type { Material } from '~/composables/useAi'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -28,13 +29,25 @@ const { arrivedState } = useScroll(log, { offset: { bottom: 40 } })
 const question = ref('')
 const consent = ref(false)
 /** What would be sent, while the visitor decides. It follows the calculator behind the chat. */
-const preview = ref('')
-watch([consent, summary], async (_now, _before, onCleanup) => {
-  let current = true
-  onCleanup(() => current = false)
-  const text = consent.value ? (await read()).data : ''
-  if (current) preview.value = text
-}, { flush: 'post' })
+const offered = shallowRef<Material | null>(null)
+let latest = 0
+async function prepare(): Promise<void> {
+  const turn = ++latest
+  offered.value = null
+  if (!consent.value) return
+  await nextTick()
+  const material = await read()
+  if (turn === latest) offered.value = material
+}
+watch([consent, summary], prepare)
+// Some answers change the page without changing the result.
+useEventListener('input', ({ target }) => {
+  if (consent.value && !panel.value?.contains(target as Node)) void prepare()
+})
+watch(offered, async (now) => {
+  await nextTick()
+  if (now && (document.activeElement === document.body || panel.value?.contains(document.activeElement))) agreeButton.value?.focus()
+})
 const answered = ref(false)
 
 // A phone gives the chat the whole screen, so the page behind it has to stay still.
@@ -80,30 +93,31 @@ watch(() => chat.value.busy, (busy) => {
   else pause()
 })
 
-async function send(text = question.value.trim()): Promise<void> {
+async function send(text = question.value.trim(), material?: Material): Promise<void> {
   if (!text || !connection.value || chat.value.busy) return
   if (!agreed.has(terms.value)) {
     question.value = text
     consent.value = true
-    await nextTick()
-    agreeButton.value?.focus()
     return
   }
   answered.value = false
   question.value = ''
   field.value?.focus()
   const mine = chat.value
-  const done = await ask(read(), reader, text)
+  const done = await ask(material ? Promise.resolve(material) : read(), reader, text)
   // A new chat may have taken its place meanwhile.
   if (chat.value !== mine) return
   answered.value = done
   if (!done && connection.value) question.value ||= text
 }
 function agree(): void {
+  // Exactly what the visitor could look at.
+  const material = offered.value
+  if (!material) return
   agreed.add(terms.value)
   consent.value = false
   // The field is open again only after this update.
-  void nextTick(() => send())
+  void nextTick(() => send(undefined, material))
 }
 /** The question is still in its field. The free models' own conditions come before it is sent. */
 async function useFree(): Promise<void> {
@@ -345,7 +359,7 @@ watch(connection, (now) => {
               dir="auto"
               class="text-sm wrap-anywhere whitespace-pre-line text-muted"
             >
-              {{ preview }}
+              {{ offered?.data }}
             </p>
           </details>
           <div class="mt-2 flex flex-wrap gap-2">
@@ -353,6 +367,7 @@ watch(connection, (now) => {
               ref="agree"
               type="button"
               class="chat-agree"
+              :disabled="!offered"
               @click="agree"
             >
               {{ $t('askAi.consent.agree') }}

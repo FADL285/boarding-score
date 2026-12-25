@@ -1,10 +1,10 @@
-import { AiFailed, askAi, exchangeCode, keyProblem, providerIds, providers, randomText, signInUrl } from '~~/lib/ai'
+import { AiFailed, askAi, exchangeCode, keyProblem, providerIds, providers, randomText, signInUrl, unlessStopped } from '~~/lib/ai'
 import type { AiProblem, ProviderId, Tool, Turn } from '~~/lib/ai'
 
 type Connection = { provider: ProviderId, key: string, model: string, remember: boolean }
 /** How a reply came about. Shown to the visitor, and never sent back to a model. */
 export type Work = { thoughts: string, pages: string[], switched: boolean, seconds: number }
-type Material = { instructions: string, data: string, links: string[] }
+export type Material = { instructions: string, data: string, links: string[] }
 /** `draft` is the part of the reply that has arrived. */
 type Chat = { turns: (Turn & { work?: Work })[], draft: string, work: Work, busy: boolean, problem: AiProblem | null }
 type SignIn = { verifier: string, state: string, locale: 'en' | 'ar', remember: boolean, at: number }
@@ -146,8 +146,7 @@ export function useAi() {
     const started = Date.now()
     const done = (): Work => ({ ...mine.work, seconds: Math.round((Date.now() - started) / 1000) })
     try {
-      const { links: own, ...prompt } = await material
-      signal.throwIfAborted()
+      const { links: own, ...prompt } = await unlessStopped(material, signal)
       links.push(...own)
       const tool = reader((title, more) => {
         links.push(...more)

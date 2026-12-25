@@ -56,7 +56,7 @@ export function mainText(main: HTMLElement | null, words: Words): PageText {
 
 /** Another page of this site, as it was built. */
 export async function readPage(path: string, words: Words): Promise<PageText> {
-  const response = await fetch(path)
+  const response = await fetch(path, { signal: AbortSignal.timeout(10_000) })
   if (!response.ok) throw new Error(`${path}: ${response.status}`)
   const main = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('main')
   if (!main) throw new Error(`${path} has no text`)

@@ -435,3 +435,27 @@ test('nothing can be agreed to before it is there to read', async ({ page, conte
   await agree.click()
   await expect(page.locator('[data-ask]')).toContainText('Fine.')
 })
+
+for (const prefix of ['', '/ar']) {
+  test(`the chat button keeps one place on every page${prefix && ' in Arabic'}, clear of the score`, async ({ page }) => {
+    const button = page.locator('[data-ask] > button')
+    const places = new Set<string>()
+    for (const path of ['', '/canada', '/australia', '/austria', '/germany', '/fees', '/dv', '/compare', '/dates', '/guides', '/connect', '/privacy']) {
+      await page.goto(`${prefix}${path}` || '/')
+      await expect(button).toBeVisible()
+      places.add(JSON.stringify(await button.boundingBox()))
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+      const bar = page.locator('[data-score-bar]')
+      if (await bar.count()) {
+        await expect(bar).toBeVisible()
+        const area = (await button.boundingBox())!
+        for (const score of await bar.locator('span').all()) {
+          const box = (await score.boundingBox())!
+          expect(box.x + box.width <= area.x || box.x >= area.x + area.width).toBe(true)
+        }
+      }
+      places.add(JSON.stringify(await button.boundingBox()))
+    }
+    expect([...places]).toHaveLength(1)
+  })
+}

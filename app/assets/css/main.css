@@ -226,7 +226,7 @@
 @utility chat-button {
   position: fixed;
   z-index: 20;
-  inset-block-end: 1rem;
+  inset-block-end: .75rem;
   inset-inline-end: 1rem;
   display: inline-flex;
   align-items: center;
@@ -239,10 +239,21 @@
   background: #fff;
   box-shadow: 0 6px 24px #0006;
   cursor: pointer;
+}
 
-  /* A calculator keeps the score at the bottom edge once its ticket scrolls away. */
-  body:has([data-score-bar]) & { inset-block-end: 4.25rem; }
-  body:has([data-language-offer]) & { inset-block-end: 9rem; }
+/* The chat button keeps one place on every page. What else sits at the bottom edge makes room for it. */
+@utility score-bar {
+  body:has([data-ask]) & {
+    min-height: 72px;
+    align-items: center;
+    padding-inline-end: 8rem;
+
+    @media (width >= 40rem) { padding-inline-end: 16rem; }
+  }
+}
+
+@utility language-offer {
+  body:has([data-ask]) & { bottom: 5.5rem; }
 }
 
 /* Paper like the ticket, so the colours of the page are set again for what is inside. */

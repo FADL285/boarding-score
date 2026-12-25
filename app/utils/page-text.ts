@@ -16,7 +16,7 @@ export function pageText(node: Node, words: { yes: string, no: string }): string
 
   const line = (text: string): string => text ? `\n${text}\n` : ''
   const input = node.matches('label') ? node.querySelector<HTMLInputElement | HTMLSelectElement>('input, select') : null
-  if (input instanceof HTMLSelectElement) return line(`${oneLine([...node.children].filter(child => child !== input).map(inside).join('\n'))}: ${input.selectedOptions[0]?.text ?? ''}`)
+  if (input instanceof HTMLSelectElement) return line(`${oneLine([...node.childNodes].filter(child => child !== input).map(child => pageText(child, words)).join('\n'))}: ${input.selectedOptions[0]?.text ?? ''}`)
   if (input?.type === 'checkbox') return line(`${oneLine(inside(node))}: ${input.checked ? words.yes : words.no}`)
   if (input?.type === 'number') return input.value ? line(`${oneLine(inside(node))}: ${input.value}`) : ''
   if (node.matches('fieldset') && node.querySelector('input[type=radio]')) {

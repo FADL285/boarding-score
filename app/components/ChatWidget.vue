@@ -77,15 +77,16 @@ watch(offered, async (now) => {
 const answered = ref(false)
 
 // A phone gives the chat the whole screen, so the page behind it has to stay still.
-watch(open, (now) => {
-  if (!now) return panel.value?.close()
-  if (panel.value?.open) return
+// The panel is watched too, because a button on the page can ask for the chat before it has loaded.
+watch([open, panel], ([now, element]) => {
+  if (!now) return element?.close()
+  if (!element || element.open) return
   listing.value = false
   void refreshPast()
-  if (matchMedia('(min-width: 40rem)').matches) panel.value?.show()
-  else panel.value?.showModal()
+  if (matchMedia('(min-width: 40rem)').matches) element.show()
+  else element.showModal()
   scrollDown()
-})
+}, { flush: 'post' })
 onMounted(() => {
   // An open window cannot change between the two forms.
   useEventListener(matchMedia('(min-width: 40rem)'), 'change', () => open.value = false)

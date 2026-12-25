@@ -187,3 +187,11 @@ test('no menu cuts its text, on phones or beside the ticket', async ({ page }) =
     expect(cut, `${width} pixels wide`).toBe(0)
   }
 })
+
+test('the language menus show the right level before any script runs', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
+  const page = await context.newPage()
+  await page.goto('/canada')
+  await expect(page.locator('main form select').first()).toHaveValue('8')
+  await context.close()
+})

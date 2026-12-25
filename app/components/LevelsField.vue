@@ -45,13 +45,13 @@ function set(index: number, event: Event): void {
         <span class="block text-[15px]">{{ $t(`canada.ability.${ability}`) }}</span>
         <select
           class="field mt-1 w-full"
-          :value="model[index]"
           @change="set(index, $event)"
         >
           <option
             v-for="level in [3, 4, 5, 6, 7, 8, 9, 10]"
             :key="level"
             :value="level"
+            :selected="level === model[index]"
           >{{ label(level, index) }}</option>
         </select>
       </label>

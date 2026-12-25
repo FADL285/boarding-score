@@ -216,7 +216,7 @@ describe('a model that opens a page', () => {
 
   it('opens only pages of this site', () => {
     expect(requestedPage({ page: '/guides/austria' })).toBe('guides/austria')
-    for (const input of [null, 'fees', {}, { page: 'https://evil.example/fees' }, { page: '../connect' }]) expect(requestedPage(input)).toBeNull()
+    for (const input of [null, 'fees', {}, { page: 'https://evil.example/fees' }, { page: '../connect' }, { page: { toString: null } }]) expect(requestedPage(input)).toBeNull()
   })
 })
 

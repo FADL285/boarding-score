@@ -149,6 +149,8 @@ export function useAi() {
       const { links: own, ...prompt } = await unlessStopped(material, signal)
       links.push(...own)
       const tool = reader((title, more) => {
+        // A page that arrives after Stop belongs to no reply.
+        if (signal.aborted) return
         links.push(...more)
         if (!mine.work.pages.includes(title)) mine.work.pages.push(title)
       })

@@ -195,3 +195,15 @@ test('the language menus show the right level before any script runs', async ({ 
   await expect(page.locator('main form select').first()).toHaveValue('8')
   await context.close()
 })
+
+test('no tall column leaves an empty space under the introduction', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  for (const [path, next] of [['/dv', 'Who can enter'], ['/ar/dv', 'من يمكنه التقديم'], ['/connect', 'Delete everything'], ['/ar/connect', 'احذف كل شيء']] as const) {
+    await page.goto(path)
+    const lead = (await page.locator('h1 + p').boundingBox())!
+    const heading = (await page.getByRole('heading', { name: next, exact: true }).boundingBox())!
+    const gap = heading.y - lead.y - lead.height
+    expect(gap, path).toBeGreaterThan(0)
+    expect(gap, path).toBeLessThan(90)
+  }
+})

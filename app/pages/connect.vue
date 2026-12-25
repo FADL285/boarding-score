@@ -48,12 +48,15 @@ usePageMeta(() => t('connect.title'), () => t('connect.lead'))
 </script>
 
 <template>
-  <div class="grid items-start gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.12fr]">
+  <div class="grid items-start gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.12fr] lg:grid-rows-[auto_1fr]">
     <PageHead
       :title="$t('connect.title')"
       :lead="$t('connect.lead')"
     />
-    <div :inert="!ready">
+    <div
+      :inert="!ready"
+      class="lg:col-start-2 lg:row-span-2 lg:row-start-1"
+    >
       <p
         v-if="signIn === 'refused' || signIn === 'failed'"
         role="alert"
@@ -200,28 +203,30 @@ usePageMeta(() => t('connect.title'), () => t('connect.lead'))
           </div>
         </form>
       </template>
-
-      <section class="mt-12 border-t border-default pt-8">
-        <h2 class="text-xl font-semibold">
-          {{ $t('connect.erase.title') }}
-        </h2>
-        <p class="mt-1 text-muted">
-          {{ $t('connect.erase.text') }}
-        </p>
-        <button
-          type="button"
-          class="chip mt-3 font-semibold"
-          @click="erase"
-        >
-          {{ $t('connect.erase.button') }}
-        </button>
-        <p
-          role="status"
-          class="mt-3 font-semibold"
-        >
-          {{ erased ? $t('connect.erase.done') : '' }}
-        </p>
-      </section>
     </div>
+    <section
+      :inert="!ready"
+      class="border-t border-default pt-8"
+    >
+      <h2 class="text-xl font-semibold">
+        {{ $t('connect.erase.title') }}
+      </h2>
+      <p class="mt-1 text-muted">
+        {{ $t('connect.erase.text') }}
+      </p>
+      <button
+        type="button"
+        class="chip mt-3 font-semibold"
+        @click="erase"
+      >
+        {{ $t('connect.erase.button') }}
+      </button>
+      <p
+        role="status"
+        class="mt-3 font-semibold"
+      >
+        {{ erased ? $t('connect.erase.done') : '' }}
+      </p>
+    </section>
   </div>
 </template>

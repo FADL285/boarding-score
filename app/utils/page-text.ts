@@ -1,6 +1,6 @@
 // @env browser
 
-/** Controls do nothing for a reader. `data-not-sent` marks what must stay in the browser or is said better elsewhere. */
+/** Controls do nothing for a reader. `data-not-sent` marks what must stay in the browser or is said better elsewhere. With the value `birth` it gives away a birth date, so a selection must not hold it either. */
 const skipped = 'button, svg, img, script, style, textarea, input, [data-not-sent], [aria-hidden="true"], [role="status"], [aria-live]'
 
 const clean = (text: string): string => text.replace(/[\u2066-\u2069]/g, '').replace(/[^\S\n]+/g, ' ').replace(/ ?\n[\s]*/g, '\n').trim()

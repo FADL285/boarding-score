@@ -181,7 +181,7 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
         <p
           v-for="item in assessment.ageChanges.items"
           :key="item.affects"
-          :data-not-sent="item.date !== null || undefined"
+          :data-not-sent="item.date !== null ? 'birth' : undefined"
           class="mt-3 text-[15px] text-muted"
         >
           {{ $t(item.date ? 'calc.age.scoreOn' : 'calc.age.score', { age: item.age, delta: signed(item.delta ?? 0), date: item.date ? day(item.date) : '' }) }}

@@ -67,6 +67,9 @@ const parts = computed(() => promptParts(props.answers, props.results.map(result
 const prompt = computed(() => promptText(titles.value, badge, parts.value))
 /** Rebuilt for each question, so it always holds the answers on the page. */
 const material = () => ({ instructions: titles.value.intro, data: promptData(titles.value, badge, parts.value) })
+const { enabled } = useAi()
+const { open: chatOpen, offer } = useChatPage()
+offer(() => ({ ...material(), links: parts.value.sources.map(source => source.url) }))
 const { copy, copied } = useClipboard({ legacy: true, copiedDuring: 4000 })
 /** Home pages only. Answers never go in an address. */
 const apps = [
@@ -157,12 +160,14 @@ const apps = [
           </p>
         </template>
       </details>
-      <AskAi
-        class="mt-8"
-        :country="country"
-        :material="material"
-        :links="parts.sources.map(source => source.url)"
-      />
+      <button
+        v-if="enabled.length"
+        type="button"
+        class="chip mt-3 font-semibold"
+        @click="chatOpen = true"
+      >
+        {{ $t('askAi.about') }}
+      </button>
       <AskBrowser
         v-if="browserModel && locale === 'en'"
         class="mt-8"

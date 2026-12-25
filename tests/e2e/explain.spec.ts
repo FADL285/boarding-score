@@ -46,8 +46,8 @@ for (const path of ['/australia', '/ar/canada', '/austria', '/ar/germany']) {
     const text = await section.locator('textarea').inputValue()
     expect(text).toContain('"age":')
     page.on('request', request => requests.push(request.url()))
-    await section.getByRole('button').click()
-    await expect(section.getByRole('button')).toHaveText(/Copied|تم النسخ/)
+    await section.getByRole('button', { name: /Copy|انسخ/ }).click()
+    await expect(section.getByRole('button', { name: /Copied|تم النسخ/ })).toBeVisible()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text)
     // The site's own files may still be loading ahead of a visit.
     const { origin } = new URL(page.url())

@@ -14,17 +14,31 @@ function reply(body: unknown, status = 200) {
 }
 afterEach(() => vi.unstubAllGlobals())
 
-const good: Record<ProviderId, unknown> = {
-  openrouter: { choices: [{ message: { content: ' Hello ' }, finish_reason: 'stop' }] },
-  openai: { status: 'completed', output: [{ type: 'reasoning' }, { type: 'message', content: [{ type: 'output_text', text: ' Hello ' }] }] },
-  anthropic: { stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: 'secret' }, { type: 'text', text: ' Hello ' }] },
-  gemini: { candidates: [{ finishReason: 'STOP', content: { role: 'model', parts: [{ text: 'secret', thought: true }, { text: ' Hello ' }] } }] }
+/** A company's stream: one event for each item, cut into odd pieces as a network would. */
+function stream(...events: unknown[]) {
+  const bytes = new TextEncoder().encode(`: hello\n\n${events.map(event => `event: x\r\ndata: ${JSON.stringify(event)}\r\n\r\n`).join('')}`)
+  const fake = vi.fn(async (_url: string, _init: RequestInit) => new Response(new ReadableStream({
+    start(controller) {
+      for (let at = 0; at < bytes.length; at += 7) controller.enqueue(bytes.slice(at, at + 7))
+      controller.close()
+    }
+  }), { headers: { 'Content-Type': 'text/event-stream; charset=utf-8' } }))
+  vi.stubGlobal('fetch', fake)
+  return fake
 }
+
+const good: Record<ProviderId, unknown[]> = {
+  openrouter: [{ choices: [{ delta: { reasoning: 'secret' } }] }, { choices: [{ delta: { content: ' مرحبًا ' } }] }, { choices: [{ delta: { content: 'بك' }, finish_reason: 'stop' }] }, { choices: [], usage: {} }],
+  openai: [{ type: 'response.created' }, { type: 'response.reasoning_summary_text.delta', delta: 'secret' }, { type: 'response.output_item.added', item: { type: 'message' } }, { type: 'response.output_text.delta', delta: 'مرحبًا ' }, { type: 'response.output_text.delta', delta: 'بك' }, { type: 'response.completed' }],
+  anthropic: [{ type: 'ping' }, { type: 'content_block_delta', delta: { type: 'thinking_delta', thinking: 'secret' } }, { type: 'content_block_delta', delta: { type: 'text_delta', text: 'مرحبًا ' } }, { type: 'content_block_delta', delta: { type: 'text_delta', text: 'بك' } }, { type: 'message_delta', delta: { stop_reason: 'end_turn' } }, { type: 'message_stop' }],
+  gemini: [{ candidates: [{ content: { parts: [{ text: 'secret', thought: true }] } }] }, { candidates: [{ content: { parts: [{ text: 'مرحبًا ' }] } }] }, { candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'بك' }] } }] }]
+}
+const hello = { from: 'ai', text: 'مرحبًا بك', cut: false }
 
 describe('askAi', () => {
   it.each(providerIds.filter(id => id !== 'gemini'))('%s gets the key in a header only, and the parts separately', async (id) => {
-    const fake = reply(good[id])
-    expect(await askAi(id, key, providers[id].models[0].id, prompt, quiet())).toEqual({ from: 'ai', text: 'Hello', cut: false })
+    const fake = stream(...good[id])
+    expect(await askAi(id, key, providers[id].models[0].id, prompt, quiet())).toEqual(hello)
     const [url, init] = fake.mock.calls[0]!
     expect(url).toBe(providers[id].url(''))
     expect(url).toMatch(/^https:/)
@@ -45,12 +59,12 @@ describe('askAi', () => {
     expect(String(error)).not.toContain(key)
   })
 
-  it.each(['null', '{}', '{"choices":[]}', '{"choices":[{"message":{"content":null}}]}'])('treats %s as no answer', async (body) => {
-    reply(body)
+  it.each(['null', '{}', '{"choices":[]}', '{"choices":[{"delta":{"content":null}}]}'])('treats %s as no answer', async (event) => {
+    stream(JSON.parse(event))
     await expect(askAi('openrouter', key, 'm', prompt, quiet())).rejects.toMatchObject({ code: 'empty' })
   })
 
-  it('reports a page that is not JSON and a lost connection', async () => {
+  it('reports a page that is not a stream and a lost connection', async () => {
     reply('<html>')
     await expect(askAi('openrouter', key, 'm', prompt, quiet())).rejects.toMatchObject({ code: 'failed' })
     vi.stubGlobal('fetch', async () => {
@@ -60,11 +74,11 @@ describe('askAi', () => {
   })
 
   it('writes to Google in its own format, with the key in a header only', async () => {
-    const fake = reply(good.gemini)
+    const fake = stream(...good.gemini)
     const turns: Turn[] = [question, { from: 'ai', text: 'Because.' }, { from: 'visitor', text: 'And?' }]
-    expect(await askAi('gemini', key, 'gemini-3.8-flash', { ...prompt, turns }, quiet())).toEqual({ from: 'ai', text: 'Hello', cut: false })
+    expect(await askAi('gemini', key, 'gemini-3.8-flash', { ...prompt, turns }, quiet())).toEqual(hello)
     const [url, init] = fake.mock.calls[0]!
-    expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent')
+    expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse')
     expect(init.headers).toMatchObject({ 'x-goog-api-key': key })
     expect(init.body).not.toContain(key)
     expect(JSON.parse(String(init.body))).toMatchObject({
@@ -78,18 +92,34 @@ describe('askAi', () => {
     await expect(askAi('gemini', key, 'm', prompt, quiet())).rejects.toMatchObject({ code: 'key' })
     reply({ error: { code: 400, status: 'FAILED_PRECONDITION' } }, 400)
     await expect(askAi('gemini', key, 'm', prompt, quiet())).rejects.toMatchObject({ code: 'failed' })
-    reply({ promptFeedback: { blockReason: 'SAFETY' } })
+    stream({ promptFeedback: { blockReason: 'SAFETY' } })
     await expect(askAi('gemini', key, 'm', prompt, quiet())).rejects.toMatchObject({ code: 'empty' })
   })
 
-  it('marks a reply that stopped at the limit', async () => {
-    reply({ choices: [{ message: { content: 'Half' }, finish_reason: 'length' }] })
-    expect((await askAi('openrouter', key, 'm', prompt, quiet())).cut).toBe(true)
+  it.each<[ProviderId, unknown[]]>([
+    ['openrouter', [{ choices: [{ delta: { content: 'Half' }, finish_reason: 'length' }] }]],
+    ['openai', [{ type: 'response.output_text.delta', delta: 'Half' }, { type: 'response.incomplete' }]],
+    ['anthropic', [{ type: 'content_block_delta', delta: { type: 'text_delta', text: 'Half' } }, { type: 'message_delta', delta: { stop_reason: 'max_tokens' } }]],
+    ['gemini', [{ candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: 'Half' }] } }] }]],
+    ['openai', [{ type: 'response.output_text.delta', delta: 'Half' }]]
+  ])('%s: marks a reply that stopped early', async (id, events) => {
+    stream(...events)
+    expect(await askAi(id, key, 'm', prompt, quiet())).toEqual({ from: 'ai', text: 'Half', cut: true })
+  })
+
+  it.each<[ProviderId, unknown, string]>([
+    ['openrouter', { error: { code: 429, message: key }, choices: [{ delta: { content: '' }, finish_reason: 'error' }] }, 'limit'],
+    ['openai', { type: 'response.failed', response: { error: { code: 'rate_limit_exceeded' } } }, 'limit'],
+    ['openai', { type: 'error', code: 'server_error' }, 'failed'],
+    ['anthropic', { type: 'error', error: { type: 'overloaded_error' } }, 'failed']
+  ])('%s: reports an error that comes after status 200', async (id, event, code) => {
+    stream(event)
+    await expect(askAi(id, key, 'm', prompt, quiet())).rejects.toMatchObject({ code })
   })
 
   it('sends recent turns only, starting with the visitor', async () => {
     const turns = Array.from({ length: 13 }, (_, index): Turn => ({ from: index % 2 ? 'ai' : 'visitor', text: String(index) }))
-    const fake = reply(good.anthropic)
+    const fake = stream(...good.anthropic)
     await askAi('anthropic', key, 'm', { ...prompt, turns }, quiet())
     const { messages } = JSON.parse(String(fake.mock.calls[0]![1].body)) as { messages: { content: string }[] }
     expect(messages.map(message => message.content)).toEqual(['DATA', '4', '5', '6', '7', '8', '9', '10', '11', '12'])

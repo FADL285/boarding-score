@@ -2,7 +2,8 @@ import { AiFailed, askAi, exchangeCode, keyProblem, providerIds, providers, rand
 import type { AiProblem, ProviderId, Turn } from '~~/lib/ai'
 
 type Connection = { provider: ProviderId, key: string, model: string, remember: boolean }
-type Chat = { turns: Turn[], busy: boolean, problem: AiProblem | null }
+/** `draft` is the part of the reply that has arrived. */
+type Chat = { turns: Turn[], draft: string, busy: boolean, problem: AiProblem | null }
 type SignIn = { verifier: string, state: string, locale: 'en' | 'ar', remember: boolean, at: number }
 
 const prefix = 'boarding-score:'
@@ -14,7 +15,9 @@ const signInLife = 10 * 60_000
 
 // Module state on purpose: useState would write a key into the page's own data. Nothing here changes during the build.
 const connection = shallowRef<Connection | null>(null)
-const chats = reactive<Record<string, Chat>>({})
+const emptyChat = (): Chat => ({ turns: [], draft: '', busy: false, problem: null })
+/** One chat for the whole visit. Each question takes the page that is open at that moment. */
+const chat = ref(emptyChat())
 const agreed = reactive(new Set<ProviderId>())
 const signIn = ref<'done' | 'refused' | 'failed' | null>(null)
 let work = new AbortController()
@@ -42,7 +45,7 @@ function forget(): void {
   connection.value = null
   signIn.value = null
   agreed.clear()
-  for (const id of Object.keys(chats)) Reflect.deleteProperty(chats, id)
+  chat.value = emptyChat()
   sessionStorage.removeItem(signInItem)
   seenDeletion = localStorage.getItem(deletedItem)
 }
@@ -120,27 +123,38 @@ export function useAi() {
     return locale
   }
 
-  /** True once a reply is in. A failed question is taken back, so it can be sent again. */
-  async function ask(id: string, prompt: { instructions: string, data: string }, question: string): Promise<boolean> {
+  /** True once a reply is in. A question that got no words back is taken back, so it can be sent again. */
+  async function ask(prompt: { instructions: string, data: string }, links: string[], question: string): Promise<boolean> {
     const current = connection.value
-    if (!current || chats[id]?.busy) return false
+    // Kept, because a deletion puts a new chat in its place.
+    const mine = chat.value
+    if (!current || mine.busy) return false
     const { signal } = work
-    chats[id] ??= { turns: [], busy: false, problem: null }
-    const chat = chats[id]
-    chat.turns.push({ from: 'visitor', text: question })
-    Object.assign(chat, { busy: true, problem: null })
+    mine.turns.push({ from: 'visitor', text: question })
+    Object.assign(mine, { draft: '', busy: true, problem: null })
     try {
-      const reply = await askAi(current.provider, current.key, current.model, { ...prompt, turns: chat.turns }, signal)
+      const reply = await askAi(current.provider, current.key, current.model, { ...prompt, turns: mine.turns }, signal, (text) => {
+        if (!signal.aborted) mine.draft = text
+      })
       signal.throwIfAborted()
-      chat.turns.push(reply)
+      mine.turns.push({ ...reply, links })
       return true
     } catch (error) {
-      chat.turns.pop()
-      if (!signal.aborted) chat.problem = error instanceof AiFailed ? error.code : 'failed'
+      if (signal.aborted && mine.draft.trim()) {
+        mine.turns.push({ from: 'ai', text: mine.draft.trim(), cut: true, links })
+        return true
+      }
+      mine.turns.pop()
+      if (!signal.aborted) mine.problem = error instanceof AiFailed ? error.code : 'failed'
       return false
     } finally {
-      chat.busy = false
+      Object.assign(mine, { draft: '', busy: false })
     }
+  }
+
+  function newChat(): void {
+    stop()
+    chat.value = emptyChat()
   }
 
   /** Takes the code out of the address at once. */
@@ -170,5 +184,5 @@ export function useAi() {
     })
   }
 
-  return { enabled, connection: readonly(connection), chats, agreed, signIn: readonly(signIn), connect, disconnect, deleteEverything, startSignIn, takeCode, finishSignIn, ask, stop, watchTabs }
+  return { enabled, connection: readonly(connection), chat, agreed, signIn: readonly(signIn), connect, disconnect, deleteEverything, startSignIn, takeCode, finishSignIn, ask, stop, newChat, watchTabs }
 }

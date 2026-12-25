@@ -6,6 +6,7 @@ import type { ProviderId } from '~~/lib/ai'
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const { enabled, connection, signIn, connect, disconnect, deleteEverything, startSignIn } = useAi()
+const { open: chatOpen } = useChatPage()
 const ready = useMounted()
 
 const picked = ref<ProviderId>(enabled[0] ?? 'openrouter')
@@ -94,7 +95,23 @@ usePageMeta(() => t('connect.title'), () => t('connect.lead'))
         >
           {{ $t('connect.free') }}
         </p>
-        <p class="mt-5">
+        <div class="mt-5 flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="chip font-semibold"
+            @click="chatOpen = true"
+          >
+            {{ $t('askAi.open') }}
+          </button>
+          <button
+            type="button"
+            class="chip"
+            @click="disconnect"
+          >
+            {{ $t('connect.disconnect') }}
+          </button>
+        </div>
+        <p class="mt-5 text-muted">
           {{ $t('connect.open') }}
         </p>
         <p class="flex flex-wrap gap-x-5">
@@ -105,13 +122,6 @@ usePageMeta(() => t('connect.title'), () => t('connect.lead'))
             class="inline-flex min-h-11 items-center underline underline-offset-4"
           >{{ $t(`routes.${country}.name`) }}</NuxtLink>
         </p>
-        <button
-          type="button"
-          class="chip mt-4 font-semibold"
-          @click="disconnect"
-        >
-          {{ $t('connect.disconnect') }}
-        </button>
       </section>
       <template v-else>
         <ChoiceField

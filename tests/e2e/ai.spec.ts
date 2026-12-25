@@ -1,11 +1,13 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { BrowserContext, Page, Route } from '@playwright/test'
+import draws from '../../data/draws.json' with { type: 'json' }
 
 // No real company is called. Every address outside the site is answered here or fails the test.
 const key = `sk-or-v1-${'t'.repeat(40)}`
 const cors = { 'access-control-allow-origin': '*' }
 const chat = 'https://openrouter.ai/api/v1/chat/completions'
-const answer = (text: string) => (route: Route) => route.fulfill({ headers: cors, json: { choices: [{ message: { content: text }, finish_reason: 'stop' }] } })
+const answer = (text: string) => (route: Route) => route.fulfill({ headers: { ...cors, 'content-type': 'text/event-stream' }, body: `data: ${JSON.stringify({ choices: [{ delta: { content: text }, finish_reason: 'stop' }] })}\n\ndata: [DONE]\n\n` })
 
 let seen: string[] = []
 let unexpected: string[] = []
@@ -35,7 +37,12 @@ async function connect(page: Page, remember = false): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Connected to OpenRouter' })).toBeVisible()
 }
 /** Moves inside the page, so a key in memory survives. */
-const openCanada = (page: Page) => page.getByRole('main').getByRole('link', { name: 'Canada' }).click()
+async function openCanada(page: Page, first = async () => {}): Promise<void> {
+  await page.getByRole('main').getByRole('link', { name: 'Canada' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Express Entry')
+  await first()
+  await page.getByRole('button', { name: 'Ask about this page' }).click()
+}
 async function askFirst(page: Page, text = 'What next?'): Promise<void> {
   await page.getByLabel('Your question').fill(text)
   await page.getByRole('button', { name: 'Send', exact: true }).click()
@@ -97,7 +104,7 @@ test('a Google key comes with Google\'s conditions, and the question goes to Goo
   let sent = ''
   await context.route('https://generativelanguage.googleapis.com/**', (route) => {
     sent = route.request().url()
-    return route.fulfill({ headers: cors, json: { candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'Try a language test.' }] } }] } })
+    return route.fulfill({ headers: { ...cors, 'content-type': 'text/event-stream' }, body: `data: ${JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'Try a language test.' }] } }] })}\n\n` })
   })
   await page.goto('/connect')
   await page.getByText('Google Gemini', { exact: true }).click()
@@ -112,7 +119,7 @@ test('a Google key comes with Google\'s conditions, and the question goes to Goo
   expect(sent).toBe('')
   await page.getByRole('button', { name: 'Agree and send' }).click()
   await expect(page.locator('[data-ask]')).toContainText('Try a language test.')
-  expect(sent).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent')
+  expect(sent).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse')
 })
 
 test('a refused key keeps the question and shows none of the company\'s text', async ({ page, context }) => {
@@ -224,8 +231,7 @@ test('deleting in another tab cancels a reply and clears the key, the chat and t
     await answer('Late reply')(route).catch(() => {})
   })
   await connect(page, true)
-  await openCanada(page)
-  await page.getByRole('button', { name: 'Get a provincial nomination' }).click()
+  await openCanada(page, () => page.getByRole('button', { name: 'Get a provincial nomination' }).click())
   await Promise.all([page.waitForRequest(chat), askFirst(page)])
   const settled = settle(page, chat)
   await eraseIn(context)
@@ -251,6 +257,53 @@ test('a page the browser brings back after a deletion starts again', async ({ pa
   ])
   await expect(page.getByLabel('OpenRouter key')).toBeVisible()
 })
+
+test('the chat stays open between pages and always sends the open one', async ({ page, context }) => {
+  const bodies: string[] = []
+  await context.route(chat, (route) => {
+    bodies.push(route.request().postData() ?? '')
+    return answer(`Reply ${bodies.length}`)(route)
+  })
+  await connect(page)
+  await openCanada(page)
+  await page.getByRole('button', { name: 'How does my score compare with recent rounds?' }).click()
+  await page.getByRole('button', { name: 'Agree and send' }).click()
+  const ask = page.locator('[data-ask]')
+  await expect(ask).toContainText('Reply 1')
+  // The newest round on the page, and its cut-off.
+  expect(bodies[0]).toContain('recentRounds')
+  expect(bodies[0]).toContain(String(draws.rounds[0]!.cutoff))
+
+  // On a phone the chat covers the page, so the visitor closes it first.
+  await page.getByRole('button', { name: 'Close the chat' }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'US lottery' }).click()
+  await expect(page).toHaveURL('/dv')
+  await page.getByRole('button', { name: 'Ask about this page' }).click()
+  await expect(ask).toContainText('Knows the text of this page')
+  await expect(ask).toContainText('Reply 1')
+  await page.getByLabel('Your question').fill('Can I enter now?')
+  await page.keyboard.press('Enter')
+  await expect(ask).toContainText('Reply 2')
+  expect(bodies[1]).toContain('Who can enter')
+  expect(bodies[1]).not.toContain('recentRounds')
+  await page.getByRole('button', { name: 'New chat' }).click()
+  await expect(ask).not.toContainText('Reply 1')
+})
+
+for (const path of ['/canada', '/ar/dv']) {
+  test(`${path}: the chat opens without a key, passes axe and closes with Escape`, async ({ page }) => {
+    await page.goto(path)
+    const button = page.locator('[data-ask] > button')
+    await button.click()
+    const panel = page.locator('[data-ask] dialog')
+    await expect(panel.getByRole('link')).toBeVisible()
+    await expect(panel).toHaveCSS('opacity', '1')
+    expect((await new AxeBuilder({ page }).include('[data-ask]').analyze()).violations).toEqual([])
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+    await expect(button).toBeFocused()
+  })
+}
 
 test('the visitor can stop a reply', async ({ page, context }) => {
   await context.route(chat, () => {})

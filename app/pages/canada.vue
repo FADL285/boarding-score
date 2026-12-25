@@ -128,7 +128,7 @@ const reportUrl = `https://github.com/FADL285/boarding-score/issues/new?title=${
       country="canada"
       :results="[{ assessment }]"
       :answers="answers"
-      :rules="canadaRules"
+      :rules="{ ...canadaRules, recentRounds: draws }"
       :today="today"
       :conditions="$t(`canada.overall.${assessment.outcome}`)"
       :checks="[]"

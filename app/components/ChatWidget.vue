@@ -1,0 +1,395 @@
+<script setup lang="ts">
+import { useEventListener, useIntervalFn, useMounted, useScroll } from '@vueuse/core'
+import { freeModel, maxQuestion, providers } from '~~/lib/ai'
+
+const { t } = useI18n()
+const route = useRoute()
+const localePath = useLocalePath()
+const id = useId()
+const ready = useMounted()
+const { connection, chat, agreed, ask, stop, newChat } = useAi()
+const { open, calculator, read } = useChatPage()
+
+const company = computed(() => connection.value && providers[connection.value.provider])
+const free = computed(() => connection.value?.model === freeModel)
+const model = computed(() => free.value ? t('connect.freeName') : company.value?.models.find(item => item.id === connection.value?.model)?.name)
+const suggestions = computed(() => calculator.value
+  ? ['raise', 'missing', ...(String(route.name).startsWith('canada') ? ['rounds'] : [])]
+  : ['summary', 'unknown'])
+
+const panel = useTemplateRef('panel')
+const agreeButton = useTemplateRef('agree')
+const field = useTemplateRef('field')
+const log = useTemplateRef('log')
+const { arrivedState } = useScroll(log, { offset: { bottom: 40 } })
+
+const question = ref('')
+/** What would be sent, while the visitor decides. */
+const consent = ref<string | null>(null)
+const answered = ref(false)
+
+// A phone gives the chat the whole screen, so the page behind it has to stay still.
+watch(open, (now) => {
+  if (!now) return panel.value?.close()
+  if (panel.value?.open) return
+  if (matchMedia('(min-width: 40rem)').matches) panel.value?.show()
+  else panel.value?.showModal()
+  scrollDown()
+})
+/** A link inside the chat leads to a page that a phone would otherwise keep covered. */
+watch(() => route.path, () => {
+  consent.value = null
+  if (panel.value?.matches(':modal')) open.value = false
+})
+useEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && panel.value?.contains(document.activeElement)) open.value = false
+})
+
+function scrollDown(): void {
+  void nextTick(() => log.value?.scrollTo({ top: log.value.scrollHeight }))
+}
+// Follows the reply only while the visitor is at its end.
+watch(() => chat.value.draft, () => {
+  if (arrivedState.bottom) scrollDown()
+})
+watch([() => chat.value.turns.length, consent, () => chat.value.problem], scrollDown)
+
+const seconds = ref(0)
+const { pause, resume } = useIntervalFn(() => seconds.value++, 1000, { immediate: false })
+watch(() => chat.value.busy, (busy) => {
+  seconds.value = 0
+  if (busy) resume()
+  else pause()
+})
+
+async function send(text = question.value.trim()): Promise<void> {
+  if (!text || !connection.value || chat.value.busy) return
+  const { links, ...prompt } = read()
+  if (!agreed.has(connection.value.provider)) {
+    question.value = text
+    consent.value = prompt.data
+    await nextTick()
+    agreeButton.value?.focus()
+    return
+  }
+  answered.value = false
+  question.value = ''
+  field.value?.focus()
+  answered.value = await ask(prompt, links, text)
+  if (!answered.value && connection.value) question.value ||= text
+}
+function agree(): void {
+  if (connection.value) agreed.add(connection.value.provider)
+  consent.value = null
+  // The field is open again only after this update.
+  void nextTick(() => send())
+}
+function refuse(): void {
+  consent.value = null
+  void nextTick(() => field.value?.focus())
+}
+/** Enter sends, Shift and Enter start a new line. An Enter that picks a word on a keyboard with suggestions does neither. */
+function enter(event: KeyboardEvent): void {
+  if (event.shiftKey || event.isComposing) return
+  event.preventDefault()
+  void send()
+}
+function restart(): void {
+  newChat()
+  answered.value = false
+  field.value?.focus()
+}
+// The consent names one company, so it closes when the company changes or everything is deleted.
+watch(connection, (now) => {
+  consent.value = null
+  if (!now) question.value = ''
+})
+</script>
+
+<template>
+  <div
+    v-if="ready"
+    data-ask
+  >
+    <button
+      type="button"
+      class="chat-button"
+      aria-haspopup="dialog"
+      :aria-label="$t('askAi.title')"
+      :aria-expanded="open"
+      @click="open = true"
+    >
+      <UIcon
+        name="i-lucide-message-circle"
+        class="size-5 shrink-0"
+      />
+      <span class="sm:hidden">{{ $t('askAi.short') }}</span>
+      <span class="max-sm:hidden">{{ $t('askAi.title') }}</span>
+    </button>
+    <dialog
+      ref="panel"
+      class="chat-panel"
+      :aria-labelledby="`${id}-title`"
+      @close="open = false"
+    >
+      <div class="flex items-start gap-1 border-b border-default py-3 ps-5 pe-2">
+        <div class="me-auto pt-1.5">
+          <h2
+            :id="`${id}-title`"
+            class="font-semibold"
+          >
+            {{ $t('askAi.title') }}
+          </h2>
+          <p class="text-sm text-muted">
+            {{ $t(calculator ? 'askAi.with.result' : 'askAi.with.page') }}
+          </p>
+        </div>
+        <button
+          v-if="chat.turns.length"
+          type="button"
+          class="chat-icon"
+          :aria-label="$t('askAi.new')"
+          :title="$t('askAi.new')"
+          @click="restart"
+        >
+          <UIcon
+            name="i-lucide-square-pen"
+            class="size-5"
+          />
+        </button>
+        <button
+          type="button"
+          class="chat-icon"
+          :aria-label="$t('askAi.close')"
+          @click="open = false"
+        >
+          <UIcon
+            name="i-lucide-x"
+            class="size-5"
+          />
+        </button>
+      </div>
+
+      <div
+        ref="log"
+        class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4"
+        tabindex="0"
+        role="region"
+        :aria-label="$t('askAi.log')"
+      >
+        <template v-if="!company">
+          <p>{{ $t('askAi.text') }}</p>
+          <NuxtLink
+            :to="localePath('/connect')"
+            class="chip mt-4 font-semibold"
+          >{{ $t('askAi.link') }}</NuxtLink>
+        </template>
+        <ul
+          v-else-if="!chat.turns.length && !consent"
+          class="space-y-2"
+        >
+          <li
+            v-for="item in suggestions"
+            :key="item"
+          >
+            <button
+              type="button"
+              class="chip text-start"
+              @click="send($t(`askAi.suggest.${item}`))"
+            >
+              {{ $t(`askAi.suggest.${item}`) }}
+            </button>
+          </li>
+        </ul>
+        <ol
+          v-if="chat.turns.length"
+          class="space-y-5"
+        >
+          <li
+            v-for="(turn, index) in chat.turns"
+            :key="index"
+          >
+            <h3
+              class="text-sm text-muted"
+              :class="{ 'sr-only': turn.from === 'visitor' }"
+            >
+              {{ $t(turn.from === 'ai' ? 'askAi.reply' : 'askAi.you') }}
+            </h3>
+            <AiReply
+              v-if="turn.from === 'ai'"
+              class="mt-1"
+              :text="turn.text"
+              :links="turn.links ?? []"
+            />
+            <p
+              v-else
+              dir="auto"
+              class="chat-question"
+            >
+              {{ turn.text }}
+            </p>
+            <p
+              v-if="turn.cut"
+              class="mt-2 text-sm text-muted"
+            >
+              {{ $t('askAi.cut') }}
+            </p>
+          </li>
+          <li v-if="chat.busy">
+            <h3 class="text-sm text-muted">
+              {{ $t(chat.draft ? 'askAi.writing' : 'askAi.waiting') }}
+              <span
+                class="tabular-nums"
+                aria-hidden="true"
+              >{{ $t('askAi.seconds', { count: seconds }) }}</span>
+            </h3>
+            <AiReply
+              v-if="chat.draft"
+              class="mt-1"
+              :text="chat.draft"
+              :links="[]"
+            />
+            <p
+              v-else-if="free && seconds >= 15"
+              class="mt-1"
+            >
+              {{ $t('askAi.patient') }}
+            </p>
+          </li>
+        </ol>
+        <div
+          v-if="consent && company"
+          role="group"
+          :aria-labelledby="`${id}-consent`"
+          :class="{ 'mt-5': chat.turns.length }"
+        >
+          <h3
+            :id="`${id}-consent`"
+            class="font-semibold"
+          >
+            {{ $t('askAi.consent.title', { company: company.name }) }}
+          </h3>
+          <p class="mt-1">
+            {{ $t('askAi.consent.text', { company: company.name }) }}
+            <template v-if="connection?.provider === 'openrouter'">
+              {{ $t('askAi.consent.passes') }}
+            </template>
+            <template v-if="connection?.provider === 'gemini'">
+              {{ $t('connect.gemini') }}
+            </template>
+          </p>
+          <p
+            v-if="free"
+            class="mt-2"
+          >
+            {{ $t('connect.free') }}
+          </p>
+          <details class="mt-1">
+            <summary class="min-h-11 cursor-pointer py-2">
+              {{ $t('askAi.consent.see') }}
+            </summary>
+            <p
+              dir="auto"
+              class="text-sm wrap-anywhere whitespace-pre-line text-muted"
+            >
+              {{ consent }}
+            </p>
+          </details>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button
+              ref="agree"
+              type="button"
+              class="chat-agree"
+              @click="agree"
+            >
+              {{ $t('askAi.consent.agree') }}
+            </button>
+            <button
+              type="button"
+              class="chip"
+              @click="refuse"
+            >
+              {{ $t('askAi.consent.cancel') }}
+            </button>
+          </div>
+        </div>
+        <p
+          v-if="chat.problem"
+          role="alert"
+          class="font-semibold"
+          :class="{ 'mt-5': chat.turns.length }"
+        >
+          {{ $t(`askAi.problem.${chat.problem}`) }}
+        </p>
+      </div>
+
+      <form
+        v-if="company"
+        class="border-t-2 border-dashed border-default px-4 pt-3 pb-3"
+        @submit.prevent="send()"
+      >
+        <label
+          :for="`${id}-question`"
+          class="sr-only"
+        >{{ $t('askAi.question') }}</label>
+        <div class="flex items-end gap-2">
+          <textarea
+            :id="`${id}-question`"
+            ref="field"
+            v-model="question"
+            autofocus
+            rows="1"
+            dir="auto"
+            enterkeyhint="send"
+            :placeholder="$t('askAi.hint')"
+            :maxlength="maxQuestion"
+            :disabled="consent !== null"
+            class="field block max-h-36 w-full field-sizing-content resize-none py-2.5"
+            @keydown.enter="enter"
+          />
+          <button
+            v-if="chat.busy"
+            type="button"
+            class="chat-send"
+            :aria-label="$t('askAi.stop')"
+            :title="$t('askAi.stop')"
+            @click="stop"
+          >
+            <UIcon
+              name="i-lucide-square"
+              class="size-5"
+            />
+          </button>
+          <button
+            v-else
+            type="submit"
+            class="chat-send"
+            :aria-label="$t('askAi.send')"
+            :disabled="!question.trim() || consent !== null"
+          >
+            <UIcon
+              name="i-lucide-arrow-up"
+              class="size-5"
+            />
+          </button>
+        </div>
+        <p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+          <span>{{ $t('askAi.using', { model, company: company.name }) }}</span>
+          <NuxtLink
+            :to="localePath('/connect')"
+            class="inline-flex min-h-11 items-center underline underline-offset-4"
+          >{{ $t('askAi.change') }}</NuxtLink>
+        </p>
+        <p class="text-sm leading-snug text-muted">
+          {{ $t('askAi.trust') }}
+        </p>
+      </form>
+      <p
+        role="status"
+        class="sr-only"
+      >
+        {{ chat.busy ? $t('askAi.waiting') : answered ? $t('askAi.ready') : '' }}
+      </p>
+    </dialog>
+  </div>
+</template>

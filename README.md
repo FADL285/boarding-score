@@ -12,7 +12,7 @@ Immigration points calculators for Australia, Canada, Austria and Germany, in En
 - The current status of the [US Diversity Visa lottery](https://boarding-score.fadl.info/dv) and who can enter.
 - [Guides](https://boarding-score.fadl.info/guides) to the documents, the steps and common scams.
 
-On a build that turns it on, you can also connect your own OpenRouter, OpenAI or Anthropic account and ask about your result; the key stays in your browser. The public site has this switched off for now. The [spec](docs/spec.md) describes the first version.
+You can also connect your own OpenRouter account and ask about your result or the open page in a chat window; the key stays in your browser. OpenAI, Anthropic and Google Gemini are built too, and stay off on the public site until each is tested with a real key. The [spec](docs/spec.md) describes the first version.
 
 > Boarding Score is not a government site and does not give licensed immigration advice. Nobody can sell you a guaranteed visa.
 

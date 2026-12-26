@@ -1,4 +1,4 @@
-import type { Bounds, Check, Factor, Message, Outcome, Threshold } from './types'
+import type { Bounds, Check, Factor, Message, Outcome, Suggestion, Threshold } from './types'
 
 export class DatesRefused extends Error {
   constructor(readonly code: 'invalid' | 'order' | 'no_rules') {
@@ -12,6 +12,12 @@ export function isDate(value: unknown): value is string {
   if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(value)) return false
   const time = Date.parse(value)
   return !Number.isNaN(time) && new Date(time).toISOString().startsWith(value)
+}
+
+/** For the countries where one date decides everything. */
+export function checkBirthDate(birthDate: string | null, assessed: string): void {
+  if (!isDate(assessed) || (birthDate !== null && !isDate(birthDate))) throw new DatesRefused('invalid')
+  if (birthDate && birthDate > assessed) throw new DatesRefused('order')
 }
 
 export function addDays(date: string, days: number): string {
@@ -122,4 +128,16 @@ export function when(condition: boolean): Outcome {
 
 export function check(id: string, outcome: Outcome, sources: string[], params?: Message['params']): Check {
   return { id, outcome, sources, reason: { id: `${id}.${outcome}`, params } }
+}
+
+/** Scores each change on its own, and keeps those that add points, the best first. */
+export function helpful<Answers>(
+  options: Omit<Suggestion<Answers>, 'delta'>[],
+  score: Pick<Bounds, 'guaranteed'>,
+  scoreWith: (patch: Partial<Answers>) => Pick<Bounds, 'guaranteed'>
+): Suggestion<Answers>[] {
+  return options
+    .map(option => ({ ...option, delta: scoreWith(option.answers).guaranteed - score.guaranteed }))
+    .filter(({ delta }) => delta > 0)
+    .sort((a, b) => b.delta - a.delta)
 }

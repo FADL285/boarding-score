@@ -10,6 +10,14 @@ export type FeeTotal = {
   complete: boolean
 }
 
+const countries = { au: 'australia', ca: 'canada', at: 'austria', de: 'germany' } as const
+export type FeeCountry = typeof countries[keyof typeof countries]
+
+/** For the ids in `fees.json`, such as `au-189`. The calculators name their routes in another way. */
+export function countryOf(route: string): FeeCountry {
+  return countries[route.slice(0, 2) as keyof typeof countries]
+}
+
 export const familySample: Family = { partner: false, children: 0 }
 export const mostChildren = 8
 

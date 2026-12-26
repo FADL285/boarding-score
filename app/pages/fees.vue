@@ -4,8 +4,8 @@ import data from '~~/data/fees.json'
 import nominations from '~~/data/nominations.json'
 import allSources from '~~/data/sources.json'
 import { canadaFunds, canadaRules, canadaSample } from '~~/lib/canada'
-import { familySample, mostChildren, readFamily, totalFees } from '~~/lib/fees'
-import { germanyRules } from '~~/lib/germany'
+import { countryOf, familySample, mostChildren, readFamily, totalFees } from '~~/lib/fees'
+import { germanyLivingCosts, germanyRules } from '~~/lib/germany'
 import type { RouteFees } from '~~/lib/schemas'
 
 const { t } = useI18n()
@@ -20,7 +20,6 @@ usePageMeta(() => t('fees.title'), () => t('fees.lead'))
 
 const options = all.map(({ id }) => id)
 const names = computed(() => options.map(value => ({ value, label: `${t(`country.${countryOf(value)}`)}${value.startsWith('au-') ? ` ${value.slice(3)}` : ''}` })))
-const countryOf = (id: string) => ({ au: 'australia', ca: 'canada', at: 'austria', de: 'germany' } as const)[id.slice(0, 2) as 'au' | 'ca' | 'at' | 'de']
 
 const route = computed(() => all.find(item => item.id === chosen.value)!)
 const country = computed(() => countryOf(chosen.value))
@@ -32,10 +31,7 @@ const partner = computed({ get: () => family.value.partner, set: value => change
 const children = computed({ get: () => family.value.children, set: value => change({ children: value }) })
 
 const canada = computed(() => canadaFunds({ ...canadaSample, familySize: 1 + Number(family.value.partner) + family.value.children }))
-const germany = computed(() => {
-  const year = Number(today.value.slice(0, 4))
-  return { year, amount: germanyRules.livingCosts.monthly.find(row => row.year === year)?.amount ?? null }
-})
+const germany = computed(() => germanyLivingCosts(today.value))
 </script>
 
 <template>

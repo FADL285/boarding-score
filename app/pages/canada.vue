@@ -53,8 +53,6 @@ const roundNotes = computed(() => [`\n## ${t('canada.draws.title')}`, t('canada.
     ? t('canada.draws.old')
     : t(`canada.draws.${gap < 0 ? 'below' : 'reached'}`, { score: score.value.guaranteed, gap: Math.abs(gap) })}`
 })])
-
-const reportUrl = `https://github.com/FADL285/boarding-score/issues/new?title=${encodeURIComponent(`Wrong number: Canada, ${canadaRules.crs.id}`)}&body=${encodeURIComponent(`Rule and source: ${canadaRules.crs.id} (${canadaRules.crs.sources.join(', ')})\n\nWhich number is wrong, and what does the official page say?\n`)}`
 </script>
 
 <template>
@@ -215,7 +213,7 @@ const reportUrl = `https://github.com/FADL285/boarding-score/issues/new?title=${
           <SourceNote :value="canadaRules.crs" />
         </p>
         <ExternalLink
-          :href="reportUrl"
+          :href="reportUrl('Canada', [canadaRules.crs])"
           class="mt-2 inline-flex min-h-11 items-center underline underline-offset-4"
         >
           {{ $t('calc.points.report') }}

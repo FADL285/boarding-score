@@ -1,7 +1,8 @@
 import data from '../data/australia.json'
-import { DatesRefused, addDays, addUp, ageOn, all, allOf, best, birthday, compare, isDate, reaches, readAnswers } from './core'
+import { DatesRefused, addDays, addUp, ageOn, all, allOf, asked, best, birthday, check, compare, factor as sourced, helpful, isDate, known, reaches, readAnswers, when } from './core'
+import type { Known } from './core'
 import type { AustraliaRules, AustraliaVersion } from './schemas'
-import type { AgeChange, Assessment, Check, DateInput, Factor, Message, Outcome, PointsScore, Suggestion } from './types'
+import type { AgeChange, Assessment, Check, DateInput, Factor, Message, PointsScore, Suggestion } from './types'
 
 export const australiaRules = data as AustraliaRules
 
@@ -12,11 +13,10 @@ export const australiaOptions = {
   skillLevel: ['1', '2', 'other', 'mixed'],
   partner: ['none', 'applying', 'not_applying'],
   partnerEducation: ['none', 'bachelor', 'doctorate'],
-  known: ['yes', 'no', 'unknown']
+  known
 } as const
 
 type Options = typeof australiaOptions
-type Known = Options['known'][number]
 export type AustraliaVisa = Options['visa'][number]
 
 export type AustraliaAnswers = {
@@ -86,7 +86,7 @@ export const australiaSample: AustraliaAnswers = {
   nomination: 'unknown'
 }
 
-const { known, english } = australiaOptions
+const { english } = australiaOptions
 export const australiaAnswerRules = {
   options: { ...australiaOptions, partnerEnglish: english, occupation: known, skillsAssessment: known, nomination: known },
   ranges: { age: [18, 50], overseasMonths: [0, 120], australianMonths: [0, 120], level1Months: [0, 120], level2Months: [0, 120] }
@@ -116,8 +116,7 @@ function workMonths(answers: AustraliaAnswers): { level1: number, level2: number
 
 function scoreFor(version: AustraliaVersion, answers: AustraliaAnswers, age: number, trial: AustraliaTrial): PointsScore {
   const { sources } = version
-  const factor = (id: string, points: number, extra: Partial<Factor> = {}): Factor =>
-    ({ id, compareKey: id, combine: 'sum', raw: points, points, possible: points, cap: null, unresolved: [], children: [], sources, ...extra })
+  const factor = (id: string, points: number, extra?: Partial<Factor>): Factor => sourced(id, sources, points, extra)
   const byMonths = (rows: { months: number, points: number }[], months: number): number => best(rows.filter(row => months >= row.months))
   const optional = (id: string, rule: { points: number } | null, claimed: boolean): Factor[] => rule ? [factor(id, claimed ? rule.points : 0)] : []
 
@@ -189,20 +188,17 @@ function scoreFor(version: AustraliaVersion, answers: AustraliaAnswers, age: num
 function eligibilityFor(answers: AustraliaAnswers, age: number, score: PointsScore, dates: AustraliaDates, invitation: string, application: string): Check {
   const { maxAge, minEnglish, invitationDays } = australiaRules
   const regulations = maxAge.sources
-  const check = (id: string, outcome: Outcome, sources: string[], params?: Message['params']): Check =>
-    ({ id, outcome, sources, reason: { id: `${id}.${outcome}`, params } })
-  const asked = (id: string, answer: Known): Check => check(id, answer === 'yes' ? 'met' : answer === 'no' ? 'not_met' : 'unknown', regulations)
 
   const checks = [
-    check('age_limit', age <= maxAge.value ? 'met' : 'not_met', regulations, { age: maxAge.value + 1 }),
-    check('english_minimum', rank(answers.english) >= rank(minEnglish.value) ? 'met' : 'not_met', minEnglish.sources),
-    asked('occupation', answers.occupation),
-    asked('skills_assessment', answers.skillsAssessment)
+    check('age_limit', when(age <= maxAge.value), regulations, { age: maxAge.value + 1 }),
+    check('english_minimum', when(rank(answers.english) >= rank(minEnglish.value)), minEnglish.sources),
+    check('occupation', asked(answers.occupation), regulations),
+    check('skills_assessment', asked(answers.skillsAssessment), regulations)
   ]
-  if (answers.visa !== '189') checks.push(asked(`nomination_${answers.visa}`, answers.nomination))
+  if (answers.visa !== '189') checks.push(check(`nomination_${answers.visa}`, asked(answers.nomination), regulations))
   if (dates.invited) {
     const deadline = addDays(invitation, invitationDays.value)
-    checks.push(check('invitation_deadline', dates.application === undefined ? 'unknown' : application <= deadline ? 'met' : 'not_met', invitationDays.sources, { date: deadline, days: invitationDays.value }))
+    checks.push(check('invitation_deadline', dates.application === undefined ? 'unknown' : when(application <= deadline), invitationDays.sources, { date: deadline, days: invitationDays.value }))
     const reached = compare(score, dates.invited.score)
     // The Minister may accept a lower score after a change in relationship, so we cannot decide that case.
     const outcome = reached === 'not_met' && dates.invited.relationshipChanged ? 'unknown' : reached
@@ -256,11 +252,7 @@ function suggestionsFor(version: AustraliaVersion, answers: AustraliaAnswers, ag
   }
   for (const visa of ['190', '491'] as const) if (answers.visa === '189') add(`visa_${visa}`, { visa, nomination: 'unknown' })
 
-  return options.flatMap((option) => {
-    const changed = scoreFor(version, { ...answers, ...option.answers }, age, trial)
-    const delta = changed.guaranteed - score.guaranteed
-    return delta > 0 ? [{ ...option, delta }] : []
-  }).sort((a, b) => b.delta - a.delta)
+  return helpful(options, score, patch => scoreFor(version, { ...answers, ...patch }, age, trial))
 }
 
 export function assessAustralia(answers: AustraliaAnswers, dates: AustraliaDates, trial: AustraliaTrial = {}): Assessment<AustraliaAnswers> & { score: PointsScore } {

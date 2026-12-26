@@ -55,7 +55,6 @@ const raises = computed(() => {
 
 const reasonText = (reason: { id: string, params?: Record<string, string | number> }) =>
   t(`australia.check.${reason.id}`, { ...reason.params, ...(typeof reason.params?.date === 'string' ? { date: day(reason.params.date) } : {}) })
-const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issues/new?title=${encodeURIComponent(`Wrong number: Australia, ${tests.value.map(test => test.version.id).join(', ')}`)}&body=${encodeURIComponent(`Rule and source: ${tests.value.map(test => `${test.version.id} (${test.version.sources.join(', ')})`).join('; ')}\n\nWhich number is wrong, and what does the official page say?\n`)}`)
 </script>
 
 <template>
@@ -318,7 +317,7 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
         </div>
       </dl>
       <ExternalLink
-        :href="reportUrl"
+        :href="reportUrl('Australia', tests.map(test => test.version))"
         class="mt-2 inline-flex min-h-11 items-center underline underline-offset-4"
       >
         {{ $t('calc.points.report') }}

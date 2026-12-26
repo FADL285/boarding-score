@@ -1,5 +1,5 @@
 import data from '../data/canada.json'
-import { DatesRefused, addUp, ageOn, all, any, asked, best, birthday, capped, check, compare, factor, isDate, known, readAnswers, sum, when } from './core'
+import { DatesRefused, addUp, ageOn, all, any, asked, best, birthday, capped, check, checkBirthDate, compare, factor, helpful, known, readAnswers, sum, when } from './core'
 import type { Known } from './core'
 import type { CanadaRules } from './schemas'
 import type { AgeChange, Assessment, Bounds, Check, Factor, Message, PointsScore, Suggestion } from './types'
@@ -295,15 +295,11 @@ function suggestionsFor(answers: CanadaAnswers, age: number, score: Bounds): Sug
   if (!answers.nomination) add('nomination', { nomination: true })
   if (accompanied(answers) && least(answers.spouseLanguage) < 9) add('spouse_language', { spouseLanguage: raise(answers.spouseLanguage, 9) }, { clb: 9 })
 
-  return options.flatMap((option) => {
-    const delta = ranking({ ...answers, ...option.answers }, age).guaranteed - score.guaranteed
-    return delta > 0 ? [{ ...option, delta }] : []
-  }).sort((a, b) => b.delta - a.delta)
+  return helpful(options, score, patch => ranking({ ...answers, ...patch }, age))
 }
 
 export function assessCanada(answers: CanadaAnswers, dates: { assessed: string }): Assessment<CanadaAnswers> & { score: { mode: 'ranking' } & Bounds } {
-  if (!isDate(dates.assessed) || (answers.birthDate !== null && !isDate(answers.birthDate))) throw new DatesRefused('invalid')
-  if (answers.birthDate && answers.birthDate > dates.assessed) throw new DatesRefused('order')
+  checkBirthDate(answers.birthDate, dates.assessed)
   if (dates.assessed < crs.from || (crs.until && dates.assessed > crs.until)) throw new DatesRefused('no_rules')
 
   const age = answers.birthDate ? ageOn(answers.birthDate, dates.assessed) : answers.age

@@ -28,6 +28,19 @@ describe('parseReply', () => {
     }
   })
 
+  it('keeps the number of a step when something stands between the steps', () => {
+    const blocks = parse('1. One\n   - detail\n2. Two\n\nA note\n\n3. Three\n4. Four')
+    expect(blocks.map(block => block.kind === 'list' && block.start)).toEqual([1, undefined, 2, false, 3])
+  })
+
+  it('reads the marks inside a heading, a link label and bold italics', () => {
+    const bold = (text: string) => ({ kind: 'bold', text })
+    expect(parse(`## See [Fees](${source})`)).toEqual([{ kind: 'paragraph', content: [bold('See '), { kind: 'link', text: 'Fees', url: source }] }])
+    expect(parse('### `CRS` *score*')).toEqual([{ kind: 'paragraph', content: [bold('CRS'), bold(' '), bold('score')] }])
+    expect(parse(`[**Fees**](${source})`)).toEqual([{ kind: 'paragraph', content: [{ kind: 'link', text: 'Fees', url: source }] }])
+    expect(parse('***Both***')).toEqual([{ kind: 'paragraph', content: [bold('Both')] }])
+  })
+
   it('drops divider lines', () => {
     for (const line of ['***', '---', '* * *', '___']) expect(parse(`One\n${line}\nTwo`)).toEqual([{ kind: 'paragraph', content: [{ kind: 'text', text: 'One' }] }, { kind: 'paragraph', content: [{ kind: 'text', text: 'Two' }] }])
   })

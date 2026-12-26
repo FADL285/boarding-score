@@ -27,6 +27,7 @@ Content.props = ['parts']
       <component
         :is="block.ordered ? 'ol' : 'ul'"
         v-else
+        :start="block.start"
         dir="auto"
         class="space-y-1 ps-6"
         :class="block.ordered ? 'list-decimal' : 'list-disc'"

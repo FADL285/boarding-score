@@ -6,7 +6,11 @@ exports[`parseReply > reads paragraphs, bold, headings and both kinds of list 1`
     "content": [
       {
         "kind": "bold",
-        "text": "Your score",
+        "text": "Your ",
+      },
+      {
+        "kind": "bold",
+        "text": "score",
       },
     ],
     "kind": "paragraph",
@@ -67,6 +71,7 @@ exports[`parseReply > reads paragraphs, bold, headings and both kinds of list 1`
     ],
     "kind": "list",
     "ordered": true,
+    "start": 1,
   },
 ]
 `;

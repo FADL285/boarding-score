@@ -391,6 +391,23 @@ test('a model can open another page, and its thinking is there to read', async (
   expect((await new AxeBuilder({ page }).include('[data-ask]').analyze()).violations).toEqual([])
 })
 
+test('the fees page tells a model the savings each country asks for', async ({ page, context }) => {
+  const bodies: { messages: { content: string }[] }[] = []
+  await context.route(chat, (route) => {
+    bodies.push(route.request().postDataJSON())
+    return bodies.length === 1
+      ? events({ delta: { tool_calls: [{ index: 0, id: 'c1', function: { name: 'read_page', arguments: '{"page":"fees"}' } }] }, finish_reason: 'tool_calls' })(route)
+      : answer('Read it.')(route)
+  })
+  await connect(page)
+  await openCanada(page)
+  await askFirst(page)
+  await expect(page.locator('[data-ask]')).toContainText('Read it.')
+  const savings = bodies[1]!.messages.at(-1)!.content.split('## Savings to show')[1]!
+  for (const country of ['Canada', 'Germany', 'Austria', 'Australia']) expect(savings).toContain(`- ${country}`)
+  expect(savings).toMatch(/Germany, One person, each month in \d{4}: (EUR|€|Not confirmed).*\]\(https:/)
+})
+
 for (const [path, connected] of [['canada', 'Canada'], ['australia', 'Australia'], ['austria', 'Austria'], ['germany', 'Germany']] as const) {
   test(`${path}: a model gets plain words, and never the birth date`, async ({ page, context }) => {
     let sent = ''

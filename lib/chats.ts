@@ -12,9 +12,7 @@ export type SavedChat = {
   /** Where the first question was asked. */
   page: ChatPage
   turns: SavedTurn[]
-  /** The tab that wrote it last. */
-  tab: string
-  /** The last "Delete everything" that tab knew of. A record with another one was written too late and is removed. */
+  /** The last "Delete everything" known to the tab that wrote it. A record with another one was written too late and is removed. */
   deleted: string | null
 }
 
@@ -57,7 +55,7 @@ async function run(mode: IDBTransactionMode, work: (store: IDBObjectStore) => vo
 /** The last "Delete everything" in any tab. Asked inside each step, because it can change while the database opens. */
 type LastDeletion = () => string | null
 
-/** Newest first. */
+/** Newest first. Chats from before the last "Delete everything" are removed on the way. */
 export async function readChats(deletion: LastDeletion): Promise<SavedChat[]> {
   let all: SavedChat[] = []
   await run('readwrite', (store) => {
@@ -73,7 +71,7 @@ export async function readChats(deletion: LastDeletion): Promise<SavedChat[]> {
 /**
  * `seen` is the last change this tab knows of, or null for a chat that was never saved.
  * Returns the id it was saved under, which is a new one when another tab went on with the same chat, so neither loses words.
- * Returns null when the chat was deleted meanwhile.
+ * Returns null when nothing was kept: the chat was deleted meanwhile, or it is older than the latest ones that fit.
  */
 export async function writeChat(chat: SavedChat, seen: number | null, deletion: LastDeletion): Promise<string | null> {
   let id: string | null = chat.id
@@ -84,15 +82,29 @@ export async function writeChat(chat: SavedChat, seen: number | null, deletion: 
         id = null
         return
       }
-      if (existing && existing.tab !== chat.tab && existing.at !== seen) id = randomText()
+      if (existing && existing.at !== seen) id = randomText()
       store.put({ ...chat, id })
       store.index('at').getAllKeys().onsuccess = (keys) => {
-        (keys.target as IDBRequest<IDBValidKey[]>).result.slice(0, -maxChats).forEach(key => store.delete(key))
+        for (const key of (keys.target as IDBRequest<IDBValidKey[]>).result.slice(0, -maxChats)) {
+          store.delete(key)
+          if (key === id) id = null
+        }
       }
     }
   })
   return id
 }
 
-export const removeChat = (id: string): Promise<void> => run('readwrite', store => store.delete(id))
-export const clearChats = (): Promise<void> => run('readwrite', store => store.clear())
+/** With `seen`, only while the chat is still as this tab saved it. Returns what was removed, which can be newer than what the visitor saw. */
+export async function removeChat(id: string, seen?: number): Promise<SavedChat | null> {
+  let removed: SavedChat | null = null
+  await run('readwrite', (store) => {
+    store.get(id).onsuccess = (event) => {
+      const existing = (event.target as IDBRequest<SavedChat | undefined>).result
+      if (!existing || (seen !== undefined && existing.at !== seen)) return
+      removed = existing
+      store.delete(id)
+    }
+  })
+  return removed
+}

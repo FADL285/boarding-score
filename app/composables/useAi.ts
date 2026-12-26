@@ -1,6 +1,6 @@
 import { AiFailed, askAi, exchangeCode, keyProblem, providerIds, providers, randomText, signInUrl, unlessStopped } from '~~/lib/ai'
 import type { AiProblem, ProviderId, Tool, Turn } from '~~/lib/ai'
-import { clearChats, readChats, removeChat, writeChat } from '~~/lib/chats'
+import { readChats, removeChat, writeChat } from '~~/lib/chats'
 import type { ChatPage, SavedChat, SavedTurn } from '~~/lib/chats'
 
 type Connection = { provider: ProviderId, key: string, model: string, remember: boolean }
@@ -13,6 +13,8 @@ type Chat = {
   /** The part of the reply that has arrived. */
   draft: string
   work: Work
+  /** What the reply may link to. */
+  links: string[]
   busy: boolean
   problem: AiProblem | null
   page: ChatPage | null
@@ -39,7 +41,7 @@ const signInLife = 10 * 60_000
 // Module state on purpose: useState would write a key into the page's own data. Nothing here changes during the build.
 const connection = shallowRef<Connection | null>(null)
 const noWork = (): Work => ({ thoughts: '', pages: [], switched: false, seconds: 0 })
-const emptyChat = (): Chat => ({ id: randomText(), turns: [], draft: '', work: noWork(), busy: false, problem: null, page: null, seen: null, earlier: null, unsaved: false })
+const emptyChat = (): Chat => ({ id: randomText(), turns: [], draft: '', work: noWork(), links: [], busy: false, problem: null, page: null, seen: null, earlier: null, unsaved: false })
 /** The open chat. Each question takes the page that is open at that moment. */
 const chat = ref(emptyChat())
 const draft = reactive<Draft>({ text: '', quote: '' })
@@ -48,7 +50,6 @@ const agreed = reactive(new Set<string>())
 const signIn = ref<'done' | 'refused' | 'failed' | null>(null)
 /** Saved chats, newest first. Read when the chat window opens. */
 const past = shallowRef<SavedChat[]>([])
-const tab = randomText()
 /** How often a reply is saved while it arrives, for a page that closes before its end. */
 const savePause = 2000
 let saving: Promise<unknown> = Promise.resolve()
@@ -93,8 +94,8 @@ function queued<T>(step: () => Promise<T>): Promise<T> {
 }
 
 /** What is worth keeping now. A question counts once its reply has words. */
-function wordsOf({ turns, draft, busy }: Chat): SavedTurn[] {
-  const all: Turn[] = !busy ? turns : draft.trim() ? [...turns, { from: 'ai', text: draft.trim(), cut: true }] : turns.slice(0, -1)
+function wordsOf({ turns, draft, links: sources, busy }: Chat): SavedTurn[] {
+  const all: Turn[] = !busy ? turns : draft.trim() ? [...turns, { from: 'ai', text: draft.trim(), cut: true, links: sources }] : turns.slice(0, -1)
   return all.map(({ from, text, quote, cut, links }) => ({ from, text, ...(quote && { quote }), ...(cut && { cut }), ...(links && { links: links.filter(link => text.includes(link)) }) }))
 }
 
@@ -106,16 +107,17 @@ async function keep(mine: Chat, deletion: string | null): Promise<void> {
     await queued(async () => {
       const turns = wordsOf(mine)
       if (!turns.length) {
-        if (mine.seen !== null) await removeChat(mine.id)
+        if (mine.seen !== null) await removeChat(mine.id, mine.seen)
         mine.seen = null
+        mine.unsaved = false
         return
       }
       // Always later than the last one, so another tab can tell the two apart.
       const at = Math.max(Date.now(), (mine.seen ?? 0) + 1)
-      const id = await writeChat({ id: mine.id, at, page: { path: '/', title: '', ...mine.page }, turns, tab, deleted: deletion }, mine.seen, lastDeletion)
+      const id = await writeChat({ id: mine.id, at, page: { path: '/', title: '', ...mine.page }, turns, deleted: deletion }, mine.seen, lastDeletion)
       if (id) Object.assign(mine, { id, seen: at })
+      mine.unsaved = !id
     })
-    mine.unsaved = false
   } catch {
     mine.unsaved = true
   }
@@ -167,7 +169,8 @@ export function useAi() {
     for (const item of Object.keys(localStorage)) if (item.startsWith(prefix)) localStorage.removeItem(item)
     seenDeletion = String(Date.now())
     localStorage.setItem(deletedItem, seenDeletion)
-    return queued(clearChats).then(() => true, () => false)
+    // Not a plain clear, which could take a chat that another tab began after the deletion.
+    return queued(() => readChats(lastDeletion)).then(() => true, () => false)
   }
 
   async function startSignIn(locale: SignIn['locale'], remember: boolean): Promise<void> {
@@ -220,8 +223,8 @@ export function useAi() {
     const deletion = seenDeletion
     let saved = 0
     mine.turns.push({ from: 'visitor', text: question, ...(quote && { quote }) })
-    Object.assign(mine, { draft: '', work: noWork(), busy: true, problem: null })
     const links: string[] = []
+    Object.assign(mine, { draft: '', work: noWork(), links, busy: true, problem: null })
     const started = Date.now()
     const done = (): Work => ({ ...mine.work, seconds: Math.round((Date.now() - started) / 1000) })
     try {
@@ -256,6 +259,7 @@ export function useAi() {
         return true
       }
       mine.turns.pop()
+      if (!mine.turns.length) mine.page = null
       if (!signal.aborted) mine.problem = error instanceof AiFailed ? error.code : 'failed'
       return false
     } finally {
@@ -278,13 +282,16 @@ export function useAi() {
     chat.value = { ...emptyChat(), id, page, turns: turns.map(turn => ({ ...turn })), seen: at, earlier: { turns: turns.length, at } }
   }
 
-  /** False when it is still there. */
-  async function removePast({ id }: SavedChat): Promise<boolean> {
+  /** Returns what can be taken back, or null when another tab deleted it first. Fails when the chat is still there. */
+  async function removePast({ id }: SavedChat): Promise<SavedChat | null> {
     if (id === chat.value.id) newChat()
-    const removed = await queued(() => removeChat(id)).then(() => true, () => false)
-    if (removed) tabs?.postMessage(id)
-    await refreshPast()
-    return removed
+    try {
+      const removed = await queued(() => removeChat(id))
+      tabs?.postMessage(id)
+      return removed
+    } finally {
+      await refreshPast()
+    }
   }
 
   /** False when it could not be written back. */

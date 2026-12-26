@@ -208,6 +208,24 @@ test('taking a chat back fails openly when everything was deleted meanwhile', as
   expect(await records(page)).toHaveLength(0)
 })
 
+test('a deletion takes, and gives back, what another tab added meanwhile', async ({ page, context }) => {
+  await context.route(chat, answer('Added elsewhere'))
+  await start(page)
+  await send(page, 'Grows elsewhere')
+  await expect.poll(async () => (await records(page)).length).toBe(1)
+  await page.getByRole('button', { name: 'New chat' }).click()
+  const other = await context.newPage()
+  await open(other)
+  await other.getByRole('button', { name: /^Grows elsewhere/ }).click()
+  await page.getByRole('button', { name: 'Past chats', exact: true }).click()
+  await expect(ask(page).getByRole('button', { name: /^Delete the chat/ })).toBeVisible()
+  await send(other, 'One more')
+  await expect.poll(async () => (await records(page))[0]?.turns.length).toBe(4)
+  await ask(page).getByRole('button', { name: /^Delete the chat/ }).click()
+  await ask(page).getByRole('button', { name: /^Undo/ }).click()
+  await expect.poll(async () => (await records(page))[0]?.turns.length).toBe(4)
+})
+
 test('a browser that blocks the database says that the chat was not saved', async ({ page, context }) => {
   await context.addInitScript(() => {
     IDBFactory.prototype.open = () => {
@@ -230,7 +248,7 @@ test('only the latest 100 chats stay', async ({ page, context }) => {
     const opening = indexedDB.open('boarding-score', 1)
     opening.onsuccess = () => {
       const transaction = opening.result.transaction('chats', 'readwrite')
-      for (let at = 1; at <= 100; at++) transaction.objectStore('chats').put({ id: `old-${at}`, at, page: { path: '/', title: 'Home' }, turns: [{ from: 'visitor', text: `Old ${at}` }], tab: 'x', deleted: null })
+      for (let at = 1; at <= 100; at++) transaction.objectStore('chats').put({ id: `old-${at}`, at, page: { path: '/', title: 'Home' }, turns: [{ from: 'visitor', text: `Old ${at}` }], deleted: null })
       transaction.oncomplete = () => {
         opening.result.close()
         resolve()
@@ -243,4 +261,19 @@ test('only the latest 100 chats stay', async ({ page, context }) => {
   const ids = (await records(page)).map(({ id }) => id)
   expect(ids).toHaveLength(100)
   expect(ids).not.toContain('old-1')
+
+  // The open chat was pushed out by newer ones in another tab, and the chat says so.
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    const opening = indexedDB.open('boarding-score', 1)
+    opening.onsuccess = () => {
+      const transaction = opening.result.transaction('chats', 'readwrite')
+      transaction.objectStore('chats').clear()
+      transaction.oncomplete = () => {
+        opening.result.close()
+        resolve()
+      }
+    }
+  }))
+  await send(page, 'Pushed out', false)
+  await expect(ask(page)).toContainText('This browser did not save this chat')
 })

@@ -6,7 +6,7 @@ export type SitePage = typeof sitePages[number]
 export function requestedPage(input: unknown): SitePage | null {
   const asked: unknown = Object(input).page
   if (typeof asked !== 'string') return null
-  const page = asked.replace(/^\/+|\/+$/g, '')
+  const page = asked.replace(/^\/+|(?<!\/)\/+$/g, '')
   return sitePages.find(item => item === page) ?? null
 }
 

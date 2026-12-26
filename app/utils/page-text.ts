@@ -50,7 +50,7 @@ export function mainText(main: HTMLElement | null, words: Words): PageText {
   return {
     title: main?.querySelector('h1')?.textContent?.trim() ?? '',
     text: main ? clean(pageText(main, words)) : '',
-    links: [...main?.querySelectorAll<HTMLAnchorElement>('a[href^="https:"]') ?? []].map(link => link.href)
+    links: [...main?.querySelectorAll<HTMLAnchorElement>('a[href^="https:"]') ?? []].filter(link => !link.closest(skipped)).map(link => link.href)
   }
 }
 

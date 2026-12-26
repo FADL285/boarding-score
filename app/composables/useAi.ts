@@ -96,7 +96,7 @@ function queued<T>(step: () => Promise<T>): Promise<T> {
 /** What is worth keeping now. A question counts once its reply has words. */
 function wordsOf({ turns, draft, links: sources, busy }: Chat): SavedTurn[] {
   const all: Turn[] = !busy ? turns : draft.trim() ? [...turns, { from: 'ai', text: draft.trim(), cut: true, links: sources }] : turns.slice(0, -1)
-  return all.map(({ from, text, quote, cut, links }) => ({ from, text, ...(quote && { quote }), ...(cut && { cut }), ...(links && { links: links.filter(link => text.includes(link)) }) }))
+  return all.map(({ from, text, quote, cut, links }) => ({ from, text, ...(quote && { quote }), ...(cut && { cut }), ...(links && { links: links.filter(link => text.includes(link.replace(/\/$/, ''))) }) }))
 }
 
 const lastDeletion = (): string | null => localStorage.getItem(deletedItem)
@@ -145,10 +145,15 @@ export function useAi() {
     else localStorage.removeItem(keyItem)
   }
 
-  function disconnect(): void {
+  /** Only in this tab. Another one may have saved a newer key. */
+  function letGo(): void {
     stop()
     connection.value = null
     signIn.value = null
+  }
+
+  function disconnect(): void {
+    letGo()
     localStorage.removeItem(keyItem)
   }
 
@@ -222,6 +227,7 @@ export function useAi() {
     const { signal } = work
     const deletion = seenDeletion
     let saved = 0
+    let answered = false
     mine.turns.push({ from: 'visitor', text: question, ...(quote && { quote }) })
     const links: string[] = []
     Object.assign(mine, { draft: '', work: noWork(), links, busy: true, problem: null })
@@ -252,11 +258,11 @@ export function useAi() {
       })
       signal.throwIfAborted()
       mine.turns.push({ ...reply, links, work: done() })
-      return true
+      return answered = true
     } catch (error) {
       if (signal.aborted && mine.draft.trim()) {
         mine.turns.push({ from: 'ai', text: mine.draft.trim(), cut: true, links, work: done() })
-        return true
+        return answered = true
       }
       mine.turns.pop()
       if (!mine.turns.length) mine.page = null
@@ -264,7 +270,8 @@ export function useAi() {
       return false
     } finally {
       Object.assign(mine, { draft: '', busy: false })
-      void keep(mine, deletion).then(refreshPast)
+      // A question that got nothing changed nothing, and another tab may have gone on with this chat.
+      void (answered || saved ? keep(mine, deletion) : Promise.resolve()).then(refreshPast)
     }
   }
 
@@ -322,7 +329,7 @@ export function useAi() {
     window.addEventListener('storage', ({ key, newValue }) => {
       // A null key means that all storage was cleared.
       if (key === deletedItem || key === null) forget()
-      else if (key === keyItem && newValue === null && connection.value?.remember) disconnect()
+      else if (key === keyItem && newValue === null && connection.value?.remember) letGo()
     })
     window.addEventListener('pageshow', ({ persisted }) => {
       if (!persisted) return

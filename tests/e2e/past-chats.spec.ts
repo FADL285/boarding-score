@@ -194,6 +194,48 @@ test('two tabs that continue one chat keep both, and a deletion reaches the othe
   await expect(ask(other)).not.toContainText('Reply 2')
 })
 
+test('a question that fails in one tab makes no second copy of a chat that went on in another', async ({ page, context }) => {
+  let count = 0
+  let works = true
+  await context.route(chat, route => works ? answer(`Reply ${++count}`)(route) : route.fulfill({ status: 500, headers, body: '{}' }))
+  await start(page)
+  await send(page, 'Shared start')
+  await expect(ask(page)).toContainText('Reply 1')
+  await expect.poll(async () => (await records(page)).length).toBe(1)
+  const other = await context.newPage()
+  await open(other)
+  await other.getByRole('button', { name: /^Shared start/ }).click()
+  await send(other, 'From the other tab')
+  await expect.poll(async () => (await records(page))[0]?.turns.length).toBe(4)
+  works = false
+  await send(page, 'This one fails', false)
+  await expect(ask(page).getByRole('alert')).toBeVisible()
+  // The list is read again after every question, so a copy would be in it by now.
+  await page.getByRole('button', { name: 'Past chats' }).click()
+  await expect(ask(page).getByRole('button', { name: /^Shared start/ })).toHaveCount(1)
+  expect(await records(page)).toHaveLength(1)
+})
+
+test('a link written without its last slash still works in a past chat', async ({ page, context }) => {
+  await context.route(chat, answer('Made by [Fadl](https://fadl.info).'))
+  await start(page)
+  await send(page, 'Who made this?')
+  await expect(ask(page).getByRole('link', { name: 'Fadl' })).toBeVisible()
+  await expect.poll(async () => (await records(page)).length).toBe(1)
+  await open(page)
+  await page.getByRole('button', { name: /^Who made this/ }).click()
+  await expect(ask(page).getByRole('link', { name: 'Fadl' })).toBeVisible()
+})
+
+test('a late notice that a key was removed leaves a newer key alone', async ({ page }) => {
+  await start(page)
+  const kept = await page.evaluate(() => {
+    window.dispatchEvent(new StorageEvent('storage', { key: 'boarding-score:key', newValue: null }))
+    return localStorage.getItem('boarding-score:key')
+  })
+  expect(kept).toContain('sk-or')
+})
+
 test('taking a chat back fails openly when everything was deleted meanwhile', async ({ page, context }) => {
   await context.route(chat, answer('Short lived'))
   await start(page)

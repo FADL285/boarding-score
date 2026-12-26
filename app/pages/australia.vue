@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useMounted } from '@vueuse/core'
 import { australiaRules } from '~~/lib/australia'
-import type { AustraliaAnswers } from '~~/lib/australia'
 import type { Factor } from '~~/lib/types'
 
 const { t } = useI18n()
@@ -35,14 +34,8 @@ const factorText = (factor: Factor) => {
 }
 
 const raises = computed(() => {
-  const merged = new Map<string, { change: string, params: Record<string, string | number>, patch: Partial<AustraliaAnswers>, deltas: number[] }>()
-  tests.value.forEach(({ assessment }, index) => {
-    for (const { change, params, answers: patch, delta } of assessment.suggestions) {
-      const row = merged.get(change) ?? { change, params, patch, deltas: tests.value.map(() => 0) }
-      row.deltas[index] = delta
-      merged.set(change, row)
-    }
-  })
+  const merged = new Map(tests.value.flatMap(({ assessment }) => assessment.suggestions.map(({ change, params, answers: patch }) =>
+    [change, { change, params, patch, deltas: tests.value.map(({ gain }) => gain(patch)) }] as const)))
   return [...merged.values()]
     .sort((a, b) => Math.max(...b.deltas) - Math.max(...a.deltas))
     .map(({ change, params, patch, deltas }) => ({

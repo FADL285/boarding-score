@@ -20,9 +20,15 @@ const rows = computed(() => limit
 const firstWords = ({ turns }: SavedChat): string => turns[0]?.text ?? ''
 
 async function remove(saved: SavedChat): Promise<void> {
-  failed.value = !await removePast(saved)
-  if (failed.value) return
-  removed.value = saved
+  failed.value = false
+  try {
+    const gone = await removePast(saved)
+    // Another tab may have deleted everything meanwhile.
+    removed.value = gone?.deleted === localStorage.getItem(deletedItem) ? gone : null
+  } catch {
+    failed.value = true
+    return
+  }
   await nextTick()
   list.value?.querySelector<HTMLElement>('[data-undo]')?.focus()
 }

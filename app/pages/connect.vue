@@ -39,9 +39,10 @@ function save(): void {
   void nextTick(() => heading.value?.focus())
 }
 async function erase(): Promise<void> {
-  const done = await deleteEverything()
+  // Emptied first, so nothing typed while the chats are being deleted is lost.
   key.value = ''
   remember.value = false
+  const done = await deleteEverything().catch(() => false)
   void nextTick(() => erased.value = done ? 'done' : 'failed')
 }
 

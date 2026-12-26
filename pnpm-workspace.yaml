@@ -8,3 +8,9 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - '@nuxt/ui'
+
+# Build tools still ask for versions with known holes. Drop a line once its parent asks for a patched version.
+overrides:
+  tar@7: ^8.0.2
+  readdir-glob@3>minimatch: ^11.0.8
+  '@typescript-eslint/typescript-estree>minimatch': ^11.0.8

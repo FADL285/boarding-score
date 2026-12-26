@@ -54,7 +54,10 @@ export function useAustralia() {
         ? invited.value.dates
         : { assessed: today.value, invitation: date, application: date }
       const estimate = (picked?: AustraliaTrial) => assessAustralia(answers.value, dates, picked)
-      return { version, estimate, assessment: estimate() }
+      const assessment = estimate()
+      /** What a change adds under this test, whichever test suggested it. */
+      const gain = (patch: Partial<AustraliaAnswers>): number => assessAustralia({ ...answers.value, ...patch }, dates).score.guaranteed - assessment.score.guaranteed
+      return { version, estimate, assessment, gain }
     }))
 
   const trials = computed(() => {

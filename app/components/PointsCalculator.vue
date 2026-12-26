@@ -34,7 +34,6 @@ const checks = computed(() => {
     ? [{ ...check, text: t(`${props.country}.check.${check.reason.id}`, { ...check.reason.params, amount: amount(Number(check.reason.params?.amount ?? 0)) }) }]
     : [])
 })
-const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issues/new?title=${encodeURIComponent(`Wrong number: ${props.country}, ${props.rules.id}`)}&body=${encodeURIComponent(`Rule and source: ${props.rules.id} (${props.rules.sources.join(', ')})\n\nWhich number is wrong, and what does the official page say?\n`)}`)
 </script>
 
 <template>
@@ -147,7 +146,7 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
           <SourceNote :value="rules" />
         </p>
         <ExternalLink
-          :href="reportUrl"
+          :href="reportUrl(country, [rules])"
           class="mt-2 inline-flex min-h-11 items-center underline underline-offset-4"
         >
           {{ $t('calc.points.report') }}

@@ -1,5 +1,5 @@
 import data from '../data/germany.json'
-import { DatesRefused, addUp, ageOn, all, asked, best, birthday, check, factor, isDate, known, reaches, readAnswers, when } from './core'
+import { addUp, ageOn, all, asked, best, birthday, check, checkBirthDate, factor, helpful, known, reaches, readAnswers, when } from './core'
 import type { Known } from './core'
 import type { GermanyRules } from './schemas'
 import type { Assessment, Check, Message, PointsScore, Suggestion } from './types'
@@ -86,8 +86,7 @@ function eligibilityFor(answers: GermanyAnswers, score: PointsScore | null, asse
         check('points', score.reached, sources, { score: score.guaranteed, mark: threshold })
       ]
     : [check('skilled', 'met', ['de_20a', 'de_18'])]
-  const year = Number(assessed.slice(0, 4))
-  const amount = livingCosts.monthly.find(row => row.year === year)?.amount
+  const { year, amount } = germanyLivingCosts(assessed)
   checks.push(check(amount ? 'living_costs' : 'living_costs_unconfirmed', asked(answers.livingCosts), amount ? [...sources, ...livingCosts.sources] : sources, { year, ...(amount ? { amount } : {}) }))
   if (answers.location !== 'abroad') checks.push(check('permit', when(answers.location === 'permit'), sources))
   return all('germany', checks)
@@ -106,10 +105,7 @@ function suggestionsFor(answers: GermanyAnswers, age: number, score: PointsScore
   if (answers.qualification !== 'partial') add('partial_recognition', { qualification: 'partial' })
   if (!answers.stay) add('stay', { stay: true })
 
-  return options.flatMap((option) => {
-    const delta = scoreFor({ ...answers, ...option.answers }, age).guaranteed - score.guaranteed
-    return delta > 0 ? [{ ...option, delta }] : []
-  }).sort((a, b) => b.delta - a.delta)
+  return helpful(options, score, patch => scoreFor({ ...answers, ...patch }, age))
 }
 
 function nextAgeChange(answers: GermanyAnswers, age: number, score: PointsScore): Assessment['ageChanges'] {
@@ -120,9 +116,14 @@ function nextAgeChange(answers: GermanyAnswers, age: number, score: PointsScore)
   return { state: 'found', items: [{ affects: 'score', date, age: next, delta: after.guaranteed - score.guaranteed, before: score.reached, after: after.reached }] }
 }
 
+/** For one person. Null while nobody has confirmed the amount for that year. */
+export function germanyLivingCosts(date: string): { year: number, amount: number | null } {
+  const year = Number(date.slice(0, 4))
+  return { year, amount: germanyRules.livingCosts.monthly.find(row => row.year === year)?.amount ?? null }
+}
+
 export function assessGermany(answers: GermanyAnswers, dates: { assessed: string }): Assessment<GermanyAnswers> & { score: PointsScore | { mode: 'not_needed' } } {
-  if (!isDate(dates.assessed) || (answers.birthDate !== null && !isDate(answers.birthDate))) throw new DatesRefused('invalid')
-  if (answers.birthDate && answers.birthDate > dates.assessed) throw new DatesRefused('order')
+  checkBirthDate(answers.birthDate, dates.assessed)
   const age = answers.birthDate ? ageOn(answers.birthDate, dates.assessed) : answers.age
   const score = answers.qualification === 'recognised' ? null : scoreFor(answers, age)
   const eligibility = eligibilityFor(answers, score, dates.assessed)

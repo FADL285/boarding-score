@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useMounted } from '@vueuse/core'
 import { australiaRules } from '~~/lib/australia'
-import type { AustraliaAnswers } from '~~/lib/australia'
 import type { Factor } from '~~/lib/types'
 
 const { t } = useI18n()
@@ -35,14 +34,8 @@ const factorText = (factor: Factor) => {
 }
 
 const raises = computed(() => {
-  const merged = new Map<string, { change: string, params: Record<string, string | number>, patch: Partial<AustraliaAnswers>, deltas: number[] }>()
-  tests.value.forEach(({ assessment }, index) => {
-    for (const { change, params, answers: patch, delta } of assessment.suggestions) {
-      const row = merged.get(change) ?? { change, params, patch, deltas: tests.value.map(() => 0) }
-      row.deltas[index] = delta
-      merged.set(change, row)
-    }
-  })
+  const merged = new Map(tests.value.flatMap(({ assessment }) => assessment.suggestions.map(({ change, params, answers: patch }) =>
+    [change, { change, params, patch, deltas: tests.value.map(({ gain }) => gain(patch)) }] as const)))
   return [...merged.values()]
     .sort((a, b) => Math.max(...b.deltas) - Math.max(...a.deltas))
     .map(({ change, params, patch, deltas }) => ({
@@ -55,7 +48,6 @@ const raises = computed(() => {
 
 const reasonText = (reason: { id: string, params?: Record<string, string | number> }) =>
   t(`australia.check.${reason.id}`, { ...reason.params, ...(typeof reason.params?.date === 'string' ? { date: day(reason.params.date) } : {}) })
-const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issues/new?title=${encodeURIComponent(`Wrong number: Australia, ${tests.value.map(test => test.version.id).join(', ')}`)}&body=${encodeURIComponent(`Rule and source: ${tests.value.map(test => `${test.version.id} (${test.version.sources.join(', ')})`).join('; ')}\n\nWhich number is wrong, and what does the official page say?\n`)}`)
 </script>
 
 <template>
@@ -318,7 +310,7 @@ const reportUrl = computed(() => `https://github.com/FADL285/boarding-score/issu
         </div>
       </dl>
       <ExternalLink
-        :href="reportUrl"
+        :href="reportUrl('Australia', tests.map(test => test.version))"
         class="mt-2 inline-flex min-h-11 items-center underline underline-offset-4"
       >
         {{ $t('calc.points.report') }}

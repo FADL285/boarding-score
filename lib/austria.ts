@@ -1,5 +1,5 @@
 import data from '../data/austria.json'
-import { DatesRefused, addUp, ageOn, all, asked, best, birthday, capped, check, factor, isDate, known, reaches, readAnswers } from './core'
+import { addUp, ageOn, all, asked, best, birthday, capped, check, checkBirthDate, factor, helpful, known, reaches, readAnswers } from './core'
 import type { Known } from './core'
 import type { AustriaRules } from './schemas'
 import type { Assessment, Message, PointsScore, Suggestion } from './types'
@@ -118,10 +118,7 @@ function suggestionsFor(answers: AustriaAnswers, age: number, score: PointsScore
   for (const key of ['french', 'spanish', 'bosnian'] as const) if (!answers[key]) add(key, { [key]: true })
   if (answers.studies !== 'completed') add('studies', { studies: 'completed' })
 
-  return options.flatMap((option) => {
-    const delta = scoreFor({ ...answers, ...option.answers }, age).guaranteed - score.guaranteed
-    return delta > 0 ? [{ ...option, delta }] : []
-  }).sort((a, b) => b.delta - a.delta)
+  return helpful(options, score, patch => scoreFor({ ...answers, ...patch }, age))
 }
 
 function nextAgeChange(answers: AustriaAnswers, age: number, score: PointsScore): Assessment['ageChanges'] {
@@ -133,8 +130,7 @@ function nextAgeChange(answers: AustriaAnswers, age: number, score: PointsScore)
 }
 
 export function assessAustria(answers: AustriaAnswers, dates: { assessed: string }): Assessment<AustriaAnswers> & { score: PointsScore } {
-  if (!isDate(dates.assessed) || (answers.birthDate !== null && !isDate(answers.birthDate))) throw new DatesRefused('invalid')
-  if (answers.birthDate && answers.birthDate > dates.assessed) throw new DatesRefused('order')
+  checkBirthDate(answers.birthDate, dates.assessed)
   const { sources } = austriaRules
   const age = answers.birthDate ? ageOn(answers.birthDate, dates.assessed) : answers.age
   const score = scoreFor(answers, age)

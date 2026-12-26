@@ -100,3 +100,12 @@ test('every optional part is accessible when open', async ({ page }) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+
+test('a suggestion shows what it adds under each test', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('boarding-score:australia', JSON.stringify({ answers: { overseasMonths: 0, australianMonths: 0 } })))
+  await page.goto('/australia')
+  // Three years outside Australia: 5 points today, and 20 from July 2027.
+  const row = page.getByRole('button', { name: 'Have 3 years of skilled work outside Australia' })
+  await expect(row).toContainText('+5')
+  await expect(row).toContainText('+20')
+})

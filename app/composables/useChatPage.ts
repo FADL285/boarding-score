@@ -1,4 +1,4 @@
-import { familySample, totalFees } from '~~/lib/fees'
+import { countryOf, familySample, totalFees } from '~~/lib/fees'
 import { author } from '~~/lib/author'
 import { readPageTool, requestedPage } from '~~/lib/site-pages'
 import type { SitePage } from '~~/lib/site-pages'
@@ -11,7 +11,6 @@ type Read = { title: string, text: string, links: string[] }
 // Module state on purpose: only the browser changes it.
 const open = ref(false)
 const own = shallowRef<(() => string) | null>(null)
-const countries = { au: 'australia', ca: 'canada', at: 'austria', de: 'germany' } as const
 
 /** What the chat knows: the open page, and other pages of the site when a question needs them. */
 export function useChatPage() {
@@ -19,6 +18,7 @@ export function useChatPage() {
   const { money, date } = useFormats()
   const localePath = useLocalePath()
   const route = useRoute()
+  const today = useToday()
 
   /** For a page with a result: the result in words. It comes first, because a small model may not get further. */
   function offer(summary: () => string): void {
@@ -35,28 +35,34 @@ export function useChatPage() {
   /** The fees page shows one route at a time, so its text is written here for all of them. */
   async function fees(country?: string): Promise<Read> {
     // Loaded when a question needs it, because the chat is on every page.
-    const [{ default: data }, { default: sources }, { canadaFunds, canadaSample }] = await Promise.all([import('~~/data/fees.json'), import('~~/data/sources.json'), import('~~/lib/canada')])
-    const routes = (data as RouteFees[]).filter(({ id }) => !country || countries[id.slice(0, 2) as keyof typeof countries] === country)
-    const links = sources.filter(({ id }) => routes.some(item => item.sources.includes(id)))
+    const [{ default: data }, { default: sources }, { canadaFunds, canadaRules, canadaSample }, { germanyLivingCosts, germanyRules }] = await Promise.all([import('~~/data/fees.json'), import('~~/data/sources.json'), import('~~/lib/canada'), import('~~/lib/germany')])
+    const routes = (data as RouteFees[]).filter(({ id }) => !country || countryOf(id) === country)
+    const links = new Set<string>()
+    const cite = (ids: string[]): string => sources.filter(({ id }) => ids.includes(id)).map(({ title, url }) => {
+      links.add(url)
+      return `[${title}](${url})`
+    }).join('\n')
     const text = routes.map((item) => {
       const { lines, total, complete } = totalFees(item, familySample)
       const amount = (line: { id: string, amount: number | null }): string =>
         `- ${t(`fees.charge.${line.id}`)}: ${line.id === 'au_nomination' ? t('fees.byState') : line.amount === null ? t('unconfirmed') : money(line.amount, item.currency)}`
       return [
-        `## ${t(`country.${countries[item.id.slice(0, 2) as keyof typeof countries]}`)}: ${t(`route.${item.id}.name`)}`,
+        `## ${t(`country.${countryOf(item.id)}`)}: ${t(`route.${item.id}.name`)}`,
         `${t('askAi.oneAdult')}: ${money(total, item.currency)}. ${t(complete ? 'fees.complete' : 'fees.atLeast')}`,
         ...lines.map(amount),
         ...(item.conditional.length ? [`${t('fees.maybe')}:`, ...item.conditional.map(amount)] : []),
-        ...sources.filter(({ id }) => item.sources.includes(id)).map(({ title, url }) => `[${title}](${url})`)
+        cite(item.sources)
       ].join('\n')
     })
     const canada = canadaFunds({ ...canadaSample, familySize: 1 })
-    const funds = !country || country === 'canada' ? `\n- ${t('country.canada')}, ${t('fees.funds.canada', { size: 1 })}: ${money(canada.amount, 'CAD')}. ${t('fees.funds.canadaText')}` : ''
+    const funds = !country || country === 'canada' ? `\n- ${t('country.canada')}, ${t('fees.funds.canada', { size: 1 })}: ${money(canada.amount, 'CAD')}. ${t('fees.funds.canadaText')} ${cite(canadaRules.funds.sources)}` : ''
+    const living = germanyLivingCosts(today.value)
+    const german = !country || country === 'germany' ? `\n- ${t('country.germany')}, ${t('fees.funds.germany', { year: living.year })}: ${living.amount === null ? t('unconfirmed') : money(living.amount, 'EUR')}. ${t('fees.funds.germanyText')} ${cite(germanyRules.livingCosts.sources)}` : ''
     const rest = (['austria', 'australia'] as const).filter(id => !country || id === country).map(id => `\n- ${t(`country.${id}`)}: ${t(`fees.funds.${id}Text`)}`).join('')
     return {
       title: t('fees.title'),
-      text: `${text.join('\n\n')}${funds || rest ? `\n\n## ${t('fees.funds.title')}${funds}${rest}` : ''}\n\n## ${t('fees.not.title')}\n${t('fees.not.text')}`.replace(/[\u2066-\u2069]/g, ''),
-      links: links.map(({ url }) => url)
+      text: `${text.join('\n\n')}${funds || german || rest ? `\n\n## ${t('fees.funds.title')}${funds}${german}${rest}` : ''}\n\n## ${t('fees.not.title')}\n${t('fees.not.text')}`.replace(/[\u2066-\u2069]/g, ''),
+      links: [...links]
     }
   }
 

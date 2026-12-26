@@ -28,6 +28,14 @@ describe('parseReply', () => {
     }
   })
 
+  it('drops divider lines', () => {
+    for (const line of ['***', '---', '* * *', '___']) expect(parse(`One\n${line}\nTwo`)).toEqual([{ kind: 'paragraph', content: [{ kind: 'text', text: 'One' }] }, { kind: 'paragraph', content: [{ kind: 'text', text: 'Two' }] }])
+  })
+
+  it('links to a source written without its last slash', () => {
+    for (const reply of ['[fadl.info](https://fadl.info)', 'https://fadl.info']) expect(parseReply(reply, ['https://fadl.info/'])[0]).toMatchObject({ content: [{ kind: 'link', url: 'https://fadl.info/' }] })
+  })
+
   it('leaves HTML and images as text', () => {
     const blocks = parse(`<img src=x onerror=alert(1)> ![x](https://evil.example/a.png) ![y](${source})`)
     expect(blocks).toHaveLength(1)

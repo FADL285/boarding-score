@@ -5,7 +5,10 @@ export type Block = { kind: 'paragraph', content: Inline[] } | { kind: 'list', o
 // An image comes first, so that it stays text and is not read as a link.
 const inlinePattern = /!\[[^\]]*\]\([^)]*\)|\*\*(.+?)\*\*|\[([^\]]+)\]\((\S+?)\)|(https?:\/\/[^\s<>()]+)|\*(?![\s*])([^*]+?)\*|`([^`]+)`/g
 
-/** A link works only if it is exactly one of the sources we gave the model. */
+/** The source we gave the model, or nothing. Models often drop the slash at the end of an address. */
+const known = (url: string, allowed: Set<string>): string | undefined => [url, `${url}/`].find(address => allowed.has(address))
+
+/** A link works only if it is one of the sources we gave the model. */
 function inline(text: string, allowed: Set<string>): Inline[] {
   const parts: Inline[] = []
   let end = 0
@@ -20,11 +23,13 @@ function inline(text: string, allowed: Set<string>): Inline[] {
     if (bold) {
       inline(bold, allowed).forEach(part => add(part.kind === 'text' ? { ...part, kind: 'bold' } : part))
     } else if (label && target) {
-      add(allowed.has(target) ? { kind: 'link', text: label, url: target } : { kind: 'text', text: label })
+      const url = known(target, allowed)
+      add(url ? { kind: 'link', text: label, url } : { kind: 'text', text: label })
     } else if (bare) {
-      const url = allowed.has(bare) ? bare : bare.replace(/[.,;:!?،؛؟]+$/, '')
-      add(allowed.has(url) ? { kind: 'link', text: url, url } : { kind: 'text', text: url })
-      add({ kind: 'text', text: bare.slice(url.length) })
+      const text = allowed.has(bare) ? bare : bare.replace(/[.,;:!?،؛؟]+$/, '')
+      const url = known(text, allowed)
+      add(url ? { kind: 'link', text, url } : { kind: 'text', text })
+      add({ kind: 'text', text: bare.slice(text.length) })
     } else if (slanted) {
       // The marks go and the words stay.
       inline(slanted, allowed).forEach(add)
@@ -44,7 +49,8 @@ export function parseReply(reply: string, links: string[]): Block[] {
     const line = raw.trim()
     const item = /^(?:[-*•]|(\d+)[.)])\s+(.+)$/.exec(line)
     const last = blocks.at(-1)
-    if (!line) {
+    // A divider line has nothing to say in a small window.
+    if (!line || /^([-*_])(?:\s*\1){2,}$/.test(line)) {
       open = false
     } else if (item) {
       const ordered = item[1] !== undefined

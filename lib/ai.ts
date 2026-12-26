@@ -46,11 +46,16 @@ const patience = 120_000
 export const maxQuestion = 2000
 export const maxQuote = 1000
 export const freeModel = 'openrouter/free'
-/** Asked before OpenRouter's own random choice, which can be a very large and slow model. In order: good Arabic and no long thinking first. */
-const quickFree = ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3.5-lightning:free']
-const quick = 'quick'
-/** How long the quick ones get to show a first sign of an answer. */
-const quickPatience = 30_000
+/**
+ * Free models that answer without thinking first, best Arabic first. OpenRouter takes three at most in one request, and moves on by itself from one that is busy.
+ * The second request goes to another company, for when the first one is slow. OpenRouter's own random choice comes last, because many free models cannot stop thinking.
+ */
+const quickFree: Record<string, string[]> = {
+  quick: ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3.5-lightning:free'],
+  spare: ['particle-ai/particle-1:free']
+}
+/** How long each choice gets for the first word of its answer. Thinking does not count: a model once thought until its space ran out, and the visitor waited 140 seconds. */
+const freeSteps: [string, number][] = [['quick', 20_000], ['spare', 20_000], [freeModel, 60_000]]
 /** Requests for one question. After the third the model is told to answer. */
 const maxRounds = 5
 
@@ -89,17 +94,17 @@ export const providers: Record<ProviderId, Provider> = {
     url: () => 'https://openrouter.ai/api/v1/chat/completions',
     headers: key => ({ Authorization: `Bearer ${key}` }),
     body: (model, prompt, rounds) => ({
-      ...(model === quick
-        ? { models: quickFree }
+      ...(quickFree[model]
+        ? { models: quickFree[model], reasoning: { enabled: false } }
         // Many free models think at their highest level unless told otherwise. A model without this level gets its nearest one.
         : { model, reasoning: { effort: 'low' } }),
       // OpenRouter checks the credit for the longest reply this allows, before the model starts. Free models are not checked.
-      max_tokens: model === freeModel || model === quick ? maxTokens : maxTokens / 2,
+      max_tokens: model === freeModel || quickFree[model] ? maxTokens : maxTokens / 2,
       stream: true,
       messages: [{ role: 'system', content: prompt.instructions }, ...messages(prompt), ...rounds],
       ...(prompt.tool && { tools: [{ type: 'function', function: described(prompt.tool) }] }),
       // Free hosts usually keep what they receive, so asking them not to would leave none.
-      ...(model === freeModel || model === quick ? {} : { provider: { data_collection: 'deny' } })
+      ...(model === freeModel || quickFree[model] ? {} : { provider: { data_collection: 'deny' } })
     }),
     reader: () => {
       type Detail = { type?: string, index?: number, text?: string, summary?: string }
@@ -327,25 +332,27 @@ export function unlessStopped<Value>(work: Promise<Value>, signal: AbortSignal):
   })
 }
 
-/** Free models: the quick ones first, then whatever OpenRouter finds. */
+/** Free models: each choice in turn, until one starts to answer. */
 export async function askAi(id: ProviderId, key: string, model: string, prompt: Prompt, signal: AbortSignal, live: Live = {}): Promise<Turn> {
   if (model !== freeModel) return converse(id, key, model, prompt, signal, live)
-  const late = new AbortController()
-  const timer = setTimeout(() => late.abort(new AiFailed('slow')), quickPatience)
-  try {
-    return await converse(id, key, quick, prompt, AbortSignal.any([signal, late.signal]), live, () => clearTimeout(timer))
-  } catch (error) {
-    if (signal.aborted || !(error instanceof AiFailed) || !['slow', 'limit', 'failed', 'empty'].includes(error.code)) throw error
-  } finally {
-    clearTimeout(timer)
+  let problem: unknown
+  for (const [choice, limit] of freeSteps) {
+    if (problem) {
+      live.thoughts?.('')
+      live.switched?.()
+    }
+    try {
+      return await converse(id, key, choice, prompt, signal, live, limit)
+    } catch (error) {
+      if (signal.aborted || !(error instanceof AiFailed) || !['slow', 'limit', 'failed', 'empty'].includes(error.code)) throw error
+      problem = error
+    }
   }
-  live.thoughts?.('')
-  live.switched?.()
-  return converse(id, key, model, prompt, signal, live)
+  throw problem
 }
 
-/** A reply that breaks off keeps what arrived, marked as cut. */
-async function converse(id: ProviderId, key: string, model: string, prompt: Prompt, signal: AbortSignal, live: Live, started: () => void = () => {}): Promise<Turn> {
+/** A reply that breaks off keeps what arrived, marked as cut. `limit` is the longest wait for the first word, in each request. */
+async function converse(id: ProviderId, key: string, model: string, prompt: Prompt, visitor: AbortSignal, live: Live, limit?: number): Promise<Turn> {
   const { url, headers, body, reader } = providers[id]
   const rounds: object[] = []
   let text = ''
@@ -354,23 +361,26 @@ async function converse(id: ProviderId, key: string, model: string, prompt: Prom
   try {
     for (let round = 1; round <= maxRounds; round++) {
       const { read, calls, round: next } = reader()
+      const late = new AbortController()
+      const timer = limit && setTimeout(() => late.abort(new AiFailed('slow')), limit)
+      const signal = AbortSignal.any([visitor, late.signal])
       await post(url(model), headers(key), body(model, prompt, rounds), signal, async (response, working) => {
         if (!response.headers.get('Content-Type')?.includes('text/event-stream') || !response.body) throw new AiFailed('failed')
         for await (const event of events(response.body, working)) {
           const step = read(event)
           if (step.problem) throw new AiFailed(step.problem)
           end = step.end ?? end
-          if (step.text?.trim() || step.thought || calls().length) started()
+          if (step.text?.trim() || calls().length) clearTimeout(timer)
           if (step.thought) live.thoughts?.(thoughts += step.thought)
           if (!step.text) continue
           text = (text + step.text).trimStart()
           live.text?.(text)
         }
-      })
+      }).finally(() => clearTimeout(timer))
       const asked = calls()
       if (!asked.length || !prompt.tool) break
       const { name, run } = prompt.tool
-      const results = await unlessStopped(Promise.all(asked.map(call => round > 2 ? 'No more pages. Answer now with what you have.' : call.name === name ? run(call.input) : 'There is no such tool.')), signal)
+      const results = await unlessStopped(Promise.all(asked.map(call => round > 2 ? 'No more pages. Answer now with what you have.' : call.name === name ? run(call.input) : 'There is no such tool.')), visitor)
       rounds.push(...next(results))
       // Words before a request for a page only announce it.
       text = ''
@@ -379,7 +389,7 @@ async function converse(id: ProviderId, key: string, model: string, prompt: Prom
       if (thoughts) thoughts += '\n\n'
     }
   } catch (error) {
-    if (signal.aborted || !text.trim()) throw error
+    if (visitor.aborted || !text.trim()) throw error
     end = 'cut'
   }
   if (!text.trim()) throw new AiFailed('empty')

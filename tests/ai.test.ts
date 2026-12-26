@@ -229,13 +229,17 @@ describe('a model that opens a page', () => {
 
 describe('free models', () => {
   it('asks the quick ones first, then OpenRouter\'s own choice', async () => {
-    const bodies = streams([{ error: { code: 429 } }], good.openrouter)
+    const bodies = streams([{ error: { code: 429 } }], [{ error: { code: 429 } }], good.openrouter)
     const switched = vi.fn()
     expect(await askAi('openrouter', key, freeModel, prompt, quiet(), { switched })).toEqual(hello)
     expect((bodies[0]!.models as string[]).every(model => model.endsWith(':free'))).toBe(true)
+    // OpenRouter refuses more than three.
+    expect((bodies[0]!.models as string[]).length).toBeLessThanOrEqual(3)
     expect(bodies[0]).not.toHaveProperty('model')
-    expect(bodies[1]).toMatchObject({ model: freeModel })
-    expect(switched).toHaveBeenCalledOnce()
+    expect(bodies[0]).toMatchObject({ reasoning: { enabled: false } })
+    expect(bodies[1]).toMatchObject({ models: [expect.stringMatching(/:free$/)], reasoning: { enabled: false } })
+    expect(bodies[2]).toMatchObject({ model: freeModel, reasoning: { effort: 'low' } })
+    expect(switched).toHaveBeenCalledTimes(2)
   })
 
   it('does not ask twice when the key is wrong', async () => {

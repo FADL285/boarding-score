@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { author } from '~~/lib/author'
+
 const { t } = useI18n()
 const localePath = useLocalePath()
 const { enabled } = useAi()
@@ -60,14 +62,14 @@ const groups = computed(() => [
         >
           <template #site>
             <ExternalLink
-              href="https://fadl.info/"
+              :href="author.site"
               dir="ltr"
               class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
             >fadl.info</ExternalLink>
           </template>
         </i18n-t>
         <ExternalLink
-          href="https://github.com/FADL285/boarding-score"
+          :href="author.source"
           class="inline-flex min-h-11 items-center underline underline-offset-4"
         >{{ $t('footer.source') }}</ExternalLink>
       </span>

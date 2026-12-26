@@ -4,7 +4,7 @@ import { readPageTool, requestedPage } from '~~/lib/site-pages'
 import type { SitePage } from '~~/lib/site-pages'
 import type { RouteFees } from '~~/lib/schemas'
 import type { Tool } from '~~/lib/ai'
-import type { Material } from './useAi'
+import type { Material } from '~~/lib/conversation'
 
 type Read = { title: string, text: string, links: string[] }
 

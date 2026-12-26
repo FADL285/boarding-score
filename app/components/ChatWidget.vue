@@ -2,7 +2,7 @@
 import { useEventListener, useIntervalFn, useMounted, useScroll } from '@vueuse/core'
 import { freeModel, maxQuestion, providers } from '~~/lib/ai'
 import type { SavedChat } from '~~/lib/chats'
-import type { Material } from '~/composables/useAi'
+import type { Material } from '~~/lib/conversation'
 
 const { t } = useI18n()
 const route = useRoute()

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useEventListener, useIntervalFn, useMounted, useScroll } from '@vueuse/core'
 import { freeModel, maxQuestion, providers } from '~~/lib/ai'
+import type { SavedChat } from '~~/lib/chats'
 import type { Material } from '~/composables/useAi'
 
 const { t } = useI18n()
@@ -8,7 +9,8 @@ const route = useRoute()
 const localePath = useLocalePath()
 const id = useId()
 const ready = useMounted()
-const { connection, chat, draft, agreed, connect, ask, stop, newChat } = useAi()
+const { connection, chat, draft, agreed, connect, ask, stop, newChat, past, refreshPast, openPast } = useAi()
+const { date } = useFormats()
 const { open, calculator, summary, read, reader } = useChatPage()
 
 const company = computed(() => connection.value && providers[connection.value.provider])
@@ -27,11 +29,36 @@ const field = useTemplateRef('field')
 const log = useTemplateRef('log')
 const { arrivedState } = useScroll(log, { offset: { bottom: 40 } })
 
+/** The saved chats take the place of the open one inside the same window. */
+const listing = ref(false)
+const back = useTemplateRef('back')
+const pastButton = useTemplateRef('pastButton')
+/** How many saved chats an empty chat offers. */
+const fewPast = 3
+async function list(show: boolean): Promise<void> {
+  listing.value = show
+  if (show) void refreshPast()
+  await nextTick()
+  if (show) back.value?.focus()
+  else (pastButton.value ?? log.value)?.focus()
+}
+function reopen(saved: SavedChat): void {
+  openPast(saved)
+  listing.value = false
+  consent.value = false
+  answered.value = false
+  scrollDown()
+  // Not the field: on a phone its keyboard would cover the chat that was asked for.
+  void nextTick(() => log.value?.focus())
+}
+const elsewhere = computed(() => chat.value.page && localePath(chat.value.page.path) !== route.path ? localePath(chat.value.page.path) : null)
+
 const question = toRef(draft, 'text')
 const { selected, touch } = useSelectedText()
 /** Asks at once where nothing stands in the way. Otherwise the question waits in its field. */
 function askAbout(text: string, quote: string): void {
   Object.assign(draft, { text, quote })
+  listing.value = false
   open.value = true
   void send()
 }
@@ -46,6 +73,7 @@ function openChat({ detail }: MouseEvent): void {
     draft.quote = quote
     getSelection()?.removeAllRanges()
   }
+  listing.value = false
   open.value = true
 }
 const consent = ref(false)
@@ -76,6 +104,8 @@ const answered = ref(false)
 watch([open, panel], ([now, element]) => {
   if (!now) return element?.close()
   if (!element || element.open) return
+  listing.value = false
+  void refreshPast()
   if (matchMedia('(min-width: 40rem)').matches) element.show()
   else element.showModal()
   scrollDown()
@@ -210,19 +240,53 @@ watch(connection, (now) => {
       @close="open = false"
     >
       <div class="flex items-start gap-1 border-b border-default py-3 ps-5 pe-2">
-        <div class="me-auto pt-1.5">
+        <button
+          v-if="listing"
+          ref="back"
+          type="button"
+          class="chat-icon -ms-3"
+          :aria-label="$t('askAi.past.back')"
+          :title="$t('askAi.past.back')"
+          @click="list(false)"
+        >
+          <UIcon
+            name="i-lucide-arrow-left"
+            class="size-5 rtl:rotate-180"
+          />
+        </button>
+        <div
+          class="me-auto"
+          :class="listing ? 'pt-2.5' : 'pt-1.5'"
+        >
           <h2
             :id="`${id}-title`"
             class="font-semibold"
           >
-            {{ $t('askAi.title') }}
+            {{ $t(listing ? 'askAi.past.title' : 'askAi.title') }}
           </h2>
-          <p class="text-sm text-muted">
+          <p
+            v-if="!listing"
+            class="text-sm text-muted"
+          >
             {{ $t(calculator ? 'askAi.with.result' : 'askAi.with.page') }}
           </p>
         </div>
         <button
-          v-if="chat.turns.length"
+          v-if="!listing && past.length"
+          ref="pastButton"
+          type="button"
+          class="chat-icon"
+          :aria-label="$t('askAi.past.title')"
+          :title="$t('askAi.past.title')"
+          @click="list(true)"
+        >
+          <UIcon
+            name="i-lucide-history"
+            class="size-5"
+          />
+        </button>
+        <button
+          v-if="!listing && chat.turns.length"
           type="button"
           class="chat-icon"
           :aria-label="$t('askAi.new')"
@@ -247,44 +311,21 @@ watch(connection, (now) => {
         </button>
       </div>
 
+      <PastChats
+        v-if="listing"
+        class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-2"
+        @open="reopen"
+      />
       <div
+        v-show="!listing"
         ref="log"
         class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4"
         tabindex="0"
         role="region"
         :aria-label="$t('askAi.log')"
       >
-        <template v-if="!company">
-          <div
-            v-if="draft.text || draft.quote"
-            class="mb-5"
-          >
-            <p
-              v-if="draft.quote"
-              dir="auto"
-              class="chat-quote ms-auto mb-1.5 max-w-[88%]"
-            >
-              {{ draft.quote }}
-            </p>
-            <p
-              v-if="draft.text"
-              dir="auto"
-              class="chat-question"
-            >
-              {{ draft.text }}
-            </p>
-            <p class="mt-3 font-semibold">
-              {{ $t('askAi.selection.kept') }}
-            </p>
-          </div>
-          <p>{{ $t('askAi.text') }}</p>
-          <NuxtLink
-            :to="localePath('/connect')"
-            class="chip mt-4 font-semibold"
-          >{{ $t('askAi.link') }}</NuxtLink>
-        </template>
         <ul
-          v-else-if="!chat.turns.length && !consent"
+          v-if="company && !chat.turns.length && !consent"
           class="space-y-2"
         >
           <li
@@ -358,6 +399,18 @@ watch(connection, (now) => {
             >
               {{ $t('askAi.cut') }}
             </p>
+            <p
+              v-if="chat.earlier?.turns === index + 1"
+              data-earlier
+              class="mt-5 border-t border-default pt-3 text-sm text-muted"
+            >
+              {{ $t('askAi.past.note', { date: date(chat.earlier.at) }) }}
+              <NuxtLink
+                v-if="elsewhere"
+                :to="elsewhere"
+                class="underline underline-offset-4"
+              >{{ $t('askAi.past.page') }}</NuxtLink>
+            </p>
           </li>
           <li v-if="chat.busy">
             <h3 class="text-sm text-muted">
@@ -387,6 +440,67 @@ watch(connection, (now) => {
             />
           </li>
         </ol>
+        <p
+          v-if="chat.unsaved && chat.turns.length && !chat.busy"
+          class="mt-5 text-sm text-muted"
+        >
+          {{ $t('askAi.past.unsaved') }}
+        </p>
+        <div
+          v-if="!company"
+          :class="{ 'mt-5': chat.turns.length }"
+        >
+          <div
+            v-if="draft.text || draft.quote"
+            class="mb-5"
+          >
+            <p
+              v-if="draft.quote"
+              dir="auto"
+              class="chat-quote ms-auto mb-1.5 max-w-[88%]"
+            >
+              {{ draft.quote }}
+            </p>
+            <p
+              v-if="draft.text"
+              dir="auto"
+              class="chat-question"
+            >
+              {{ draft.text }}
+            </p>
+            <p class="mt-3 font-semibold">
+              {{ $t('askAi.selection.kept') }}
+            </p>
+          </div>
+          <p>{{ $t('askAi.text') }}</p>
+          <NuxtLink
+            :to="localePath('/connect')"
+            class="chip mt-4 font-semibold"
+          >{{ $t('askAi.link') }}</NuxtLink>
+        </div>
+        <section
+          v-if="past.length && !listing && !chat.turns.length && !consent"
+          class="mt-8"
+          :aria-labelledby="`${id}-past`"
+        >
+          <h3
+            :id="`${id}-past`"
+            class="text-sm text-muted"
+          >
+            {{ $t('askAi.past.title') }}
+          </h3>
+          <PastChats
+            :limit="fewPast"
+            @open="reopen"
+          />
+          <button
+            type="button"
+            class="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+            @click="list(true)"
+          >
+            {{ $t('askAi.past.all') }}
+          </button>
+        </section>
         <div
           v-if="consent && company"
           role="group"
@@ -465,6 +579,7 @@ watch(connection, (now) => {
 
       <form
         v-if="company"
+        v-show="!listing"
         class="border-t-2 border-dashed border-default px-4 pt-3 pb-3"
         @submit.prevent="send()"
       >

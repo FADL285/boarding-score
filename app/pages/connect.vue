@@ -13,7 +13,7 @@ const picked = ref<ProviderId>(enabled[0] ?? 'openrouter')
 const key = ref('')
 const remember = ref(false)
 const problem = ref<ReturnType<typeof keyProblem>>(null)
-const erased = ref(false)
+const erased = ref<'done' | 'failed' | null>(null)
 
 if (!enabled.length) useSeoMeta({ robots: 'noindex' })
 const heading = useTemplateRef('heading')
@@ -26,7 +26,7 @@ const model = computed({
 })
 watch([picked, key], () => {
   problem.value = null
-  erased.value = false
+  erased.value = null
 })
 
 function save(): void {
@@ -38,11 +38,12 @@ function save(): void {
   // The form is gone, so this is where a keyboard or screen reader continues.
   void nextTick(() => heading.value?.focus())
 }
-function erase(): void {
-  deleteEverything()
+async function erase(): Promise<void> {
+  // Emptied first, so nothing typed while the chats are being deleted is lost.
   key.value = ''
   remember.value = false
-  void nextTick(() => erased.value = true)
+  const done = await deleteEverything().catch(() => false)
+  void nextTick(() => erased.value = done ? 'done' : 'failed')
 }
 
 usePageMeta(() => t('connect.title'), () => t('connect.lead'))
@@ -249,7 +250,7 @@ usePageMeta(() => t('connect.title'), () => t('connect.lead'))
         role="status"
         class="mt-3 font-semibold"
       >
-        {{ erased ? $t('connect.erase.done') : '' }}
+        {{ erased ? $t(`connect.erase.${erased}`) : '' }}
       </p>
     </section>
   </div>

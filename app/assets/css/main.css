@@ -318,6 +318,20 @@
   &:hover { background: var(--ui-bg-elevated); }
 }
 
+@utility past-chat {
+  flex: 1;
+  min-width: 0;
+  padding-block: 10px;
+  border-radius: 6px;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover > :first-child {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
 @utility chat-send {
   display: grid;
   flex: none;

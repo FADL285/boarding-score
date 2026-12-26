@@ -7,7 +7,9 @@ export type Work = { thoughts: string, pages: string[], switched: boolean, secon
 export type Material = { instructions: string, data: string, links: string[] }
 /** `draft` is the part of the reply that has arrived. */
 type Chat = { turns: (Turn & { work?: Work })[], draft: string, work: Work, busy: boolean, problem: AiProblem | null }
-type SignIn = { verifier: string, state: string, locale: 'en' | 'ar', remember: boolean, at: number }
+/** What the visitor has written and not sent, with the text of the page it is about. */
+type Draft = { text: string, quote: string }
+type SignIn = { verifier: string, state: string, locale: 'en' | 'ar', remember: boolean, at: number, draft: Draft }
 
 const prefix = 'boarding-score:'
 const keyItem = `${prefix}key`
@@ -24,6 +26,7 @@ const noWork = (): Work => ({ thoughts: '', pages: [], switched: false, seconds:
 const emptyChat = (): Chat => ({ turns: [], draft: '', work: noWork(), busy: false, problem: null })
 /** One chat for the whole visit. Each question takes the page that is open at that moment. */
 const chat = ref(emptyChat())
+const draft = reactive<Draft>({ text: '', quote: '' })
 /** Free models have their own conditions, so agreeing to a paid one does not cover them. */
 const agreed = reactive(new Set<string>())
 const signIn = ref<'done' | 'refused' | 'failed' | null>(null)
@@ -53,6 +56,7 @@ function forget(): void {
   signIn.value = null
   agreed.clear()
   chat.value = emptyChat()
+  Object.assign(draft, { text: '', quote: '' })
   sessionStorage.removeItem(signInItem)
   seenDeletion = localStorage.getItem(deletedItem)
 }
@@ -100,7 +104,7 @@ export function useAi() {
     const [verifier, state] = [randomText(), randomText()]
     const url = await signInUrl(`${location.origin}/openrouter`, verifier, state)
     if (signal.aborted) return
-    sessionStorage.setItem(signInItem, JSON.stringify({ verifier, state, locale, remember, at: Date.now() } satisfies SignIn))
+    sessionStorage.setItem(signInItem, JSON.stringify({ verifier, state, locale, remember, at: Date.now(), draft: { ...draft } } satisfies SignIn))
     location.assign(url)
   }
 
@@ -113,6 +117,8 @@ export function useAi() {
     const locale = pending?.locale === 'ar' ? 'ar' : 'en'
     const { signal } = work
     const deletion = localStorage.getItem(deletedItem)
+    // Leaving for the sign-in emptied the page. The question comes back even if the visitor changed their mind there.
+    if (pending && Number(deletion ?? 0) < pending.at) Object.assign(draft, pending.draft)
     if (!enabled.includes('openrouter') || !pending || !code || pending.state !== state || Number(deletion ?? 0) >= pending.at || Date.now() - pending.at > signInLife) {
       signIn.value = 'refused'
       return locale
@@ -134,13 +140,13 @@ export function useAi() {
   }
 
   /** True once a reply is in. A question that got no words back is taken back, so it can be sent again. */
-  async function ask(material: Promise<Material>, reader: (found: (title: string, links: string[]) => void) => Tool, question: string): Promise<boolean> {
+  async function ask(material: Promise<Material>, reader: (found: (title: string, links: string[]) => void) => Tool, question: string, quote: string): Promise<boolean> {
     const current = connection.value
     // Kept, because a deletion puts a new chat in its place.
     const mine = chat.value
     if (!current || mine.busy) return false
     const { signal } = work
-    mine.turns.push({ from: 'visitor', text: question })
+    mine.turns.push({ from: 'visitor', text: question, ...(quote && { quote }) })
     Object.assign(mine, { draft: '', work: noWork(), busy: true, problem: null })
     const links: string[] = []
     const started = Date.now()
@@ -211,5 +217,5 @@ export function useAi() {
     })
   }
 
-  return { enabled, connection: readonly(connection), chat, agreed, signIn: readonly(signIn), connect, disconnect, deleteEverything, startSignIn, takeCode, finishSignIn, ask, stop, newChat, watchTabs }
+  return { enabled, connection: readonly(connection), chat, draft, agreed, signIn: readonly(signIn), connect, disconnect, deleteEverything, startSignIn, takeCode, finishSignIn, ask, stop, newChat, watchTabs }
 }

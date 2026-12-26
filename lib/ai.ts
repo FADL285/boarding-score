@@ -1,7 +1,7 @@
 // Calls an AI company straight from the visitor's browser with the visitor's own key. Nothing passes through us.
 
 export type ProviderId = 'openrouter' | 'openai' | 'anthropic' | 'gemini'
-export type Turn = { from: 'visitor' | 'ai', text: string, /** The reply stopped before its end, at the length limit or a content filter. */ cut?: boolean, /** The only addresses the reply may link to: the sources of the pages it was given. */ links?: string[] }
+export type Turn = { from: 'visitor' | 'ai', text: string, /** What the visitor selected on the page and asks about. */ quote?: string, /** The reply stopped before its end, at the length limit or a content filter. */ cut?: boolean, /** The only addresses the reply may link to: the sources of the pages it was given. */ links?: string[] }
 export type Prompt = { instructions: string, data: string, turns: Turn[], tool?: Tool }
 /** Something the model may ask the page to do. It runs in the visitor's browser. */
 export type Tool = { name: string, description: string, parameters: object, run: (input: unknown) => Promise<string> }
@@ -44,6 +44,7 @@ const maxTurns = 10
 /** Counted from the last thing that arrived, not from the start: a free model can think for minutes before its first word. */
 const patience = 120_000
 export const maxQuestion = 2000
+export const maxQuote = 1000
 export const freeModel = 'openrouter/free'
 /** Asked before OpenRouter's own random choice, which can be a very large and slow model. In order: good Arabic and no long thinking first. */
 const quickFree = ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3.5-lightning:free']
@@ -53,11 +54,14 @@ const quickPatience = 30_000
 /** Requests for one question. After the third the model is told to answer. */
 const maxRounds = 5
 
+/** The instructions say what these marks mean. */
+const quoted = ({ quote, text }: Turn): string => quote ? `${quote.replace(/^/gm, '> ')}\n\n${text}` : text
+
 const messages = ({ data, turns }: Prompt): { role: 'user' | 'assistant', content: string }[] => {
   const recent = turns.slice(-maxTurns)
   // A conversation has to open with the visitor.
   while (recent[0]?.from === 'ai') recent.shift()
-  return [{ role: 'user', content: data }, ...recent.map(({ from, text }) => ({ role: from === 'ai' ? 'assistant' as const : 'user' as const, content: text }))]
+  return [{ role: 'user', content: data }, ...recent.map(turn => ({ role: turn.from === 'ai' ? 'assistant' as const : 'user' as const, content: quoted(turn) }))]
 }
 const described = ({ name, description, parameters }: Tool): object => ({ name, description, parameters })
 const problems: Record<number, AiProblem> = { 401: 'key', 402: 'credit', 403: 'key', 429: 'limit' }

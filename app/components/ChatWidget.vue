@@ -8,7 +8,7 @@ const route = useRoute()
 const localePath = useLocalePath()
 const id = useId()
 const ready = useMounted()
-const { connection, chat, agreed, connect, ask, stop, newChat } = useAi()
+const { connection, chat, draft, agreed, connect, ask, stop, newChat } = useAi()
 const { open, calculator, summary, read, reader } = useChatPage()
 
 const company = computed(() => connection.value && providers[connection.value.provider])
@@ -16,9 +16,10 @@ const free = computed(() => connection.value?.model === freeModel)
 const model = computed(() => free.value ? t('connect.freeName') : company.value?.models.find(item => item.id === connection.value?.model)?.name)
 const terms = computed(() => free.value ? freeModel : connection.value?.provider ?? '')
 const unpaid = computed(() => chat.value.problem === 'credit' && connection.value?.provider === 'openrouter' && !free.value)
-const suggestions = computed(() => calculator.value
-  ? ['raise', 'missing', ...(String(route.name).startsWith('canada') ? ['rounds'] : [])]
-  : ['summary', 'unknown'])
+const suggestions = computed(() => {
+  if (draft.quote) return ['explain']
+  return calculator.value ? ['raise', 'missing', ...(String(route.name).startsWith('canada') ? ['rounds'] : [])] : ['summary', 'unknown']
+})
 
 const panel = useTemplateRef('panel')
 const agreeButton = useTemplateRef('agree')
@@ -26,7 +27,27 @@ const field = useTemplateRef('field')
 const log = useTemplateRef('log')
 const { arrivedState } = useScroll(log, { offset: { bottom: 40 } })
 
-const question = ref('')
+const question = toRef(draft, 'text')
+const { selected, touch } = useSelectedText()
+/** Asks at once where nothing stands in the way. Otherwise the question waits in its field. */
+function askAbout(text: string, quote: string): void {
+  Object.assign(draft, { text, quote })
+  open.value = true
+  void send()
+}
+// A phone may clear the selection between the touch and the click.
+let pressed = ''
+function press(): void {
+  pressed = selected.value?.text ?? ''
+}
+function openChat({ detail }: MouseEvent): void {
+  const quote = detail ? pressed : selected.value?.text
+  if (quote) {
+    draft.quote = quote
+    getSelection()?.removeAllRanges()
+  }
+  open.value = true
+}
 const consent = ref(false)
 /** What would be sent, while the visitor decides. It follows the calculator behind the chat. */
 const offered = shallowRef<Material | null>(null)
@@ -102,14 +123,16 @@ async function send(text = question.value.trim(), material?: Material): Promise<
     return
   }
   answered.value = false
-  question.value = ''
+  const { quote } = draft
+  Object.assign(draft, { text: '', quote: '' })
   field.value?.focus()
   const mine = chat.value
-  const done = await ask(material ? Promise.resolve(material) : read(), reader, text)
+  const done = await ask(material ? Promise.resolve(material) : read(), reader, text, quote)
   // A new chat may have taken its place meanwhile.
   if (chat.value !== mine) return
   answered.value = done
-  if (!done && connection.value) question.value ||= text
+  // The two belong together, so a newer selection does not get an older question.
+  if (!done && connection.value && !draft.text) Object.assign(draft, { text, quote })
 }
 function agree(): void {
   // Exactly what the visitor could look at.
@@ -141,13 +164,14 @@ function enter(event: KeyboardEvent): void {
 }
 function restart(): void {
   newChat()
+  draft.quote = ''
   answered.value = false
   field.value?.focus()
 }
 // The consent names one company, so it closes when the company changes or everything is deleted.
 watch(connection, (now) => {
   consent.value = false
-  if (!now) question.value = ''
+  if (!now) Object.assign(draft, { text: '', quote: '' })
 })
 </script>
 
@@ -156,20 +180,28 @@ watch(connection, (now) => {
     v-if="ready"
     data-ask
   >
+    <AskSelection
+      :selected="touch ? null : selected"
+      @ask="askAbout"
+    />
     <button
       type="button"
       class="chat-button"
       aria-haspopup="dialog"
-      :aria-label="$t('askAi.title')"
+      :aria-label="$t(touch && selected ? 'askAi.selection.button' : 'askAi.title')"
       :aria-expanded="open"
-      @click="open = true"
+      @pointerdown="press"
+      @click="openChat"
     >
       <UIcon
         name="i-lucide-message-circle"
         class="size-5 shrink-0"
       />
-      <span class="sm:hidden">{{ $t('askAi.short') }}</span>
-      <span class="max-sm:hidden">{{ $t('askAi.title') }}</span>
+      <span v-if="touch && selected">{{ $t('askAi.selection.button') }}</span>
+      <template v-else>
+        <span class="sm:hidden">{{ $t('askAi.short') }}</span>
+        <span class="max-sm:hidden">{{ $t('askAi.title') }}</span>
+      </template>
     </button>
     <dialog
       ref="panel"
@@ -223,6 +255,28 @@ watch(connection, (now) => {
         :aria-label="$t('askAi.log')"
       >
         <template v-if="!company">
+          <div
+            v-if="draft.text || draft.quote"
+            class="mb-5"
+          >
+            <p
+              v-if="draft.quote"
+              dir="auto"
+              class="chat-quote ms-auto mb-1.5 max-w-[88%]"
+            >
+              {{ draft.quote }}
+            </p>
+            <p
+              v-if="draft.text"
+              dir="auto"
+              class="chat-question"
+            >
+              {{ draft.text }}
+            </p>
+            <p class="mt-3 font-semibold">
+              {{ $t('askAi.selection.kept') }}
+            </p>
+          </div>
           <p>{{ $t('askAi.text') }}</p>
           <NuxtLink
             :to="localePath('/connect')"
@@ -266,13 +320,21 @@ watch(connection, (now) => {
               :text="turn.text"
               :links="turn.links ?? []"
             />
-            <p
-              v-else
-              dir="auto"
-              class="chat-question"
-            >
-              {{ turn.text }}
-            </p>
+            <template v-else>
+              <p
+                v-if="turn.quote"
+                dir="auto"
+                class="chat-quote ms-auto mb-1.5 max-w-[88%]"
+              >
+                {{ turn.quote }}
+              </p>
+              <p
+                dir="auto"
+                class="chat-question"
+              >
+                {{ turn.text }}
+              </p>
+            </template>
             <details
               v-if="turn.work && (turn.work.thoughts || turn.work.pages.length)"
               class="mt-1 text-sm text-muted"
@@ -410,6 +472,30 @@ watch(connection, (now) => {
           :for="`${id}-question`"
           class="sr-only"
         >{{ $t('askAi.question') }}</label>
+        <div
+          v-if="draft.quote"
+          class="mb-2 flex items-start gap-1"
+        >
+          <p
+            dir="auto"
+            class="chat-quote me-auto mt-2.5"
+          >
+            {{ draft.quote }}
+          </p>
+          <button
+            type="button"
+            class="chat-icon shrink-0"
+            :aria-label="$t('askAi.selection.remove')"
+            :title="$t('askAi.selection.remove')"
+            :disabled="consent"
+            @click="draft.quote = ''; field?.focus()"
+          >
+            <UIcon
+              name="i-lucide-x"
+              class="size-5"
+            />
+          </button>
+        </div>
         <div class="flex items-end gap-2">
           <textarea
             :id="`${id}-question`"

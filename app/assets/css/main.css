@@ -347,6 +347,60 @@
   &:disabled { opacity: .4; }
 }
 
+/* What the visitor selected on the page. */
+@utility chat-quote {
+  display: -webkit-box;
+  width: fit-content;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--accent);
+  overflow: hidden;
+  font-size: .875rem;
+  line-height: 1.5;
+  color: var(--paper-dim);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* The place comes from the selection, in the coordinates of the document. */
+@utility ask-selection {
+  --ui-text: var(--paper-text);
+  --ui-text-muted: var(--paper-dim);
+  --ui-border: var(--paper-line);
+  position: absolute;
+  z-index: 25;
+  border-radius: 10px;
+  color: var(--paper-text);
+  background: var(--paper);
+  box-shadow: 0 6px 24px #0006;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity .12s cubic-bezier(.23, 1, .32, 1);
+
+    @starting-style { opacity: 0; }
+  }
+
+  & :focus-visible { outline-color: var(--accent); }
+}
+
+@utility ask-selection-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+::highlight(asked) {
+  color: #0a333a;
+  background: #ffd9c2;
+}
+
 @utility chat-question {
   width: fit-content;
   max-width: 88%;

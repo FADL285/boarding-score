@@ -1456,6 +1456,20 @@
     "mistake": "وجدت خطأ؟ أبلغنا على GitHub مع رابط الصفحة الرسمية. لا تذكر تفاصيل حالتك، لأن البلاغات علنية.",
     "report": "الإبلاغ عن خطأ"
   },
+  "markdown": {
+    "page": "الصفحة على الموقع: {url}",
+    "written": "كُتب هذا النص في {date}. قارن كل تاريخ أدناه بتاريخ اليوم.",
+    "from": "من {date}",
+    "until": "حتى {date}",
+    "charge": "الرسم",
+    "main": "أنت",
+    "partner": "الزوج أو الشريك",
+    "child": "كل طفل دون 18 سنة",
+    "free": "بلا رسم",
+    "most": "بحد أقصى {amount} للعائلة",
+    "additional": "كل فرد إضافي في العائلة",
+    "events": "كل التواريخ"
+  },
   "otherLanguage": {
     "text": "This site is also in English.",
     "open": "Open in English",

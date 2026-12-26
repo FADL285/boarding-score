@@ -1,5 +1,6 @@
 import type { MaybeRefOrGetter } from 'vue'
 import { author } from '~~/lib/author'
+import { markdownPages } from '~~/lib/site-pages'
 
 /** The title, description and share image of a page. `scripts/og.mjs` draws the image after the build. */
 export function usePageMeta(title: MaybeRefOrGetter<string>, description: MaybeRefOrGetter<string>, ogType: 'website' | 'article' = 'website'): void {
@@ -21,6 +22,9 @@ export function usePageMeta(title: MaybeRefOrGetter<string>, description: MaybeR
     ogImageAlt: title,
     twitterCard: 'summary_large_image'
   })
+
+  const markdown = markdownPages.find(item => item.path === `${path}.md`)
+  if (markdown) useHead({ link: [{ key: 'markdown', rel: 'alternate', type: 'text/markdown', href: address(markdown.path) }] })
 
   // Search engines read this. It repeats only what the page itself shows.
   const { t, locale } = useI18n()

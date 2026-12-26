@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { agentCatalog } from '../lib/agents'
 import { assessCanada, canadaSample } from '../lib/canada'
 import { routeIds, routes } from '../mcp/routes'
 import worker from '../mcp/worker'
@@ -25,6 +26,8 @@ describe('MCP tools', () => {
     const start = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } })
     expect(start.result.serverInfo.name).toBe('boarding-score')
     const { result } = await rpc('tools/list')
+    const [entry] = (agentCatalog('https://example.test/') as { entries: { capabilities: string[] }[] }).entries
+    expect(entry!.capabilities).toEqual(result.tools.map((tool: { name: string }) => tool.name))
     expect(result.tools.map((tool: { name: string }) => tool.name)).toEqual(['list_routes', 'describe_route', 'calculate', 'get_rules'])
     expect(result.tools.every((tool: { annotations: { readOnlyHint: boolean } }) => tool.annotations.readOnlyHint)).toBe(true)
   })

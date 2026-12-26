@@ -273,6 +273,13 @@ All tables are copied from the linked official pages when the data is written. T
 - The platform rate limit runs first, starting at 60 requests a minute per address and location. It is approximate.
 - Request bodies and tool arguments are never logged, and calculations are not cached.
 
+### Files for AI agents
+
+- Fadl asked on 26 December 2026 for the site to suit AI agents. See [ADR 7](adr/0007-files-for-ai-agents.md).
+- `/llms.txt` follows [llmstxt.org](https://llmstxt.org). It says how to use the numbers: name the source, never estimate a value that is not confirmed, and never read a score from a calculator page, which shows sample answers.
+- The guides and the compare, dates, fees and lottery pages have a Markdown copy in both languages, made from the same data and words. A copy gives each amount with its dates, because it does not change on the day a rule does, and names the day it was made. Search engines are asked to leave the copies out.
+- `/.well-known/ai-catalog.json`, repeated at `/.well-known/ard.json`, lists the MCP server. `/mcp-server-card.json` says how to connect to it.
+
 ### Security and privacy
 
 - No third-party scripts, fonts or analytics.

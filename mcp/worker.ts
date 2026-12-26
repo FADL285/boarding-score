@@ -4,6 +4,7 @@ import { z } from 'zod'
 import sources from '../data/sources.json'
 import texts from '../i18n/locales/en.json'
 import { DatesRefused } from '../lib/core'
+import { mcpServer } from '../lib/mcp-server'
 import { sourcesIn } from '../lib/prompt'
 import { routeIds, routes } from './routes'
 
@@ -23,7 +24,7 @@ const routeInput = { route: z.enum(routeIds) }
 const readOnly = { readOnlyHint: true, openWorldHint: false }
 
 function createServer(): McpServer {
-  const server = new McpServer({ name: 'boarding-score', version: '1.0.0' }, { instructions: notes })
+  const server = new McpServer({ name: mcpServer.name, version: mcpServer.version }, { instructions: notes })
 
   server.registerTool('list_routes', {
     description: 'List the immigration routes this server can calculate.',

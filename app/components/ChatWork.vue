@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Work } from '~/composables/useAi'
+import type { Work } from '~~/lib/conversation'
 
 defineProps<{ work: Work }>()
 </script>

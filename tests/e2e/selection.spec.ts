@@ -132,6 +132,46 @@ test('nothing is offered for fields, the chat, the footer, or text that gives aw
   await expect(offered).toHaveCount(0)
 })
 
+test('a selection that runs into the footer is not offered, unless it only touches it', async ({ page }) => {
+  await page.goto('/canada')
+  await expect(page.locator('[data-ask]')).toBeAttached()
+  const until = (index: number): Promise<void> => page.evaluate((index) => {
+    const line = [...document.querySelectorAll('main p')].at(-1)!
+    const words = [...document.querySelectorAll('footer *')].filter(element => !element.children.length && element.textContent?.trim())
+    getSelection()!.setBaseAndExtent(line, 0, words[index]!, 0)
+  }, index)
+  await until(0)
+  await expect(button(page)).toBeVisible()
+  await until(1)
+  await expect(button(page)).toHaveCount(0)
+})
+
+test('a failed question comes back with its own text, not with a newer selection', async ({ page, context }) => {
+  await connected(page)
+  let fail = (): void => {}
+  await context.route(company, async (route) => {
+    await new Promise<void>(resolve => fail = resolve)
+    await route.fulfill({ status: 500, headers: cors, body: '{}' })
+  })
+  const [first, second] = [page.locator('main legend').nth(1), page.locator('main legend').nth(2)]
+  const text = (await first.innerText()).trim()
+  await select(first)
+  await button(page).click()
+  await box(page).fill('What does it mean?')
+  await page.keyboard.press('Enter')
+  const sent = page.waitForRequest(company)
+  await page.getByRole('button', { name: 'Agree and send' }).click()
+  await sent
+  await page.evaluate(() => document.querySelector<HTMLDialogElement>('[data-ask] dialog')!.close())
+  await select(second)
+  await page.locator('[data-ask] > button').focus()
+  await page.keyboard.press('Enter')
+  await expect(chat(page).locator('form .chat-quote')).toHaveText((await second.innerText()).trim())
+  fail()
+  await expect(page.getByLabel('Your question', { exact: true })).toHaveValue('What does it mean?')
+  await expect(chat(page).locator('form .chat-quote')).toHaveText(text)
+})
+
 test('a very long selection is cut, and says so', async ({ page }) => {
   await page.goto('/guides/canada')
   await expect(page.locator('[data-ask]')).toBeAttached()

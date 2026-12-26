@@ -20,7 +20,10 @@ function read(): Selected | null {
   if (!main || !selection?.rangeCount || selection.isCollapsed) return null
   const range = selection.getRangeAt(0).cloneRange()
   // Three clicks on the last line select up to the start of whatever follows the page.
-  if (!main.contains(range.startContainer) || !(main.contains(range.endContainer) || range.endOffset === 0)) return null
+  const outside = document.createRange()
+  outside.setStartAfter(main)
+  outside.setEnd(range.endContainer, range.endOffset)
+  if (!main.contains(range.startContainer) || outside.toString().trim()) return null
   if ([...main.querySelectorAll('[data-not-sent="birth"]')].some(node => reaches(range, node))) return null
   const text = selection.toString().replace(/[\u2066-\u2069]/g, '').replace(/\n\s*\n/g, '\n').trim()
   return text ? { text: text.length > maxQuote ? `${text.slice(0, maxQuote).trimEnd()} …` : text, range } : null

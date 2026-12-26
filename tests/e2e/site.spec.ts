@@ -208,3 +208,22 @@ test('no tall column leaves an empty space under the introduction', async ({ pag
     expect(gap, path).toBeLessThan(90)
   }
 })
+
+test('AI agents find their files with the right types, and pages point to them', async ({ request }) => {
+  const types = { '/llms.txt': 'text/plain', '/fees.md': 'text/markdown', '/ar/guides/canada.md': 'text/markdown', '/.well-known/ai-catalog.json': 'application/ai-catalog+json', '/.well-known/ard.json': 'application/ai-catalog+json', '/mcp-server-card.json': 'application/mcp-server-card+json' }
+  for (const [path, type] of Object.entries(types)) {
+    const response = await request.get(path)
+    expect(response.status(), path).toBe(200)
+    expect(response.headers()['content-type'], path).toMatch(type)
+    expect(response.headers()['x-robots-tag'], path).toBe(path.endsWith('.md') ? 'noindex' : undefined)
+  }
+  // Each link in llms.txt opens. The address in it is the one the build was made for.
+  const links = [...(await (await request.get('/llms.txt')).text()).matchAll(/\]\((https?:[^)]+)\)/g)].map(([, link]) => new URL(link!)).filter(({ hostname }) => hostname !== 'github.com')
+  expect(links.length).toBeGreaterThan(20)
+  for (const { pathname } of links) expect((await request.get(pathname)).status(), pathname).toBe(200)
+
+  const page = await request.get('/ar/fees')
+  expect(page.headers().link).toContain('</llms.txt>; rel="describedby"')
+  expect(page.headers()['x-robots-tag']).toBeUndefined()
+  expect(await page.text()).toMatch(/<link[^>]*type="?text\/markdown"?[^>]*href="[^"]*\/ar\/fees\.md"/)
+})

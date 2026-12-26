@@ -1,3 +1,5 @@
+import { agentFiles, markdownPages } from './lib/site-pages'
+
 const indexable = process.env.NUXT_SITE_INDEXABLE === 'true'
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 if (indexable && !process.env.NUXT_PUBLIC_SITE_URL) throw new Error('Set NUXT_PUBLIC_SITE_URL before letting search engines in.')
@@ -48,8 +50,10 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-23',
 
   nitro: {
+    serverAssets: [{ baseName: 'guides', dir: '../content/guides' }],
     // Pages adds a trailing slash to the address of a folder, and our links have none.
-    prerender: { autoSubfolderIndex: false, crawlLinks: true, failOnError: true, routes: ['/', '/ar', '/404', '/ar/404', '/openrouter'] }
+    // Nuxt also writes empty pages for apps without files. Its 404.html could replace ours, depending on which was written last.
+    prerender: { ignore: [/^\/(200|404)\.html$/], autoSubfolderIndex: false, crawlLinks: true, failOnError: true, routes: ['/', '/ar', '/404', '/ar/404', '/openrouter', ...agentFiles, ...markdownPages.map(({ path }) => path)] }
   },
 
   hooks: {

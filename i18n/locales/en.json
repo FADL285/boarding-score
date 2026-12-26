@@ -1456,6 +1456,20 @@
     "mistake": "Found a mistake? Report it on GitHub, with a link to the official page. Please leave out your own case details, because reports are public.",
     "report": "Report a mistake"
   },
+  "markdown": {
+    "page": "Page on the site: {url}",
+    "written": "This text was made on {date}. Compare every date below with today.",
+    "from": "from {date}",
+    "until": "until {date}",
+    "charge": "Charge",
+    "main": "You",
+    "partner": "Spouse or partner",
+    "child": "Each child under 18",
+    "free": "No charge",
+    "most": "at most {amount} for a family",
+    "additional": "Each further family member",
+    "events": "All dates"
+  },
   "otherLanguage": {
     "text": "هذا الموقع متاح بالعربية أيضًا.",
     "open": "افتحه بالعربية",

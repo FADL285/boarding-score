@@ -56,6 +56,14 @@ pnpm exec wrangler dev --config mcp/wrangler.jsonc --port 8799
 
 Then connect an MCP client to `http://localhost:8799/mcp`. `pnpm build:mcp` bundles it without deploying.
 
+## For AI agents
+
+The build also writes files that AI agents read:
+
+- `/llms.txt` tells an agent what the site holds, how to use its numbers and where the MCP server is.
+- Every guide, and the compare, dates, fees and lottery pages, have a Markdown copy at the same address with `.md` at the end.
+- `/.well-known/ai-catalog.json` and `/.well-known/ard.json` are one document that lists the MCP server for [Agentic Resource Discovery](https://agenticresourcediscovery.org/spec/). It points to `/mcp-server-card.json`.
+
 ## Built with
 
 It is built with Nuxt 4, Nuxt UI and Tailwind CSS, and deploys to Cloudflare Pages as static files.

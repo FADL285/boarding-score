@@ -1,13 +1,11 @@
 // @env node
-// Finishes the static build: no fallback page, page texts requested early, and response headers with a hash for each inline script.
+// Finishes the static build: page texts requested early, and response headers with a hash for each inline script.
 import { createHash } from 'node:crypto'
-import { globSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const out = '.output/public'
 const headerLineLimit = 2000
-
-rmSync(join(out, '200.html'), { force: true })
 
 const texts = Object.fromEntries(globSync('_i18n/*/*/messages.json', { cwd: out }).map(file => [file.split('/')[2], `/${file}`]))
 const hashes = new Set()
@@ -52,6 +50,25 @@ const headers = `/*
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000
+  Link: </llms.txt>; rel="describedby", </.well-known/ai-catalog.json>; rel="ai-catalog"
+
+/llms.txt
+  ! Content-Type
+  Content-Type: text/plain; charset=utf-8
+
+# The page itself belongs in search results, not its copy for AI agents.
+/*.md
+  ! Content-Type
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+
+/.well-known/*
+  ! Content-Type
+  Content-Type: application/ai-catalog+json
+
+/mcp-server-card.json
+  ! Content-Type
+  Content-Type: application/mcp-server-card+json
 
 # Only our own address belongs in search results, never the free copy.
 https://:project.pages.dev/*

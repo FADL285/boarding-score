@@ -23,3 +23,7 @@ export const readPageTool = {
 - dv: the United States diversity visa lottery.`,
   parameters: { type: 'object', properties: { page: { type: 'string', enum: sitePages } }, required: ['page'] }
 }
+
+/** The files for AI agents. Each page above also has a Markdown copy, in both languages. */
+export const agentFiles = ['/llms.txt', '/.well-known/ai-catalog.json', '/.well-known/ard.json', '/mcp-server-card.json'] as const
+export const markdownPages = sitePages.flatMap(page => (['en', 'ar'] as const).map(language => ({ page, language, path: `${language === 'ar' ? '/ar' : ''}/${page}.md` })))

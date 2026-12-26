@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useMounted } from '@vueuse/core'
 import data from '~~/data/compare.json'
+import { languageRule, payRule } from '~~/lib/compare'
 import type { ComparedRoute } from '~~/lib/schemas'
 
 const { t, locale } = useI18n()
@@ -20,14 +21,6 @@ const routes = computed(() => all
   .filter(route => (filter.value === 'all' || route.jobOffer !== 'yes') && (country.value === 'all' || route.country === country.value))
   .map(route => ({ ...route, pay: route.pay.filter(row => !row.until || row.until >= today.value) })))
 
-/** Routes without an amount of their own say what applies in its place. One whose amounts have all ended is waiting for a new one. */
-const payText = (id: string): string => t(all.find(route => route.id === id)!.pay.length
-  ? 'unconfirmed'
-  : id === 'at-shortage' ? 'compare.pay.agreement' : id === 'de-oc' ? 'compare.pay.funds' : 'compare.pay.none')
-const languageText = (route: Pick<ComparedRoute, 'id' | 'language'>): string => {
-  if (!route.language) return t('unconfirmed')
-  return t(route.language === 'not_listed' ? 'compare.language.not_listed' : `route.${route.id}.language`)
-}
 const payRow = (row: ComparedRoute['pay'][number]): string => {
   const amount = row.amount === null ? t('unconfirmed') : t(`compare.pay.${row.period}`, { amount: money(row.amount, row.currency) })
   return row.from && row.from > today.value ? t('compare.pay.from', { amount, date: day(row.from) }) : amount
@@ -119,7 +112,7 @@ const nationalities = computed(() => {
               <dt class="text-[15px] text-muted">
                 {{ $t('compare.language.title') }}
               </dt>
-              <dd>{{ languageText(route) }}</dd>
+              <dd>{{ $t(languageRule(route)) }}</dd>
             </div>
             <div
               class="sm:col-span-2"
@@ -129,7 +122,7 @@ const nationalities = computed(() => {
                 {{ $t('compare.pay.title') }}
               </dt>
               <dd v-if="!route.pay.length">
-                {{ payText(route.id) }}
+                {{ $t(payRule(all.find(({ id }) => id === route.id)!)) }}
               </dd>
               <dd
                 v-for="row in route.pay"

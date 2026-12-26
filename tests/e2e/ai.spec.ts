@@ -330,6 +330,29 @@ test('the chat is told who made the site and that a date in the text is not an u
   for (const text of ['Mohamed Fadl designed and built it', 'https://fadl.info/', 'https://github.com/FADL285)', 'never the date the site was updated']) expect(sent).toContain(text)
 })
 
+for (const [path, question, rules] of [
+  ['/ar/canada', 'Who made this site?', ['وليست لغة الصفحة', 'If my question is in English, answer in English', 'إذا طلبتُ لغة معينة']],
+  ['/canada', 'مين عامل الموقع؟', ['not of the page', 'If I ask in Arabic, answer in Arabic', 'If I ask for a particular language']]
+] as const) {
+  test(`on ${path} the model is told to answer in the language of the question`, async ({ page, context }) => {
+    let sent: { role: string, content: string }[] = []
+    await context.route(chat, (route) => {
+      sent = route.request().postDataJSON().messages
+      return answer('A reply')(route)
+    })
+    await connect(page, true)
+    await page.goto(path)
+    await page.locator('[data-ask] > button').click()
+    await page.locator('[data-ask] textarea').fill(question)
+    await page.keyboard.press('Enter')
+    await page.getByRole('button', { name: /^(Agree and send|أوافق وأرسل)$/ }).click()
+    await expect(page.locator('[data-ask]')).toContainText('A reply')
+    for (const rule of rules) expect(sent[0]!.content).toContain(rule)
+    expect(sent[0]!.content).not.toContain('واكتب كل كلمة بالعربية')
+    expect(sent.at(-1)!.content).toBe(question)
+  })
+}
+
 test('an account without credit is offered the free models, and the choice is kept', async ({ page, context }) => {
   const models: string[] = []
   await context.route(chat, (route) => {

@@ -201,6 +201,7 @@ test('taking a chat back fails openly when everything was deleted meanwhile', as
   await expect.poll(async () => (await records(page)).length).toBe(1)
   await page.getByRole('button', { name: 'Past chats' }).click()
   await ask(page).getByRole('button', { name: /^Delete the chat/ }).click()
+  await expect(ask(page).getByRole('button', { name: /^Undo/ })).toBeVisible()
   // Another tab's deletion that this one has not heard of yet.
   await page.evaluate(() => localStorage.setItem('boarding-score:deleted', 'another tab'))
   await ask(page).getByRole('button', { name: /^Undo/ }).click()

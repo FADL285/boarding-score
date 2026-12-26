@@ -27,9 +27,9 @@ function company(...parts: [number, string][]): void {
 }
 const texts: string[] = []
 const thoughts: string[] = []
-async function ask(minutes: number) {
+async function ask(minutes: number, model = 'anthropic/claude-sonnet-5.6') {
   texts.length = thoughts.length = 0
-  const reply = askAi('openrouter', `sk-or-${'k'.repeat(30)}`, 'openrouter/free', { instructions: '', data: '', turns: [{ from: 'visitor', text: 'Why?' }] }, new AbortController().signal, { text: text => texts.push(text), thoughts: text => thoughts.push(text) })
+  const reply = askAi('openrouter', `sk-or-${'k'.repeat(30)}`, model, { instructions: '', data: '', turns: [{ from: 'visitor', text: 'Why?' }] }, new AbortController().signal, { text: text => texts.push(text), thoughts: text => thoughts.push(text) })
     .catch((error: unknown) => error)
   await vi.advanceTimersByTimeAsync(minutes * 60_000)
   return reply
@@ -50,4 +50,16 @@ it('gives up on a company that goes silent', async () => {
 it('keeps the words of a reply that breaks off', async () => {
   company([1, word('More poi')], [1, 'data: {"error":{"code":502},"choices":[{"delta":{"content":""},"finish_reason":"error"}]}\n\n'])
   expect(await ask(1)).toEqual({ from: 'ai', text: 'More poi', cut: true })
+})
+
+it('leaves a free model that only thinks after 20 seconds, and says so in the end', async () => {
+  const thinking = Array.from({ length: 200 }, (): [number, string] => [1, thought])
+  company(...thinking)
+  // 20 seconds, 20 seconds, then a minute for the last one.
+  expect(await ask(1.7, 'openrouter/free')).toMatchObject({ code: 'slow' })
+})
+
+it('lets a free model finish once its answer has started', async () => {
+  company([15, word('More ')], [30, word('points.')], [1, 'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\n'])
+  expect(await ask(1, 'openrouter/free')).toEqual({ from: 'ai', text: 'More points.', cut: false })
 })

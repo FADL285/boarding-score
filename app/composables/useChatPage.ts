@@ -1,4 +1,5 @@
 import { familySample, totalFees } from '~~/lib/fees'
+import { author } from '~~/lib/author'
 import { readPageTool, requestedPage } from '~~/lib/site-pages'
 import type { SitePage } from '~~/lib/site-pages'
 import type { RouteFees } from '~~/lib/schemas'
@@ -15,7 +16,7 @@ const countries = { au: 'australia', ca: 'canada', at: 'austria', de: 'germany' 
 /** What the chat knows: the open page, and other pages of the site when a question needs them. */
 export function useChatPage() {
   const { t } = useI18n()
-  const { money } = useFormats()
+  const { money, date } = useFormats()
   const localePath = useLocalePath()
   const route = useRoute()
 
@@ -78,9 +79,11 @@ export function useChatPage() {
       data: [
         ...(result ? [`# ${t('askAi.result')}\n${result}`] : []),
         `# ${t('askAi.page')}\n${here.text}`,
-        ...more.map(({ title, text }) => `# ${title}\n${text}`)
+        ...more.map(({ title, text }) => `# ${title}\n${text}`),
+        // The footer says this on every page, and the text above is only what is between the header and the footer.
+        `# ${t('footer.label')}\n${t('askAi.site', { ...author, today: date(Date.now()) })}`
       ].join('\n\n'),
-      links: [...new Set([here, ...more].flatMap(({ links }) => links))]
+      links: [...new Set([here, ...more].flatMap(({ links }) => links).concat(author.site, author.github, author.source))]
     }
   }
 

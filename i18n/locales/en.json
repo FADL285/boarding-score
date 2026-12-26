@@ -1346,7 +1346,7 @@
       "credit": "The account has no credit left.",
       "limit": "The account reached a limit or has no credit. Check it on the company's site, or try again later.",
       "network": "The company could not be reached. Check your connection.",
-      "slow": "Nothing arrived for 2 minutes, so we stopped waiting. The model may be busy. Send again, or choose another model.",
+      "slow": "No answer came in time, so we stopped waiting. The model may be busy. Send again, or choose another model.",
       "empty": "The model sent no answer. Try other words or another model.",
       "failed": "The company could not answer. Try again, or choose another model."
     },
@@ -1390,8 +1390,9 @@
     "age": "My age in this result: {age}.",
     "how": "How it got here, {count} s",
     "opened": "Opened: {page}",
-    "switched": "The first model was busy, so another one is answering.",
+    "switched": "The first model was busy or slow, so another one is answering.",
     "oneAdult": "Total for one adult",
+    "site": "- Boarding Score is a free website with points calculators for immigration to Australia, Canada, Austria and Germany, and guides to other routes. It is not a government site and does not give licensed advice.\n- {name} designed and built it. Website: [fadl.info]({site}). GitHub: [FADL285]({github}).\n- The source code is public: [boarding-score]({source}).\n- Today is {today}. A date in the text says when a rule starts or when a value was last checked. It is never the date the site was updated.",
     "past": {
       "title": "Past chats",
       "back": "Back to the chat",

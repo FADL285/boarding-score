@@ -317,6 +317,19 @@ test('a chat replaced before its first word leaves the new one empty', async ({ 
   await expect(page.locator('[data-ask]')).not.toContainText('What next?')
 })
 
+test('the chat is told who made the site and that a date in the text is not an update', async ({ page, context }) => {
+  let sent = ''
+  await context.route(chat, (route) => {
+    sent = route.request().postDataJSON().messages[1].content
+    return answer('Mohamed Fadl made it.')(route)
+  })
+  await connect(page)
+  await openCanada(page)
+  await askFirst(page)
+  await expect(page.locator('[data-ask]')).toContainText('Mohamed Fadl made it.')
+  for (const text of ['Mohamed Fadl designed and built it', 'https://fadl.info/', 'https://github.com/FADL285)', 'never the date the site was updated']) expect(sent).toContain(text)
+})
+
 test('an account without credit is offered the free models, and the choice is kept', async ({ page, context }) => {
   const models: string[] = []
   await context.route(chat, (route) => {

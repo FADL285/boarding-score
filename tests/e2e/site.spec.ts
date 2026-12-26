@@ -35,6 +35,7 @@ test('footer credits the author, and link icons come from this site', async ({ p
   await page.goto('/compare')
   const credit = page.getByRole('contentinfo').getByRole('link', { name: 'fadl.info' })
   await expect(credit).toHaveAttribute('href', 'https://fadl.info/')
+  await expect(page.locator('meta[name="author"]')).toHaveAttribute('content', 'Mohamed Fadl')
   await credit.scrollIntoViewIfNeeded()
   await expect.poll(() => credit.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   const addresses = await page.locator('a img').evaluateAll(images => images.map(image => (image as HTMLImageElement).src))

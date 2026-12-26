@@ -194,6 +194,20 @@ test('two tabs that continue one chat keep both, and a deletion reaches the othe
   await expect(ask(other)).not.toContainText('Reply 2')
 })
 
+test('taking a chat back fails openly when everything was deleted meanwhile', async ({ page, context }) => {
+  await context.route(chat, answer('Short lived'))
+  await start(page)
+  await send(page, 'Gone for good')
+  await expect.poll(async () => (await records(page)).length).toBe(1)
+  await page.getByRole('button', { name: 'Past chats' }).click()
+  await ask(page).getByRole('button', { name: /^Delete the chat/ }).click()
+  // Another tab's deletion that this one has not heard of yet.
+  await page.evaluate(() => localStorage.setItem('boarding-score:deleted', 'another tab'))
+  await ask(page).getByRole('button', { name: /^Undo/ }).click()
+  await expect(ask(page)).toContainText('That did not work')
+  expect(await records(page)).toHaveLength(0)
+})
+
 test('a browser that blocks the database says that the chat was not saved', async ({ page, context }) => {
   await context.addInitScript(() => {
     IDBFactory.prototype.open = () => {

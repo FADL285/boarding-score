@@ -289,7 +289,7 @@ export function useAi() {
 
   /** False when it could not be written back. */
   async function undoRemove(saved: SavedChat): Promise<boolean> {
-    const back = await queued(() => writeChat(saved, null, lastDeletion)).then(() => true, () => false)
+    const back = await queued(() => writeChat(saved, null, lastDeletion)).then(id => id !== null, () => false)
     await refreshPast()
     return back
   }

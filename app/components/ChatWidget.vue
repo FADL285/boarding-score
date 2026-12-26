@@ -131,7 +131,8 @@ async function send(text = question.value.trim(), material?: Material): Promise<
   // A new chat may have taken its place meanwhile.
   if (chat.value !== mine) return
   answered.value = done
-  if (!done && connection.value && !draft.text) Object.assign(draft, { text, quote: draft.quote || quote })
+  // The two belong together, so a newer selection does not get an older question.
+  if (!done && connection.value && !draft.text) Object.assign(draft, { text, quote })
 }
 function agree(): void {
   // Exactly what the visitor could look at.

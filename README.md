@@ -72,13 +72,20 @@ It is built with Nuxt 4, Nuxt UI and Tailwind CSS, and deploys to Cloudflare Pag
 
 The site is at `boarding-score.fadl.info`, set under Custom domains in the Pages project. A response header keeps the free `pages.dev` address out of search results. The MCP server uses a free `workers.dev` address.
 
-The first line creates the project once. It needs `--force`, because Wrangler otherwise sends new projects to Workers.
+Each merge to `main` publishes the site: when every check in [ci.yml](.github/workflows/ci.yml) passes, its `deploy` job builds the public version, sends it to Cloudflare Pages and waits until the public address serves it. The job needs two repository secrets, `CLOUDFLARE_API_TOKEN` (a token with only the Cloudflare Pages Edit permission) and `CLOUDFLARE_ACCOUNT_ID`. Without them it is skipped with a warning; add them, then re-run all jobs. To try a failed publish again, re-run the failed job.
+
+The MCP server is not part of that job. Publish it by hand after a change to `mcp/`, `lib/` or `data/`:
+
+```sh
+pnpm exec wrangler deploy --config mcp/wrangler.jsonc
+```
+
+To publish the site by hand, run the lines below. The first creates the project once. It needs `--force`, because Wrangler otherwise sends new projects to Workers.
 
 ```sh
 pnpm exec wrangler pages project create boarding-score --production-branch main --force
-NUXT_SITE_INDEXABLE=true NUXT_PUBLIC_SITE_URL=https://boarding-score.fadl.info pnpm build
+NUXT_SITE_INDEXABLE=true NUXT_PUBLIC_SITE_URL=https://boarding-score.fadl.info NUXT_PUBLIC_AI_PROVIDERS=openrouter pnpm build
 pnpm exec wrangler pages deploy --branch main
-pnpm exec wrangler deploy --config mcp/wrangler.jsonc
 ```
 
 Search engines stay out of any build that does not set `NUXT_SITE_INDEXABLE=true`.

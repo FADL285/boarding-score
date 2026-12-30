@@ -37,3 +37,56 @@ jobs:
       - run: pnpm build:mcp
       - run: pnpm test:e2e
       - run: pnpm test:speed
+
+  # A job's own condition cannot read secrets, so this one tells the next whether they are set.
+  can-deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.secrets.outputs.ready }}
+    steps:
+      - id: secrets
+        env:
+          READY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != true ]; then echo "::warning::Not published. Add the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, then re-run all jobs."; fi
+
+  # Puts main on the public site once every check has passed. Never runs for a pull request.
+  deploy:
+    needs: [check, can-deploy]
+    if: needs.can-deploy.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NUXT_SITE_INDEXABLE: 'true'
+      NUXT_PUBLIC_SITE_URL: https://boarding-score.fadl.info
+      NUXT_PUBLIC_AI_PROVIDERS: openrouter
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium-headless-shell
+      - run: pnpm build
+      - name: Publish to Cloudflare Pages
+        run: pnpm exec wrangler pages deploy --branch main
+        # Only this step sees the token.
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Wait until the public address serves this build
+        run: |
+          build=$(grep -oE 'buildId:"[^"]+"' .output/public/index.html)
+          for _ in $(seq 12); do
+            if curl -fsS --max-time 20 "$NUXT_PUBLIC_SITE_URL/" | grep -qF "$build"; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::$NUXT_PUBLIC_SITE_URL does not serve this build."
+          exit 1

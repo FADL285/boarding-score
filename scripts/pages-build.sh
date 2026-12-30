@@ -29,7 +29,7 @@ if ! node -e "$draws_text"; then
   for package in "$work"/cache/*.deb; do dpkg -x "$package" "$work/root"; done
   export LD_LIBRARY_PATH="$work/root/usr/lib/x86_64-linux-gnu:$work/root/lib/x86_64-linux-gnu"
   # Without any system font the browser draws no text at all, not even text in the page's own fonts.
-  printf '<fontconfig><dir>%s</dir><cachedir>%s</cachedir></fontconfig>' "$work/root/usr/share/fonts" "$work/fontcache" > "$work/fonts.conf"
+  printf '<fontconfig><dir>/usr/share/fonts</dir><dir>%s</dir><cachedir>%s</cachedir></fontconfig>' "$work/root/usr/share/fonts" "$work/fontcache" > "$work/fonts.conf"
   export FONTCONFIG_FILE="$work/fonts.conf"
 fi
 

@@ -34,6 +34,12 @@ for (const file of globSync('**/*.html', { cwd: out })) {
   await page.setContent(`<html lang="${language}" dir="${language === 'ar' ? 'rtl' : 'ltr'}"><style>${css}</style><h1>${title}</h1><p>${lead}</p><footer>${logo}<bdi>Boarding Score</bdi></footer></html>`)
   await page.evaluate(() => document.fonts.ready)
   if (await page.evaluate(() => document.documentElement.scrollHeight > innerHeight)) throw new Error(`The share image of ${file} does not fit.`)
+  // A machine without fonts draws the image with no text and reports no error.
+  if (await page.evaluate(() => [...document.querySelectorAll('h1, p, bdi')].some((element) => {
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    return !range.getBoundingClientRect().width
+  }))) throw new Error(`The share image of ${file} has no text.`)
   const path = join(out, new URL(image).pathname)
   mkdirSync(dirname(path), { recursive: true })
   await page.screenshot({ path })

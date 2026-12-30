@@ -50,6 +50,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-23',
 
   nitro: {
+    // On Cloudflare's build machine Nitro would otherwise pick its own Cloudflare preset, which writes to dist and adds its own _headers.
+    preset: 'static',
     serverAssets: [{ baseName: 'guides', dir: '../content/guides' }],
     // Pages adds a trailing slash to the address of a folder, and our links have none.
     // Nuxt also writes empty pages for apps without files. Its 404.html could replace ours, depending on which was written last.

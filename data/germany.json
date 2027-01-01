@@ -6,7 +6,7 @@
     "de_annex"
   ],
   "sourceType": "official",
-  "lastVerified": "2026-12-24",
+  "lastVerified": "2026-12-30",
   "threshold": 6,
   "points": {
     "partialRecognition": 4,
@@ -54,7 +54,7 @@
       "de_oc"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-23",
+    "lastVerified": "2027-01-01",
     "monthly": [
       {
         "year": 2026,

@@ -8,7 +8,7 @@
       "ca_instructions"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24",
+    "lastVerified": "2026-12-31",
     "maximum": 1270,
     "age": [
       {
@@ -574,7 +574,7 @@
         "ca_language"
       ],
       "sourceType": "official",
-      "lastVerified": "2026-12-24",
+      "lastVerified": "2026-12-31",
       "minYears": 1,
       "minLanguage": {
         "0-1": 7,
@@ -587,7 +587,7 @@
         "ca_language"
       ],
       "sourceType": "official",
-      "lastVerified": "2026-12-24",
+      "lastVerified": "2026-12-30",
       "minLanguage": {
         "speaking": 5,
         "listening": 5,
@@ -601,7 +601,7 @@
       "ca_language"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24",
+    "lastVerified": "2026-12-31",
     "levels": [
       {
         "clb": 4,
@@ -673,7 +673,7 @@
       "ca_funds"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24",
+    "lastVerified": "2026-12-31",
     "amounts": [
       15263,
       19001,

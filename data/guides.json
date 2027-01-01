@@ -6,7 +6,7 @@
         "ca_representatives"
       ],
       "sourceType": "official",
-      "lastVerified": "2026-12-24"
+      "lastVerified": "2026-12-30"
     },
     {
       "sources": [
@@ -25,14 +25,14 @@
         "de_aufenthv_41"
       ],
       "sourceType": "official",
-      "lastVerified": "2026-12-24"
+      "lastVerified": "2026-12-30"
     },
     {
       "sources": [
         "at_shortage"
       ],
       "sourceType": "official",
-      "lastVerified": "2026-12-24"
+      "lastVerified": "2026-12-31"
     },
     {
       "sources": [
@@ -48,14 +48,14 @@
         "ie_ineligible"
       ],
       "sourceType": "official",
-      "lastVerified": "2026-12-24"
+      "lastVerified": "2026-12-31"
     },
     {
       "sources": [
         "lu_bluecard"
       ],
       "sourceType": "official",
-      "lastVerified": "2026-12-24"
+      "lastVerified": "2027-01-01"
     },
     {
       "sources": [
@@ -65,7 +65,7 @@
         "uk_change"
       ],
       "sourceType": "official",
-      "lastVerified": "2026-12-24"
+      "lastVerified": "2026-12-30"
     },
     {
       "sources": [
@@ -95,7 +95,7 @@
         "ca_apply"
       ],
       "sourceType": "official",
-      "lastVerified": "2026-12-24"
+      "lastVerified": "2026-12-31"
     }
   ],
   "australia": [
@@ -117,7 +117,7 @@
         "de_cairo"
       ],
       "sourceType": "official",
-      "lastVerified": "2026-12-24"
+      "lastVerified": "2026-12-30"
     }
   ],
   "canadaTimes": [

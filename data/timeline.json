@@ -7,7 +7,7 @@
       "ca_fees_notice"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24"
+    "lastVerified": "2026-12-31"
   },
   {
     "id": "sweden_pay",
@@ -17,7 +17,7 @@
       "se_salary"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24"
+    "lastVerified": "2027-01-01"
   },
   {
     "id": "au_round",
@@ -37,7 +37,7 @@
       "ca_crs"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24"
+    "lastVerified": "2026-12-31"
   },
   {
     "id": "au_announced",
@@ -48,7 +48,7 @@
       "au_notice"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24"
+    "lastVerified": "2026-12-31"
   },
   {
     "id": "au_technical",
@@ -58,7 +58,7 @@
       "au_reform"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24"
+    "lastVerified": "2026-12-31"
   },
   {
     "id": "de_pay",
@@ -68,7 +68,7 @@
       "de_bluecard_2027"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24"
+    "lastVerified": "2027-01-01"
   },
   {
     "id": "nl_pay",
@@ -78,7 +78,7 @@
       "nl_2027"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24"
+    "lastVerified": "2027-01-01"
   },
   {
     "id": "dk_scheme",
@@ -88,7 +88,7 @@
       "dk_act"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24"
+    "lastVerified": "2027-01-01"
   },
   {
     "id": "dk_pay",
@@ -98,7 +98,7 @@
       "dk_kpmg"
     ],
     "sourceType": "secondary",
-    "lastVerified": "2026-12-24"
+    "lastVerified": "2026-12-31"
   },
   {
     "id": "acs_fees",
@@ -108,7 +108,7 @@
       "acs_fees"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-23"
+    "lastVerified": "2026-12-31"
   },
   {
     "id": "au_interest",
@@ -118,7 +118,7 @@
       "au_notice"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24"
+    "lastVerified": "2027-01-01"
   },
   {
     "id": "au_last_day",
@@ -129,7 +129,7 @@
       "au_notice"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24"
+    "lastVerified": "2026-12-31"
   },
   {
     "id": "au_new_test",
@@ -140,6 +140,6 @@
       "au_notice"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24"
+    "lastVerified": "2026-12-31"
   }
 ]

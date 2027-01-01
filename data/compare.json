@@ -60,7 +60,7 @@
       "ca_fsw"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24",
+    "lastVerified": "2026-12-31",
     "countries": null
   },
   {
@@ -75,7 +75,7 @@
       "at_vhq"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24",
+    "lastVerified": "2026-12-31",
     "countries": null
   },
   {
@@ -93,7 +93,7 @@
       "at_shortage"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24",
+    "lastVerified": "2026-12-31",
     "countries": null
   },
   {
@@ -109,7 +109,7 @@
       "de_20b"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24",
+    "lastVerified": "2026-12-30",
     "countries": null
   },
   {
@@ -157,7 +157,7 @@
           "de_bluecard_2027"
         ],
         "sourceType": "official",
-        "lastVerified": "2026-12-24"
+        "lastVerified": "2027-01-01"
       },
       {
         "id": "de_reduced",
@@ -170,14 +170,14 @@
           "de_bluecard_2027"
         ],
         "sourceType": "official",
-        "lastVerified": "2026-12-24"
+        "lastVerified": "2027-01-01"
       }
     ],
     "sources": [
       "de_18g"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24",
+    "lastVerified": "2026-12-31",
     "countries": null
   },
   {
@@ -238,7 +238,7 @@
           "nl_2027"
         ],
         "sourceType": "official",
-        "lastVerified": "2026-12-24"
+        "lastVerified": "2027-01-01"
       },
       {
         "id": "nl_30",
@@ -251,7 +251,7 @@
           "nl_2027"
         ],
         "sourceType": "official",
-        "lastVerified": "2026-12-24"
+        "lastVerified": "2027-01-01"
       },
       {
         "id": "nl_reduced",
@@ -264,7 +264,7 @@
           "nl_2027"
         ],
         "sourceType": "official",
-        "lastVerified": "2026-12-24"
+        "lastVerified": "2027-01-01"
       }
     ],
     "sources": [
@@ -293,7 +293,7 @@
           "ie_csep"
         ],
         "sourceType": "official",
-        "lastVerified": "2026-12-24"
+        "lastVerified": "2027-01-01"
       },
       {
         "id": "ie_graduate",
@@ -306,7 +306,7 @@
           "ie_csep"
         ],
         "sourceType": "official",
-        "lastVerified": "2026-12-24"
+        "lastVerified": "2027-01-01"
       },
       {
         "id": "ie_no_degree",
@@ -319,14 +319,14 @@
           "ie_csep"
         ],
         "sourceType": "official",
-        "lastVerified": "2026-12-24"
+        "lastVerified": "2027-01-01"
       }
     ],
     "sources": [
       "ie_csep"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24",
+    "lastVerified": "2027-01-01",
     "countries": null
   },
   {
@@ -348,14 +348,14 @@
           "lu_bluecard"
         ],
         "sourceType": "official",
-        "lastVerified": "2026-12-24"
+        "lastVerified": "2027-01-01"
       }
     ],
     "sources": [
       "lu_bluecard"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24",
+    "lastVerified": "2027-01-01",
     "countries": null
   },
   {
@@ -377,7 +377,7 @@
           "uk_job"
         ],
         "sourceType": "official",
-        "lastVerified": "2026-12-24"
+        "lastVerified": "2026-12-31"
       },
       {
         "id": "uk_software",
@@ -390,7 +390,7 @@
           "uk_rates"
         ],
         "sourceType": "official",
-        "lastVerified": "2026-12-24"
+        "lastVerified": "2027-01-01"
       }
     ],
     "sources": [
@@ -398,7 +398,7 @@
       "uk_english"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24",
+    "lastVerified": "2026-12-30",
     "countries": null
   },
   {
@@ -420,7 +420,7 @@
           "se_salary"
         ],
         "sourceType": "official",
-        "lastVerified": "2026-12-24"
+        "lastVerified": "2027-01-01"
       },
       {
         "id": "se_exempt",
@@ -433,7 +433,7 @@
           "se_salary"
         ],
         "sourceType": "official",
-        "lastVerified": "2026-12-24"
+        "lastVerified": "2027-01-01"
       }
     ],
     "sources": [
@@ -441,7 +441,7 @@
       "se_employee"
     ],
     "sourceType": "official",
-    "lastVerified": "2026-12-24",
+    "lastVerified": "2027-01-01",
     "countries": null
   },
   {
@@ -476,7 +476,7 @@
           "dk_kpmg"
         ],
         "sourceType": "secondary",
-        "lastVerified": "2026-12-24"
+        "lastVerified": "2026-12-31"
       }
     ],
     "sources": [

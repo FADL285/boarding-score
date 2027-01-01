@@ -58,7 +58,7 @@ In eight European countries, a job offer that meets the rules matters more than 
 - **The employer:** advertises the job for at least ten days, signs the contract with you, starts the application and arranges the required insurance.
 - **You:** receive a link by email and complete your part. A first application normally has to be made from outside Sweden.
 - **Staying:** a permit lasts up to two years and can be extended.
-- **Changing employer:** you need a new permit, unless yours is limited only to your profession and the new job is in the same one. If you apply before your current permit expires, you can start before the decision.
+- **Changing employer:** you need a new permit, unless yours is limited only to your profession and the new job is in the same one. You can start before the decision if you apply before your current permit expires, and the new employer has already advertised the job in Sweden, the EU/EEA and Switzerland.
 
 ## Denmark: two schemes
 

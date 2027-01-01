@@ -357,6 +357,13 @@
     "official": true
   },
   {
+    "id": "se_change",
+    "title": "Work permit: change of employer or profession",
+    "publisher": "Swedish Migration Agency",
+    "url": "https://www.migrationsverket.se/en/you-have-a-permit-in-sweden/work/if-you-change-employer-or-profession-or-stop-working.html",
+    "official": true
+  },
+  {
     "id": "dk_pay",
     "title": "Pay Limit Scheme minimum amount",
     "publisher": "Danish Agency for International Recruitment and Integration",
